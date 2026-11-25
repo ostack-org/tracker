@@ -1,0 +1,44 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: syncroom
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run make env}
+      SYNCROOM_APP_PASSWORD: ${SYNCROOM_APP_PASSWORD:?run make env}
+      SYNCROOM_AUTH_PASSWORD: ${SYNCROOM_AUTH_PASSWORD:?run make env}
+    ports: ["127.0.0.1:${POSTGRES_PORT:-5432}:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/postgres/init-roles.sh:/docker-entrypoint-initdb.d/init-roles.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "syncroom"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    build: .
+    image: syncroom
+    command: ["migrate"]
+    environment:
+      SYNCROOM_MIGRATE_DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@postgres:5432/syncroom
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  server:
+    image: syncroom
+    command: ["serve"]
+    environment:
+      SYNCROOM_ADDR: ":8080"
+      SYNCROOM_DATABASE_URL: postgres://syncroom_app:${SYNCROOM_APP_PASSWORD}@postgres:5432/syncroom
+      SYNCROOM_AUTH_DATABASE_URL: postgres://syncroom_auth:${SYNCROOM_AUTH_PASSWORD}@postgres:5432/syncroom
+      SYNCROOM_JWT_SECRET: ${SYNCROOM_JWT_SECRET:?run make env}
+      SYNCROOM_ALLOW_REGISTRATION: ${SYNCROOM_ALLOW_REGISTRATION:-false}
+    ports: ["127.0.0.1:${SYNCROOM_PORT:-8080}:8080"]
+    restart: unless-stopped
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+
+volumes:
+  pgdata:

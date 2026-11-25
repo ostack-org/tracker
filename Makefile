@@ -1,0 +1,28 @@
+.PHONY: env up down generate test lint build
+SQLC = go run github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1
+
+env: ## create .env with random secrets (never overwrites)
+	@test -e .env && echo ".env already exists" || (umask 077; while IFS= read -r l; do case "$$l" in \
+	  *=) echo "$$l$$(openssl rand -hex 32)";; *) echo "$$l";; esac; done < .env.example > .env)
+
+up:
+	docker compose up -d --build
+
+down:
+	docker compose down
+
+generate:
+	$(SQLC) generate
+
+build:
+	go build -o bin/syncroomd ./cmd/syncroomd
+
+lint:
+	@test -z "$$(gofmt -l .)" || (gofmt -l .; exit 1)
+	go vet ./...
+
+test: ## integration tests in a throwaway Postgres
+	@set -e; c=$$(docker run -d --rm -e POSTGRES_PASSWORD=test -p 127.0.0.1::5432 pgvector/pgvector:pg16); \
+	trap "docker rm -f $$c >/dev/null" EXIT; \
+	until docker exec $$c pg_isready -q -h 127.0.0.1 -U postgres; do sleep 0.5; done; \
+	TEST_DATABASE_URL=postgres://postgres:test@$$(docker port $$c 5432/tcp | head -1)/postgres go test -race -count=1 -p 1 ./...
