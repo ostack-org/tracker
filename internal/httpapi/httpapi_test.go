@@ -8,9 +8,9 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"syncroom/internal/auth"
-	"syncroom/internal/dbtest"
-	"syncroom/internal/httpapi"
+	"app/internal/auth"
+	"app/internal/dbtest"
+	"app/internal/httpapi"
 )
 
 type client struct {

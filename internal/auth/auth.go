@@ -21,15 +21,15 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"golang.org/x/crypto/bcrypt"
 
-	"syncroom/internal/store"
+	"app/internal/store"
 )
 
 const (
 	accessTTL  = 15 * time.Minute
 	sessionTTL = 30 * 24 * time.Hour
 	inviteTTL  = 7 * 24 * time.Hour
-	issuer     = "syncroom"
-	apiPrefix  = "syn_"
+	issuer     = "api"
+	apiPrefix  = "pat_" // personal access token; recognisable to secret scanners
 )
 
 // Scopes an API token may carry. Identity management always needs a login session.

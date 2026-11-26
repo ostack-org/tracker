@@ -700,8 +700,8 @@ type SavedFilter struct {
 	OrganizationID uuid.UUID `json:"organization_id"`
 	OwnerID        uuid.UUID `json:"owner_id"`
 	Name           string    `json:"name"`
-	Query          string    `json:"query"`
-	SourceQuery    *string   `json:"source_query"`
+	Request        *string   `json:"request"`
+	Criteria       []byte    `json:"criteria"`
 	Sharing        []byte    `json:"sharing"`
 }
 

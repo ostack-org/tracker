@@ -15,7 +15,7 @@ import (
 	_ "github.com/jackc/pgx/v5/stdlib"
 	"github.com/pressly/goose/v3"
 
-	"syncroom/internal/store"
+	"app/internal/store"
 )
 
 //go:embed migrations/*.sql
@@ -51,7 +51,7 @@ func CheckRestricted(ctx context.Context, pool *pgxpool.Pool) error {
 		return fmt.Errorf("check database role: %w", err)
 	}
 	if unsafe {
-		return errors.New("database role " + name + " bypasses row-level security; use syncroom_app / syncroom_auth")
+		return errors.New("database role " + name + " bypasses row-level security; use app_tenant / app_identity")
 	}
 	return nil
 }

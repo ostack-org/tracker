@@ -1,4 +1,4 @@
-// Command syncroomd is the Syncroom API server.
+// Command server is the API server.
 package main
 
 import (
@@ -14,10 +14,10 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"syncroom/internal/auth"
-	"syncroom/internal/config"
-	"syncroom/internal/db"
-	"syncroom/internal/httpapi"
+	"app/internal/auth"
+	"app/internal/config"
+	"app/internal/db"
+	"app/internal/httpapi"
 )
 
 func main() {
@@ -33,14 +33,14 @@ func main() {
 	case "serve":
 		err = serve(ctx)
 	case "migrate":
-		url := os.Getenv("SYNCROOM_MIGRATE_DATABASE_URL")
+		url := os.Getenv("MIGRATE_DATABASE_URL")
 		if url == "" {
-			err = errors.New("SYNCROOM_MIGRATE_DATABASE_URL is required")
+			err = errors.New("MIGRATE_DATABASE_URL is required")
 		} else {
 			err = db.Migrate(ctx, url)
 		}
 	default:
-		fmt.Fprintln(os.Stderr, "usage: syncroomd serve|migrate")
+		fmt.Fprintln(os.Stderr, "usage: server serve|migrate")
 		os.Exit(2)
 	}
 	if err != nil {

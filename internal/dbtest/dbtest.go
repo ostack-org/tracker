@@ -11,7 +11,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"syncroom/internal/db"
+	"app/internal/db"
 )
 
 type DB struct{ Owner, App, Auth *pgxpool.Pool }
@@ -40,7 +40,7 @@ func New(t *testing.T) DB {
 	})
 	url := admin[:strings.LastIndex(admin, "/")+1] + name
 	must(t, db.Migrate(ctx, url))
-	return DB{pool(t, url, ""), pool(t, url, "syncroom_app"), pool(t, url, "syncroom_auth")}
+	return DB{pool(t, url, ""), pool(t, url, "app_tenant"), pool(t, url, "app_identity")}
 }
 
 func pool(t *testing.T, url, role string) *pgxpool.Pool {

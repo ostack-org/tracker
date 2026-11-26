@@ -83,7 +83,7 @@ type SetTenantParams struct {
 	UserID         string `json:"user_id"`
 }
 
-// These run as syncroom_app; RLS limits them to the current organization.
+// These run as app_tenant; RLS limits them to the current organization.
 func (q *Queries) SetTenant(ctx context.Context, arg SetTenantParams) error {
 	_, err := q.db.Exec(ctx, setTenant, arg.OrganizationID, arg.UserID)
 	return err

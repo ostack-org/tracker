@@ -15,7 +15,7 @@ generate:
 	$(SQLC) generate
 
 build:
-	go build -o bin/syncroomd ./cmd/syncroomd
+	go build -o bin/server ./cmd/server
 
 lint:
 	@test -z "$$(gofmt -l .)" || (gofmt -l .; exit 1)

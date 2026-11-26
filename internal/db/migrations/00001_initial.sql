@@ -277,8 +277,8 @@ CREATE TABLE saved_filters (
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   owner_id UUID NOT NULL REFERENCES users(id),
   name TEXT NOT NULL,
-  query TEXT NOT NULL,       -- Syncroom's JQL-like syntax
-  source_query TEXT,         -- original JQL on import
+  request TEXT,              -- the natural-language request it came from
+  criteria JSONB NOT NULL,   -- structured conditions, validated by the service
   sharing JSONB NOT NULL DEFAULT '[]'
 );
 CREATE TABLE boards (

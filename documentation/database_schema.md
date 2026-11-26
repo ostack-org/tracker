@@ -308,14 +308,16 @@ CREATE TABLE issue_components (
 ## 5. Filters, Boards & Sprints
 Boards are filter-backed and may span projects. A column can hold many statuses.
 
+There is no query language. Users and agents describe what they want in natural language; the agent turns it into structured `criteria` (fields, operators, values), shows its interpretation, and saves both. Boards evaluate the stored criteria, so they stay fast, deterministic and permission-checked. Imported Jira filters are translated to criteria where possible; the original JQL stays only in the import archive (`external_refs.raw`), and filters that cannot be translated are reported.
+
 ```sql
 CREATE TABLE saved_filters (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   owner_id UUID NOT NULL REFERENCES users(id),
   name TEXT NOT NULL,
-  query TEXT NOT NULL,       -- Syncroom's JQL-like syntax
-  source_query TEXT,         -- original JQL on import
+  request TEXT,              -- the natural-language request it came from
+  criteria JSONB NOT NULL,   -- structured conditions, validated by the service
   sharing JSONB NOT NULL DEFAULT '[]'
 );
 CREATE TABLE boards (

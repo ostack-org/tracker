@@ -11,7 +11,7 @@ make env    # writes .env with random secrets
 make up     # Postgres, migrations, API on http://127.0.0.1:8080
 ```
 
-Register the first user with `POST /v1/auth/register`, create an organization with `POST /v1/orgs`, then set `SYNCROOM_ALLOW_REGISTRATION=false` in `.env` and run `make up` again.
+Register the first user with `POST /v1/auth/register`, create an organization with `POST /v1/orgs`, then set `ALLOW_REGISTRATION=false` in `.env` and run `make up` again.
 
 ## Develop
 
@@ -21,10 +21,10 @@ Register the first user with `POST /v1/auth/register`, create an organization wi
 | `make lint` | gofmt and vet |
 | `make generate` | Regenerate `internal/store` from `internal/db/queries` |
 
-- `cmd/syncroomd`: server (`serve`, `migrate`)
+- `cmd/server`: server (`serve`, `migrate`)
 - `internal/db`: migrations, tenant transactions
 - `internal/auth`: identity; `internal/httpapi`: JSON API
 
 ## Tenant isolation
 
-The server uses two restricted database roles and refuses to start with one that bypasses row-level security. `syncroom_app` handles tenant data and must go through `db.InTenant`. `syncroom_auth` handles identity and is the only role that can read credentials. A migration that adds a table must call `protect_tenant_table`; a test fails if it is forgotten.
+The server uses two restricted database roles and refuses to start with one that bypasses row-level security. `app_tenant` handles tenant data and must go through `db.InTenant`. `app_identity` handles identity and is the only role that can read credentials. A migration that adds a table must call `protect_tenant_table`; a test fails if it is forgotten.

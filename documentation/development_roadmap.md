@@ -125,7 +125,7 @@ Schema and memory design: [database_schema.md](database_schema.md).
 **Goal:** Scrum and Kanban boards.
 
 - [ ] **Board Configuration**
-  - [ ] Minimal structured filter evaluator for board queries (full JQL-like syntax in Phase 10).
+  - [ ] Structured filter criteria and an evaluator for boards; filters are created from natural language.
   - [ ] Scrum vs. Kanban board types.
   - [ ] Filter-backed, multi-project boards with many statuses per column and WIP limits.
 - [ ] **Sprints**
@@ -206,7 +206,7 @@ Schema and memory design: [database_schema.md](database_schema.md).
   - [ ] Projects, types, statuses, fields, workflows and schemes.
   - [ ] Issues, then parents and links; aliases for former keys.
   - [ ] Comments, worklogs, attachments and grouped history.
-  - [ ] Filters, boards, sprints and rank.
+  - [ ] Filters (JQL translated to criteria; untranslatable ones reported), boards, sprints and rank.
 - [ ] **Fidelity**
   - [ ] Preserve raw ADF/wiki markup and unknown fields; archive unmapped records.
   - [ ] Import automation disabled and unsupported conditions/validators fail-closed.
@@ -223,8 +223,8 @@ Schema and memory design: [database_schema.md](database_schema.md).
 
 - [ ] **Search Engine**
   - [ ] Extend the Phase 3 search index to the full UI and reporting.
-  - [ ] Structured query builder (Status, Assignee, Labels).
-  - [ ] Implement **JQL-like** syntax for filtering.
+  - [ ] Natural-language search: the agent turns a request into criteria, shows its interpretation, and can save it as a filter.
+  - [ ] Visual criteria editor in the UI for adjusting a saved filter (Status, Assignee, Labels).
 - [ ] **Dashboards**
   - [ ] Create user-specific and global dashboards.
   - [ ] **Gadgets** (Widget system):

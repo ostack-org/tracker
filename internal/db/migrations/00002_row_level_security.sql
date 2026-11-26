@@ -6,16 +6,16 @@
 -- +goose StatementBegin
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'syncroom_app') THEN
-    CREATE ROLE syncroom_app NOLOGIN;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'app_tenant') THEN
+    CREATE ROLE app_tenant NOLOGIN;
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'syncroom_auth') THEN
-    CREATE ROLE syncroom_auth NOLOGIN;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'app_identity') THEN
+    CREATE ROLE app_identity NOLOGIN;
   END IF;
 END $$;
 -- +goose StatementEnd
 
-GRANT USAGE ON SCHEMA public TO syncroom_app, syncroom_auth;
+GRANT USAGE ON SCHEMA public TO app_tenant, app_identity;
 
 -- Set per transaction with set_config(..., true). Unset means no rows.
 CREATE FUNCTION app_org() RETURNS uuid LANGUAGE sql STABLE
@@ -83,8 +83,8 @@ BEGIN
     END IF;
   END IF;
   EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', tbl);
-  EXECUTE format('CREATE POLICY tenant ON public.%I TO syncroom_app USING (%s) WITH CHECK (%s)', tbl, cond, cond);
-  EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON public.%I TO syncroom_app', tbl);
+  EXECUTE format('CREATE POLICY tenant ON public.%I TO app_tenant USING (%s) WITH CHECK (%s)', tbl, cond, cond);
+  EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON public.%I TO app_tenant', tbl);
 
   -- Composite keys already pin the child to the same parent.
   SELECT string_agg(format('%L, %L', a.attname, f.relname), ', ') INTO args
@@ -172,23 +172,23 @@ SELECT protect_tenant_table(t, VARIADIC cols) FROM (VALUES
 
 -- Only composite keys, so the helper does not apply.
 ALTER TABLE workflow_transition_sources ENABLE ROW LEVEL SECURITY;
-CREATE POLICY tenant ON workflow_transition_sources TO syncroom_app
+CREATE POLICY tenant ON workflow_transition_sources TO app_tenant
   USING (EXISTS (SELECT 1 FROM workflows w WHERE w.id = workflow_id))
   WITH CHECK (EXISTS (SELECT 1 FROM workflows w WHERE w.id = workflow_id));
-GRANT SELECT, INSERT, UPDATE, DELETE ON workflow_transition_sources TO syncroom_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON workflow_transition_sources TO app_tenant;
 
 -- The status alone would let a row hang off another tenant's board.
 DROP POLICY tenant ON board_column_statuses;
-CREATE POLICY tenant ON board_column_statuses TO syncroom_app
+CREATE POLICY tenant ON board_column_statuses TO app_tenant
   USING (EXISTS (SELECT 1 FROM boards b WHERE b.id = board_id))
   WITH CHECK (EXISTS (SELECT 1 FROM boards b WHERE b.id = board_id));
 
 -- Private to one user, even inside the organization.
-CREATE POLICY owner_only ON chat_sessions AS RESTRICTIVE TO syncroom_app USING (owner_id = app_user());
-CREATE POLICY owner_only ON memory_items AS RESTRICTIVE TO syncroom_app USING (user_id IS NULL OR user_id = app_user());
-CREATE POLICY owner_only ON search_documents AS RESTRICTIVE TO syncroom_app USING (owner_user_id IS NULL OR owner_user_id = app_user());
+CREATE POLICY owner_only ON chat_sessions AS RESTRICTIVE TO app_tenant USING (owner_id = app_user());
+CREATE POLICY owner_only ON memory_items AS RESTRICTIVE TO app_tenant USING (user_id IS NULL OR user_id = app_user());
+CREATE POLICY owner_only ON search_documents AS RESTRICTIVE TO app_tenant USING (owner_user_id IS NULL OR owner_user_id = app_user());
 
--- Identity. Only syncroom_auth sees credentials or works across organizations.
+-- Identity. Only app_identity sees credentials or works across organizations.
 ALTER TABLE organizations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE memberships ENABLE ROW LEVEL SECURITY;
@@ -196,20 +196,20 @@ ALTER TABLE organization_invites ENABLE ROW LEVEL SECURITY;
 ALTER TABLE auth_sessions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE api_tokens ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY tenant ON organizations TO syncroom_app USING (id = app_org());
-CREATE POLICY tenant ON memberships TO syncroom_app USING (organization_id = app_org());
-CREATE POLICY tenant ON users TO syncroom_app USING (
+CREATE POLICY tenant ON organizations TO app_tenant USING (id = app_org());
+CREATE POLICY tenant ON memberships TO app_tenant USING (organization_id = app_org());
+CREATE POLICY tenant ON users TO app_tenant USING (
   EXISTS (SELECT 1 FROM memberships m WHERE m.user_id = users.id AND m.organization_id = app_org()));
-GRANT SELECT ON organizations, memberships TO syncroom_app;
-GRANT UPDATE (name, settings) ON organizations TO syncroom_app;
-GRANT SELECT (id, kind, email, display_name, avatar_url, timezone, claimed_by_id, created_at, deleted_at) ON users TO syncroom_app;
+GRANT SELECT ON organizations, memberships TO app_tenant;
+GRANT UPDATE (name, settings) ON organizations TO app_tenant;
+GRANT SELECT (id, kind, email, display_name, avatar_url, timezone, claimed_by_id, created_at, deleted_at) ON users TO app_tenant;
 
-CREATE POLICY identity ON organizations TO syncroom_auth USING (true) WITH CHECK (true);
-CREATE POLICY identity ON users TO syncroom_auth USING (true) WITH CHECK (true);
-CREATE POLICY identity ON memberships TO syncroom_auth USING (true) WITH CHECK (true);
-CREATE POLICY identity ON organization_invites TO syncroom_auth USING (true) WITH CHECK (true);
-CREATE POLICY identity ON auth_sessions TO syncroom_auth USING (true) WITH CHECK (true);
-CREATE POLICY identity ON api_tokens TO syncroom_auth USING (true) WITH CHECK (true);
-CREATE POLICY identity ON agents TO syncroom_auth USING (true) WITH CHECK (true);
-GRANT SELECT, INSERT, UPDATE ON organizations, users, memberships, organization_invites, auth_sessions, api_tokens TO syncroom_auth;
-GRANT SELECT, INSERT ON agents TO syncroom_auth;
+CREATE POLICY identity ON organizations TO app_identity USING (true) WITH CHECK (true);
+CREATE POLICY identity ON users TO app_identity USING (true) WITH CHECK (true);
+CREATE POLICY identity ON memberships TO app_identity USING (true) WITH CHECK (true);
+CREATE POLICY identity ON organization_invites TO app_identity USING (true) WITH CHECK (true);
+CREATE POLICY identity ON auth_sessions TO app_identity USING (true) WITH CHECK (true);
+CREATE POLICY identity ON api_tokens TO app_identity USING (true) WITH CHECK (true);
+CREATE POLICY identity ON agents TO app_identity USING (true) WITH CHECK (true);
+GRANT SELECT, INSERT, UPDATE ON organizations, users, memberships, organization_invites, auth_sessions, api_tokens TO app_identity;
+GRANT SELECT, INSERT ON agents TO app_identity;

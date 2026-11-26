@@ -10,9 +10,9 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 
-	"syncroom/internal/db"
-	"syncroom/internal/dbtest"
-	"syncroom/internal/store"
+	"app/internal/db"
+	"app/internal/dbtest"
+	"app/internal/store"
 )
 
 type tenant struct{ org, user, peer, project, typ, status, issue, chat, agent uuid.UUID }
@@ -73,7 +73,7 @@ func TestEveryTableIsProtected(t *testing.T) {
 	}
 	// Every policy must also be executable (no recursion) and deny by default.
 	rows, _ = d.Owner.Query(ctx, `SELECT relname FROM pg_class c WHERE relnamespace='public'::regnamespace AND relkind='r'
-		AND has_table_privilege('syncroom_app', oid, 'SELECT')`)
+		AND has_table_privilege('app_tenant', oid, 'SELECT')`)
 	tables, err := pgx.CollectRows(rows, pgx.RowTo[string])
 	if err != nil || len(tables) < 85 {
 		t.Fatalf("%d tables, %v", len(tables), err)

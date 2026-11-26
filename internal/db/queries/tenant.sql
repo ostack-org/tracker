@@ -1,4 +1,4 @@
--- These run as syncroom_app; RLS limits them to the current organization.
+-- These run as app_tenant; RLS limits them to the current organization.
 
 -- name: SetTenant :exec
 SELECT set_config('app.organization_id', sqlc.arg(organization_id)::text, true),

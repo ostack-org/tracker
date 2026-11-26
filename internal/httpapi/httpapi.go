@@ -16,9 +16,9 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"syncroom/internal/auth"
-	"syncroom/internal/db"
-	"syncroom/internal/store"
+	"app/internal/auth"
+	"app/internal/db"
+	"app/internal/store"
 )
 
 type api struct {
