@@ -9,6 +9,7 @@ import { atLeast, type Backlog, type Card, type Sprint } from '@/api/types'
 import { useCardDrag } from '@/composables/dnd'
 import { useCardFilter } from '@/composables/cardFilter'
 import BacklogRow from '@/components/BacklogRow.vue'
+import CreateIssue from '@/components/CreateIssue.vue'
 import FilterBar from '@/components/FilterBar.vue'
 import Modal from '@/components/Modal.vue'
 import Popover from '@/components/Popover.vue'
@@ -22,6 +23,7 @@ const backlog = useBacklog(() => props.org, () => props.board)
 const o = computed(() => orgPath(props.org))
 const canEdit = computed(() => atLeast(board.data.value?.permission, 'edit'))
 const error = ref('')
+const newIssue = ref(false)
 const open = (key: string) => router.push({ query: { ...route.query, issue: key } })
 
 const allCards = computed(() => [...(backlog.data.value?.sprints.flatMap((s) => s.cards) ?? []), ...(backlog.data.value?.backlog ?? [])])
@@ -126,7 +128,10 @@ const boardLink = computed(() => `/${props.org}/spaces/${props.space}/boards/${p
 
 <template>
   <div class="flex h-full flex-col">
-    <div class="px-6 py-4 max-sm:px-4"><FilterBar :f="f" placeholder="Search backlog" /></div>
+    <div class="flex items-center gap-2 px-6 py-4 max-sm:px-4">
+      <FilterBar :f="f" placeholder="Search backlog" />
+      <button v-if="canEdit" class="btn btn-primary ml-auto" @click="newIssue = true"><Plus :size="16" :stroke-width="2.5" /> Create</button>
+    </div>
     <div class="min-h-0 flex-1 space-y-3 overflow-y-auto px-6 pb-8 max-sm:px-4">
       <p v-if="error" class="flex items-center gap-2 rounded-md bg-danger-bg px-3 py-2 text-sm text-danger">{{ error }} <button class="link ml-auto" @click="error = ''">Dismiss</button></p>
       <p v-if="backlog.isError.value" class="text-danger">{{ backlog.error.value?.message }}</p>
@@ -190,6 +195,8 @@ const boardLink = computed(() => `/${props.org}/spaces/${props.space}/boards/${p
         </div>
       </section>
     </div>
+
+    <CreateIssue v-if="newIssue && board.data.value" :org="org" :space="board.data.value.space" :spaces="board.data.value.criteria.spaces" :board="props.board" @close="newIssue = false" />
 
     <Modal v-if="starting" :title="editing ? `Edit sprint: ${starting.name}` : 'Start sprint'" width="520px" @close="starting = null">
       <form id="start-sprint" class="space-y-4" @submit.prevent="start.mutate()">

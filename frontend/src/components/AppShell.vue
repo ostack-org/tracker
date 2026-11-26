@@ -3,10 +3,9 @@ import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { post } from '@/api/client'
-import { org as orgPath, useSpaces } from '@/api/queries'
+import { org as orgPath } from '@/api/queries'
 import type { Space } from '@/api/types'
 import { useSession } from '@/stores/session'
-import CreateIssue from './CreateIssue.vue'
 import IssueModal from './IssueModal.vue'
 import Modal from './Modal.vue'
 import SideNav from './SideNav.vue'
@@ -19,7 +18,6 @@ const session = useSession()
 const qc = useQueryClient()
 onMounted(() => session.load())
 
-const spaces = useSpaces(() => props.org)
 const current = computed(() => session.orgs.find((o) => o.subdomain === props.org))
 const openIssue = computed(() => (typeof route.query.issue === 'string' ? route.query.issue : null))
 const closeIssue = () => router.replace({ query: { ...route.query, issue: undefined } })
@@ -29,9 +27,6 @@ const SIDEBAR = 'sidebar'
 const sidebar = ref(window.innerWidth >= 900)
 try { const v = localStorage.getItem(SIDEBAR); if (v && window.innerWidth >= 900) sidebar.value = v === 'open' } catch { /* private mode */ }
 watch(sidebar, (v) => { try { localStorage.setItem(SIDEBAR, v ? 'open' : 'closed') } catch { /* private mode */ } })
-
-const creating = ref(false)
-const defaultSpace = computed(() => (typeof route.params.space === 'string' ? route.params.space : spaces.data.value?.find((s) => s.permission === 'edit' || s.permission === 'admin')?.key ?? ''))
 
 const newSpace = ref(false)
 const spaceForm = ref({ name: '', key: '', access: 'open' })
@@ -51,7 +46,7 @@ const createSpace = useMutation({
 
 <template>
   <div class="flex h-full flex-col">
-    <TopNav :org="org" :org-name="current?.name ?? org" @toggle-sidebar="sidebar = !sidebar" @create="creating = true" />
+    <TopNav :org="org" :org-name="current?.name ?? org" @toggle-sidebar="sidebar = !sidebar" />
     <div class="flex min-h-0 flex-1">
       <SideNav v-if="sidebar" :org="org" class="max-md:fixed max-md:inset-y-0 max-md:top-14 max-md:z-30 max-md:shadow-overlay" @new-space="newSpace = true" />
       <main class="min-w-0 flex-1 overflow-auto">
@@ -59,8 +54,6 @@ const createSpace = useMutation({
       </main>
     </div>
     <IssueModal v-if="openIssue" :org="org" :issue-key="openIssue" @close="closeIssue" />
-    <CreateIssue v-if="creating" :org="org" :space="defaultSpace" :spaces="spaces.data.value?.filter((s) => s.permission === 'edit' || s.permission === 'admin').map((s) => s.key)"
-      @close="creating = false" />
     <Modal v-if="newSpace" title="Create space" @close="newSpace = false">
       <form id="new-space" class="space-y-4" @submit.prevent="createSpace.mutate()">
         <label class="block"><span class="field-label">Name <span class="text-danger">*</span></span><input v-model="spaceForm.name" class="input" required maxlength="80" autofocus /></label>

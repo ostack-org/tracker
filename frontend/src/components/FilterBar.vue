@@ -18,10 +18,10 @@ const f = props.f
       <input v-model="f.text.value" class="input pl-8" :placeholder="placeholder ?? 'Search board'" :aria-label="placeholder ?? 'Search board'" />
     </div>
     <div v-if="f.people.value.length || f.hasUnassigned.value" class="flex items-center pl-1">
-      <button v-for="p in f.people.value.slice(0, 6)" :key="p.id" type="button" class="-ml-1 rounded-full p-px transition hover:z-10 hover:-translate-y-0.5"
+      <button v-for="p in f.people.value.slice(0, 6)" :key="p.id" type="button" class="-ml-1 cursor-pointer rounded-full bg-surface transition first:ml-0 hover:z-10 hover:-translate-y-0.5"
         :class="f.assignees.value.includes(p.id) ? 'z-10 ring-2 ring-brand' : 'ring-2 ring-surface'" :title="p.display_name" :aria-pressed="f.assignees.value.includes(p.id)"
         @click="f.toggleAssignee(p.id)"><Avatar :person="p" :size="30" /></button>
-      <button v-if="f.hasUnassigned.value" type="button" class="-ml-1 rounded-full p-px transition hover:z-10 hover:-translate-y-0.5"
+      <button v-if="f.hasUnassigned.value" type="button" class="-ml-1 cursor-pointer rounded-full bg-surface transition first:ml-0 hover:z-10 hover:-translate-y-0.5"
         :class="f.assignees.value.includes('none') ? 'z-10 ring-2 ring-brand' : 'ring-2 ring-surface'" title="Unassigned" :aria-pressed="f.assignees.value.includes('none')"
         @click="f.toggleAssignee('none')"><Avatar :person="null" :size="30" /></button>
     </div>

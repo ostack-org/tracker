@@ -2,7 +2,7 @@
 // The work item view: a large dialog with the content on the left and the
 // status and details on the right.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch, defineAsyncComponent } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ChevronDown, ChevronRight, Ellipsis, Eye, Link2, Plus, Share2, ThumbsUp, Trash2, X } from 'lucide-vue-next'
 import { ApiError, del, get, patch, post, put } from '@/api/client'
@@ -19,6 +19,7 @@ import StatusPill from './StatusPill.vue'
 import StatusSelect from './StatusSelect.vue'
 import TypeIcon from './TypeIcon.vue'
 import UserPicker from './UserPicker.vue'
+const RichText = defineAsyncComponent(() => import('./RichText.vue'))
 
 const props = defineProps<{ org: string; issueKey: string }>()
 const emit = defineEmits<{ close: [] }>()
@@ -121,7 +122,7 @@ const parents = computed(() => (parentOptions.data.value ?? []).filter((c) => i.
 
 const go = (key: string) => router.replace({ query: { ...route.query, issue: key } })
 function onKey(e: KeyboardEvent) {
-  if (e.key === 'Escape' && !e.defaultPrevented && !(e.target as HTMLElement).closest('input,textarea,select')) close()
+  if (e.key === 'Escape' && !e.defaultPrevented && !(e.target as HTMLElement).closest('input,textarea,select,[contenteditable="true"]')) close()
 }
 onMounted(() => document.addEventListener('keydown', onKey))
 // Shown after mount so the enter transition runs; closing animates out first.
@@ -191,11 +192,14 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
               </button>
               <template v-if="open.description">
                 <template v-if="editingDesc">
-                  <textarea v-model="description" class="input mb-2 min-h-40 field-sizing-content" placeholder="Add a description…" autofocus @keydown.esc.prevent="editingDesc = false; description = i.description ?? ''" />
+                  <RichText v-model="description" class="mb-2" placeholder="Add a description… Type **bold**, # heading, - list or [ ] task" autofocus @escape="editingDesc = false; description = i.description ?? ''" @submit="saveDescription" />
                   <div class="flex gap-2"><button class="btn btn-primary" @click="saveDescription">Save</button><button class="btn btn-subtle" @click="editingDesc = false; description = i.description ?? ''">Cancel</button></div>
                 </template>
-                <div v-else class="-mx-2 min-h-10 whitespace-pre-wrap break-words rounded-md px-2 py-1.5 text-text" :class="[canEdit && 'cursor-text hover:bg-hover', !i.description && 'text-subtlest']"
-                  @click="canEdit && (editingDesc = true)">{{ i.description || (canEdit ? 'Add a description…' : 'None') }}</div>
+                <div v-else class="-mx-2 min-h-10 rounded-md px-2 py-1.5" :class="canEdit && 'cursor-text hover:bg-hover'"
+                  @click="(e) => canEdit && !(e.target as HTMLElement).closest('a') && (editingDesc = true)">
+                  <RichText v-if="i.description" :key="i.description" :model-value="i.description" :editable="false" />
+                  <span v-else class="text-subtlest">{{ canEdit ? 'Add a description…' : 'None' }}</span>
+                </div>
               </template>
             </div>
 

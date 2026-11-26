@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { Check, LogOut, Monitor, Moon, PanelLeft, Plus, Search, Settings, Sun, ArrowLeftRight } from 'lucide-vue-next'
+import { Check, LogOut, Monitor, Moon, PanelLeft, Search, Settings, Sun, ArrowLeftRight } from 'lucide-vue-next'
 import { post } from '@/api/client'
 import { org as orgPath } from '@/api/queries'
 import type { Card, SearchResult } from '@/api/types'
@@ -14,7 +14,7 @@ import StatusPill from './StatusPill.vue'
 import TypeIcon from './TypeIcon.vue'
 
 const props = defineProps<{ org: string; orgName: string }>()
-const emit = defineEmits<{ toggleSidebar: []; create: [] }>()
+const emit = defineEmits<{ toggleSidebar: [] }>()
 const session = useSession()
 const router = useRouter()
 const me = computed(() => session.me ? { id: session.me.user.id, display_name: session.me.user.display_name } : null)
@@ -75,7 +75,6 @@ const themes: { value: Theme; label: string; icon: unknown }[] = [
           <p v-if="!results.length" class="px-3 py-2 text-subtlest">No matching work items</p>
         </div>
       </div>
-      <button class="btn btn-primary shrink-0 px-2.5 max-sm:w-8 max-sm:px-0" @click="emit('create')"><Plus :size="16" :stroke-width="2.5" /><span class="max-sm:hidden">Create</span></button>
     </div>
 
     <div class="flex shrink-0 items-center justify-end gap-1 md:w-64">

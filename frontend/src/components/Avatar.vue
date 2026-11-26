@@ -14,6 +14,6 @@ const bg = computed(() => palette[[...(props.person?.id ?? '')].reduce((h, c) =>
   <span v-if="person" :title="person.display_name"
     class="inline-flex shrink-0 select-none items-center justify-center rounded-full font-semibold text-[var(--on-accent)]"
     :style="{ width: `${size}px`, height: `${size}px`, fontSize: `${Math.max(9, Math.round(size * 0.4))}px`, background: bg }">{{ initials }}</span>
-  <span v-else title="Unassigned" class="inline-flex shrink-0 items-center justify-center rounded-full bg-neutral-hover text-subtle"
+  <span v-else title="Unassigned" class="inline-flex shrink-0 items-center justify-center rounded-full bg-chip text-subtle"
     :style="{ width: `${size}px`, height: `${size}px` }"><User :size="Math.round(size * 0.62)" :stroke-width="2.2" /></span>
 </template>

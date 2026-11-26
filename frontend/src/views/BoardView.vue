@@ -135,7 +135,7 @@ const backlogLink = computed(() => `/${props.org}/spaces/${props.space}/boards/$
       <FilterBar :f="f" :placeholder="listMode ? 'Search list' : 'Search board'" />
       <div class="ml-auto flex items-center gap-2">
         <span v-if="sprint && remaining" class="flex items-center gap-1 text-sm text-subtle" :title="`${sprint.name}${sprint.goal ? ': ' + sprint.goal : ''}`"><Clock :size="16" /> {{ remaining }}</span>
-        <button v-if="sprint && canEdit" class="btn btn-primary" @click="completing = true">Complete sprint</button>
+        <button v-if="sprint && canEdit" class="btn" @click="completing = true">Complete sprint</button>
         <Popover v-if="!listMode" align="end" :width="200">
           <template #trigger="{ open: o }">
             <button class="btn" :class="o && 'btn-selected'">Group: {{ groupLabels[groupBy] }} <ChevronDown :size="16" /></button>
@@ -144,6 +144,7 @@ const backlogLink = computed(() => `/${props.org}/spaces/${props.space}/boards/$
             <button v-for="(label, k) in groupLabels" :key="k" type="button" class="menu-item" :aria-selected="groupBy === k" @click="groupBy = k; close()">{{ label }}</button>
           </template>
         </Popover>
+        <button v-if="canEdit" class="btn btn-primary" @click="newIssue = true"><Plus :size="16" :stroke-width="2.5" /> Create</button>
       </div>
     </div>
 
@@ -234,7 +235,7 @@ const backlogLink = computed(() => `/${props.org}/spaces/${props.space}/boards/$
     </div>
 
     <CreateIssue v-if="newIssue && board.data.value" :org="org" :space="board.data.value.space" :spaces="board.data.value.criteria.spaces"
-      :sprint="sprint?.id" @close="newIssue = false" />
+      :board="props.board" :sprint="sprint?.id" @close="newIssue = false" />
 
     <Modal v-if="completing && sprint" :title="`Complete ${sprint.name}`" width="480px" @close="completing = false">
       <p class="mb-4 text-text">This sprint contains <b>{{ all.length - unfinished }}</b> completed work item{{ all.length - unfinished === 1 ? '' : 's' }} and
