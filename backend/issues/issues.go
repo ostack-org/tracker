@@ -24,6 +24,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"app/identity"
+	"app/platform/blob"
 	"app/platform/db"
 	"app/platform/db/store"
 	"app/spaces"
@@ -40,9 +41,12 @@ var (
 
 const dateLayout = "2006-01-02"
 
-type Service struct{ pool *pgxpool.Pool }
+type Service struct {
+	pool  *pgxpool.Pool
+	files blob.Dir // attachments; empty disables them
+}
 
-func New(pool *pgxpool.Pool) *Service { return &Service{pool: pool} }
+func New(pool *pgxpool.Pool, files blob.Dir) *Service { return &Service{pool: pool, files: files} }
 
 // --- views ---
 
@@ -97,6 +101,7 @@ type Issue struct {
 	UpdatedAt   time.Time      `json:"updated_at"`
 	ResolvedAt  *time.Time     `json:"resolved_at"`
 	Permission  spaces.Level   `json:"permission"`
+	Social
 }
 
 // Opt is a PATCH field: absent, null (clear) or a value.
@@ -157,6 +162,16 @@ func open(ctx context.Context, q *store.Queries, m identity.Member, key string, 
 	return r, a, err
 }
 
+// Open is open for other contexts that work on issues inside their own
+// transaction, such as boards.
+func Open(ctx context.Context, q *store.Queries, m identity.Member, key string, need spaces.Level, write bool) (store.GetIssueRow, spaces.Access, error) {
+	r, a, err := open(ctx, q, m, key, need, write)
+	if errors.Is(err, pgx.ErrNoRows) {
+		err = apperr.ErrNotFound
+	}
+	return r, a, err
+}
+
 func view(ctx context.Context, q *store.Queries, id uuid.UUID, l spaces.Level) (Issue, error) {
 	r, err := q.GetIssue(ctx, id)
 	if err != nil {
@@ -190,7 +205,12 @@ func view(ctx context.Context, q *store.Queries, id uuid.UUID, l spaces.Level) (
 		out.Children = append(out.Children, Summary{Key: k.Key, Title: k.Title, Type: k.TypeName, Status: k.StatusName, StatusCategory: k.StatusCategory})
 	}
 	labels, err := q.ListIssueLabels(ctx, r.ID)
+	if err != nil {
+		return out, err
+	}
 	out.Labels = append(out.Labels, labels...)
+	social, err := q.IssueSocial(ctx, r.ID)
+	out.Social = Social(social)
 	return out, err
 }
 
@@ -408,6 +428,12 @@ func (s *Service) Create(ctx context.Context, m identity.Member, spaceKey, idemK
 		}
 		if err := setLabels(ctx, q, id, labels); err != nil {
 			return err
+		}
+		// The reporter and creator watch new issues, as in Jira.
+		for _, u := range []uuid.UUID{*in.ReporterID, m.UserID} {
+			if err := q.AddWatch(ctx, store.AddWatchParams{IssueID: id, UserID: u}); err != nil {
+				return err
+			}
 		}
 		key := fmt.Sprintf("%s-%d", num.Key, num.IssueNumber)
 		if err := event(ctx, q, a.ID, id, "issue.created", map[string]any{"key": key}); err != nil {

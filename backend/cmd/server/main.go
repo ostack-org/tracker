@@ -16,6 +16,7 @@ import (
 
 	"app/api"
 	"app/identity"
+	"app/platform/blob"
 	"app/platform/config"
 	"app/platform/db"
 )
@@ -68,7 +69,7 @@ func serve(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	srv := &http.Server{Addr: cfg.Addr, Handler: api.New(svc, app),
+	srv := &http.Server{Addr: cfg.Addr, Handler: api.New(svc, app, blob.Dir(cfg.FilesDir)),
 		ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 30 * time.Second, IdleTimeout: 2 * time.Minute}
 	done := make(chan error, 1)
 	go func() { done <- srv.ListenAndServe() }()

@@ -34,10 +34,20 @@ services:
       AUTH_DATABASE_URL: postgres://app_identity:${AUTH_DB_PASSWORD}@postgres:5432/app
       JWT_SECRET: ${JWT_SECRET:?run make env}
       ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-false}
+      FILES_DIR: /data/files
     ports: ["127.0.0.1:${HTTP_PORT:-8080}:8080"]
+    volumes:
+      - files:/data/files
     restart: unless-stopped
     depends_on:
       migrate: {condition: service_completed_successfully}
 
+  web:
+    build: ./frontend
+    ports: ["127.0.0.1:${WEB_PORT:-3000}:80"]
+    restart: unless-stopped
+    depends_on: [server]
+
 volumes:
   pgdata:
+  files:

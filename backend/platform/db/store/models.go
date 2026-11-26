@@ -799,6 +799,7 @@ type Sprint struct {
 	EndAt          *time.Time `json:"end_at"`
 	ActivatedAt    *time.Time `json:"activated_at"`
 	CompletedAt    *time.Time `json:"completed_at"`
+	Sequence       *int64     `json:"sequence"`
 }
 
 type SprintIssue struct {

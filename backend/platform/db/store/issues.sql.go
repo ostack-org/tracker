@@ -165,7 +165,7 @@ const createIssue = `-- name: CreateIssue :one
 INSERT INTO issues (organization_id, space_id, issue_number, title, description_md, parent_id, type_id, status_id,
   priority_id, creator_id, reporter_id, assignee_id, start_date, due_date, rank)
 VALUES (app_org(), $1, $2, $3, $4, $5, $6, $7, $8, app_user(), $9, $10, $11, $12,
-  (SELECT coalesce(max(rank), 0) + 1 FROM issues WHERE space_id = $1))
+  app_next_rank())
 RETURNING id
 `
 

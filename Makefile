@@ -1,4 +1,4 @@
-.PHONY: env up down generate test lint build
+.PHONY: env up down generate test lint build cli web web-check
 SQLC = go run github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1
 
 env: ## create .env with random secrets (never overwrites)
@@ -17,6 +17,9 @@ generate:
 build:
 	cd backend && go build -o bin/server ./cmd/server
 
+cli: ## command line and MCP server for agents
+	cd backend && go build -o bin/tm ./cmd/tm
+
 lint:
 	@test -z "$$(gofmt -l backend)" || (gofmt -l backend; exit 1)
 	cd backend && go vet ./...
@@ -26,3 +29,9 @@ test: ## integration tests in a throwaway Postgres
 	trap "docker rm -f $$c >/dev/null" EXIT; \
 	until docker exec $$c pg_isready -q -h 127.0.0.1 -U postgres; do sleep 0.5; done; \
 	cd backend && TEST_DATABASE_URL=postgres://postgres:test@$$(docker port $$c 5432/tcp | head -1)/postgres go test -race -count=1 -p 1 ./...
+
+web: ## web app dev server
+	cd frontend && npm install --no-fund --no-audit && npm run dev
+
+web-check:
+	cd frontend && npm install --no-fund --no-audit && npm run build

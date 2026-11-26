@@ -28,7 +28,8 @@ UPDATE spaces SET
   description = CASE WHEN sqlc.narg(description)::text IS NULL THEN description
                      ELSE nullif(sqlc.narg(description)::text, '') END,
   access = coalesce(sqlc.narg(access), access),
-  lead_user_id = coalesce(sqlc.narg(lead_user_id), lead_user_id)
+  lead_user_id = coalesce(sqlc.narg(lead_user_id), lead_user_id),
+  key = coalesce(sqlc.narg(key), key)
 WHERE id = sqlc.arg(id);
 
 -- name: SetSpaceArchived :exec
@@ -73,3 +74,9 @@ DELETE FROM group_members WHERE group_id = $1 AND user_id = $2;
 
 -- name: GroupExists :one
 SELECT EXISTS (SELECT 1 FROM groups WHERE id = $1);
+
+-- Keeps every key of a space resolving after the space's key changes.
+-- name: AliasSpaceIssues :exec
+INSERT INTO issue_key_aliases (organization_id, key, issue_id)
+SELECT app_org(), sqlc.arg(old_key)::text || '-' || issue_number, id FROM issues WHERE space_id = sqlc.arg(space_id)
+ON CONFLICT (organization_id, key) DO NOTHING;

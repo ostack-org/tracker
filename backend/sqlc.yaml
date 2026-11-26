@@ -2,7 +2,7 @@ version: "2"
 sql:
   - engine: postgresql
     schema: platform/db/migrations
-    queries: [platform/db/tenant.sql, identity/identity.sql, spaces/spaces.sql, issues/issues.sql, issues/config.sql]
+    queries: [platform/db/tenant.sql, identity/identity.sql, spaces/spaces.sql, issues/issues.sql, issues/config.sql, issues/collab.sql, boards/boards.sql]
     gen:
       go:
         package: store

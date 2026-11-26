@@ -237,6 +237,7 @@ type UpdateInput struct {
 	Description *string    `json:"description"` // "" clears it
 	Access      *string    `json:"access"`
 	LeadUserID  *uuid.UUID `json:"lead_user_id"`
+	Key         *string    `json:"key"` // old issue keys keep resolving
 }
 
 // Update changes settings. Only space administrators and org admins may.
@@ -252,14 +253,27 @@ func (s *Service) Update(ctx context.Context, m identity.Member, key string, in 
 	if in.Description != nil {
 		in.Description = ptr(strings.TrimSpace(*in.Description))
 	}
+	if in.Key != nil {
+		if *in.Key = strings.ToUpper(strings.TrimSpace(*in.Key)); !keyRE.MatchString(*in.Key) {
+			return Space{}, apperr.InvalidError("key must be 2-10 uppercase letters, digits or underscores, starting with a letter")
+		}
+	}
 	var out Space
 	err := s.tx(ctx, m, func(q *store.Queries) error {
 		r, err := writable(ctx, q, m, key, Admin)
 		if err != nil {
 			return err
 		}
+		if in.Key != nil && *in.Key != r.Key {
+			if err := q.AliasSpaceIssues(ctx, store.AliasSpaceIssuesParams{OldKey: r.Key, SpaceID: r.ID}); err != nil {
+				return err
+			}
+			key = *in.Key
+		} else {
+			in.Key = nil
+		}
 		err = q.UpdateSpace(ctx, store.UpdateSpaceParams{ID: r.ID, Name: in.Name, Description: in.Description,
-			Access: in.Access, LeadUserID: in.LeadUserID})
+			Access: in.Access, LeadUserID: in.LeadUserID, Key: in.Key})
 		if err != nil {
 			return err
 		}

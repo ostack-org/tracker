@@ -8,14 +8,17 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"app/boards"
 	"app/identity"
 	"app/issues"
+	"app/platform/blob"
 	"app/spaces"
 )
 
 // New builds the router. id serves identity and authenticates every request;
-// app is the tenant pool that the other contexts run on.
-func New(id *identity.Service, app *pgxpool.Pool) http.Handler {
+// app is the tenant pool that the other contexts run on; files holds
+// attachments.
+func New(id *identity.Service, app *pgxpool.Pool, files blob.Dir) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNoContent) })
 	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
@@ -31,6 +34,8 @@ func New(id *identity.Service, app *pgxpool.Pool) http.Handler {
 	guard := identity.NewHTTP(id, app)
 	guard.Routes(mux)
 	spaces.Routes(mux, guard, spaces.New(app))
-	issues.Routes(mux, guard, issues.New(app))
+	is := issues.New(app, files)
+	issues.Routes(mux, guard, is)
+	boards.Routes(mux, guard, boards.New(app, is))
 	return mux
 }

@@ -35,49 +35,50 @@ Schema and memory design: [database_schema.md](database_schema.md).
   - [x] Create, update, archive and list spaces (key, name, lead, description).
   - [x] Access levels: open, limited, private. Private spaces show outsiders only their name, key and lead.
   - [x] Add and remove space members (users, groups) with roles; only space admins and org admins change access.
-  - [ ] Change a space's key, keeping old issue keys working (needs issues first).
+  - [x] Change a space's key, keeping old issue keys working.
 - [x] **Issue Types & Priorities**
   - [x] Global and Space-specific configuration for Types (Task, Bug, Epic, Initiative, Story) and Priorities.
-- [ ] **Minimum access and workflow**
+- [x] **Minimum access and workflow**
   - [x] Enforce space and issue-security permissions from the first endpoint.
-  - [ ] Enforce comment visibility (ships with comments).
+  - [x] Enforce comment visibility (role or group restricted).
   - [x] Seed default types, statuses, priorities, resolutions and a simple workflow.
-- [ ] **Issue CRUD**
+- [x] **Issue CRUD**
   - [x] Create issue endpoints (with Epic/Sub-task hierarchy).
   - [x] Get single issue (expand parent/children).
   - [x] Update issue details (title, description, assignee, labels).
   - [x] Transitions along the workflow; done statuses set a resolution.
   - [x] List a space's issues with simple filters and cursor pages.
   - [x] Add optimistic locking, idempotency, history and outbox writes.
-  - [ ] Preserve old keys when issues move (lookups already follow aliases; moving issues is not built yet).
-- [ ] **Relationships**
-  - [ ] Issue Linking (blocks, duplicates, relates to).
-  - [ ] Remote Links (GitHub/Bitbucket integration).
-- [ ] **Social Features**
-  - [ ] Comments (Markdown support).
-  - [ ] Voting and Watching.
-  - [ ] Attachments (S3 or local filesystem).
+  - [x] Move issues between spaces (with sub-tasks), keeping old keys working.
+- [x] **Relationships**
+  - [x] Issue Linking (blocks, duplicates, relates to).
+  - [x] Remote Links (stored by URL; GitHub/Bitbucket sync comes with integrations).
+- [x] **Social Features**
+  - [x] Comments (Markdown stored; rendering in the frontend).
+  - [x] Voting and Watching.
+  - [x] Attachments (local filesystem, content-addressed; S3 later).
 
 ---
 
 ## Phase 2: Agentic Core (MVP)
 **Goal:** Make Syncroom fully functional via Claude Code / OpenCode without a browser.
 
-- [ ] **MCP Server (The Bridge)**
-  - [ ] Implement the Model Context Protocol (MCP).
-  - [ ] **Tools:** `search_issues`, `get_issue`, `create_task`, `update_task`, `transition_task`, `add_comment`, `list_board`.
-  - [ ] Paginate and token-limit every tool response; return references for large content.
-  - [ ] **Resources:** `syncroom://board/{board_id}`, `syncroom://task/{id}`.
-  - [ ] **Prompt Templates:** Auto-generate the `system_prompt` for agents using Syncroom's workflow.
-- [ ] **Headless CLI (`syncroom`)**
-  - [ ] Build a Go binary using `cobra`.
-  - [ ] `syncroom init` (Auth & Organization setup).
-  - [ ] `syncroom task "Build X"` (Creates a ticket and returns the key, e.g., `PROJ-1`).
-  - [ ] `syncroom status` (Prints a CLI tree of active tasks).
-  - [ ] `syncroom transition PROJ-1 "In Progress"`.
-- [ ] **The "Vibe Coding" Loop**
-  - [ ] **Agent Auto-Planning:** When an agent creates an issue, it should be able to generate child-subtasks automatically.
-  - [ ] **Auto-Tracking:** An LLM hook that detects "I am editing file X" and updates the active issue in the background.
+- [x] **MCP Server (The Bridge)**
+  - [x] Implement the Model Context Protocol (`tm mcp`, stdio, official Go SDK).
+  - [x] **Tools:** `search_issues`, `get_issue`, `create_task`, `update_task`, `transition_task`, `add_comment`, `list_board`, plus `start_task`.
+  - [x] Paginate and token-limit every tool response; return references for large content.
+  - [x] **Resources:** `board://{id}`, `issue://{key}`.
+  - [x] **Prompt Templates:** `workflow` builds the agent's system prompt from the organization's spaces, types and statuses.
+  - [ ] Remote MCP over HTTP for hosted agents (stdio needs the binary locally).
+- [x] **Headless CLI (`tm`)**
+  - [x] Build a Go binary using `cobra`.
+  - [x] `tm init` (sign in, pick the organization, save a scoped API token).
+  - [x] `tm task "Build X"` (creates a ticket and prints the key, e.g. `PAY-1`).
+  - [x] `tm status` (prints a tree of active tasks).
+  - [x] `tm transition PAY-1 "In Progress"`; also `start`, `done`, `show`, `comment`, `search`, `prompt`.
+- [x] **The "Vibe Coding" Loop**
+  - [x] **Agent Auto-Planning:** `create_task` takes `subtasks`, so an agent plans the work as sub-tasks in one call.
+  - [x] **Auto-Tracking:** `tm hook` logs files the agent edits under the active issue and comments them when the agent stops. (Rule-based; no LLM needed.)
 
 ---
 
@@ -132,20 +133,20 @@ Schema and memory design: [database_schema.md](database_schema.md).
 ## Phase 5: Agile Management
 **Goal:** Boards for every space, in the style each team works in.
 
-- [ ] **Board Configuration**
-  - [ ] Structured filter criteria and an evaluator for boards; filters are created from natural language.
-  - [ ] Board types: Kanban, Scrum, List, Calendar and Timeline; several boards per space.
-  - [ ] Filter-backed, multi-space boards with many statuses per column and WIP limits.
-- [ ] **Sprints**
-  - [ ] Create/Archive sprints.
-  - [ ] Add/Remove issues from sprints.
-  - [ ] Complete sprint (mark issues as finished).
-- [ ] **Ranking**
-  - [ ] Reorder issues within a column (`rank` midpoint sorting with rebalancing).
-  - [ ] Drag-and-drop frontend logic (syncing sequence on drop).
-- [ ] **Backlog View**
-  - [ ] View all issues not in an active sprint.
-  - [ ] Bulk move to sprint.
+- [x] **Board Configuration**
+  - [x] Structured filter criteria and an evaluator for boards; each filter keeps the natural-language request it came from. (Agents turning a request into criteria ships with Phase 2.)
+  - [x] Board types: Kanban, Scrum, List, Calendar and Timeline; several boards per space. (Calendar and Timeline render as lists until their views exist.)
+  - [x] Filter-backed, multi-space boards with many statuses per column and WIP limits.
+- [x] **Sprints**
+  - [x] Create, start, update and delete sprints; one active sprint per board.
+  - [x] Add/Remove issues from sprints.
+  - [x] Complete sprint: done issues stay recorded, the rest go to the backlog or another sprint.
+- [x] **Ranking**
+  - [x] Reorder issues within a column (`rank` midpoint sorting with rebalancing).
+  - [x] Drag-and-drop frontend logic: a drop into another column runs the workflow transition, then ranks.
+- [x] **Backlog View**
+  - [x] View all issues not in an active sprint.
+  - [x] Move issues to a sprint (up to 100 per call).
 
 ---
 
@@ -262,24 +263,24 @@ Schema and memory design: [database_schema.md](database_schema.md).
 ## Phase 12: Frontend (Pure SPA Dashboard)
 **Goal:** A highly responsive, single-page application experience using Vue.js.
 
-- [ ] **Tech Stack**
-  - [ ] **Vue 3** (Composition API).
-  - [ ] **Vite** (Fast build tool/SPA feel).
-  - [ ] **Pinia** (Reactive state management).
-  - [ ] **Vue Router** (Client-side navigation).
-  - [ ] **Tailwind CSS** (Utility-first styling).
+- [x] **Tech Stack**
+  - [x] **Vue 3** (Composition API).
+  - [x] **Vite** (Fast build tool/SPA feel).
+  - [x] **Pinia** (Reactive state management).
+  - [x] **Vue Router** (Client-side navigation).
+  - [x] **Tailwind CSS** (Utility-first styling).
 - [ ] **Implementation**
-  - [ ] Create a "pure SPA" routing structure (no server-side re-renders).
+  - [x] Create a "pure SPA" routing structure (no server-side re-renders).
   - [ ] Implement real-time state syncing (WebSocket/EventSource).
 - [ ] **Views**
   - [ ] Chat with citations and action confirmations.
   - [ ] Memory browser: view source, edit, approve, forget.
-  - [ ] Issue Detail Page.
-  - [ ] Board views: Kanban and Scrum (drag-and-drop with Vuedraggable), List, Calendar and Timeline.
+  - [x] Issue Detail Page (a drawer, linkable with `?issue=KEY`).
+  - [ ] Board views: Kanban and Scrum with backlog (done, native drag and drop), List (basic), Calendar and Timeline.
   - [ ] List/Table View (Data Table with filtering).
   - [ ] Space Settings / Administration.
 - [ ] **State Management**
-  - [ ] Vue Query (TanStack Query for Vue) for API data.
+  - [x] Vue Query (TanStack Query for Vue) for API data.
   - [ ] VeeValidate + Yup for complex forms (Create Issue, Edit Workflow).
 
 ---

@@ -10,6 +10,7 @@ import (
 
 	"app/api"
 	"app/identity"
+	"app/platform/blob"
 	"app/platform/db/dbtest"
 )
 
@@ -28,8 +29,19 @@ func (c *client) do(want int, method, path, token string, body any) obj {
 
 func (c *client) doH(want int, method, path, token string, body any, header map[string]string) obj {
 	c.t.Helper()
-	b, _ := json.Marshal(body)
-	r := httptest.NewRequest(method, path, bytes.NewReader(b))
+	b, ok := body.([]byte) // raw bodies pass through; anything else is JSON
+	if !ok {
+		b, _ = json.Marshal(body)
+	}
+	w := c.raw(want, method, path, token, b, header)
+	out := obj{}
+	_ = json.Unmarshal(w.Body.Bytes(), &out)
+	return out
+}
+
+func (c *client) raw(want int, method, path, token string, body []byte, header map[string]string) *httptest.ResponseRecorder {
+	c.t.Helper()
+	r := httptest.NewRequest(method, path, bytes.NewReader(body))
 	c.n++
 	r.RemoteAddr = "10.0.0." + string(rune('0'+c.n%10)) + ":1" // spread over the limiter
 	if token != "" {
@@ -43,9 +55,7 @@ func (c *client) doH(want int, method, path, token string, body any, header map[
 	if w.Code != want {
 		c.t.Fatalf("%s %s: got %d want %d: %s", method, path, w.Code, want, w.Body)
 	}
-	out := obj{}
-	_ = json.Unmarshal(w.Body.Bytes(), &out)
-	return out
+	return w
 }
 
 const pw = "correct horse battery"
@@ -71,7 +81,7 @@ func withRegistration(t *testing.T, d dbtest.DB, open bool) *client {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return &client{t: t, h: api.New(s, d.App)}
+	return &client{t: t, h: api.New(s, d.App, blob.Dir(t.TempDir()))}
 }
 
 func TestSessions(t *testing.T) {

@@ -51,6 +51,23 @@ func (q *Queries) AddSpaceMember(ctx context.Context, arg AddSpaceMemberParams) 
 	return id, err
 }
 
+const aliasSpaceIssues = `-- name: AliasSpaceIssues :exec
+INSERT INTO issue_key_aliases (organization_id, key, issue_id)
+SELECT app_org(), $1::text || '-' || issue_number, id FROM issues WHERE space_id = $2
+ON CONFLICT (organization_id, key) DO NOTHING
+`
+
+type AliasSpaceIssuesParams struct {
+	OldKey  string    `json:"old_key"`
+	SpaceID uuid.UUID `json:"space_id"`
+}
+
+// Keeps every key of a space resolving after the space's key changes.
+func (q *Queries) AliasSpaceIssues(ctx context.Context, arg AliasSpaceIssuesParams) error {
+	_, err := q.db.Exec(ctx, aliasSpaceIssues, arg.OldKey, arg.SpaceID)
+	return err
+}
+
 const createGroup = `-- name: CreateGroup :one
 INSERT INTO groups (organization_id, name) VALUES (app_org(), $1) RETURNING id
 `
@@ -361,8 +378,9 @@ UPDATE spaces SET
   description = CASE WHEN $2::text IS NULL THEN description
                      ELSE nullif($2::text, '') END,
   access = coalesce($3, access),
-  lead_user_id = coalesce($4, lead_user_id)
-WHERE id = $5
+  lead_user_id = coalesce($4, lead_user_id),
+  key = coalesce($5, key)
+WHERE id = $6
 `
 
 type UpdateSpaceParams struct {
@@ -370,6 +388,7 @@ type UpdateSpaceParams struct {
 	Description *string    `json:"description"`
 	Access      *string    `json:"access"`
 	LeadUserID  *uuid.UUID `json:"lead_user_id"`
+	Key         *string    `json:"key"`
 	ID          uuid.UUID  `json:"id"`
 }
 
@@ -379,6 +398,7 @@ func (q *Queries) UpdateSpace(ctx context.Context, arg UpdateSpaceParams) error 
 		arg.Description,
 		arg.Access,
 		arg.LeadUserID,
+		arg.Key,
 		arg.ID,
 	)
 	return err

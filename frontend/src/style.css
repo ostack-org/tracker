@@ -1,0 +1,157 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+
+/*
+ * Design tokens. Names follow the role, not the colour. Light is the default;
+ * dark applies when the system asks for it, unless the user picked a theme
+ * (data-theme on <html>).
+ */
+:root {
+  --surface: #ffffff; --sunken: #f7f7f8; --raised: #ffffff; --overlay: #ffffff; --panel: #f7f7f8;
+  --nav: #f7f7f8; --column: #f7f7f8; --card: #ffffff; --card-hover: #fafafa;
+  --hover: #0000000a; --pressed: #00000012; --neutral: #0000000a; --neutral-hover: #00000012;
+  --raised-hover: #fafafa; --group: #efeff1; --input: #ffffff; --input-hover: #fafafa;
+  --text: #0f1011; --subtle: #3c3f45; --subtlest: #6b6f76; --disabled: #00000040;
+  --border: #e6e6e9; --border-input: #d4d5d9; --border-bold: #a0a3a9; --focus: #5e6ad2;
+  --brand: #5e6ad2; --brand-hover: #4f5bc4; --on-brand: #ffffff; --link: #4f5bc4;
+  --brand-2: #8b5cf6;
+  --selected: #ededf0; --selected-hover: #e4e4e8; --selected-text: #0f1011;
+  --danger: #d0343f; --danger-bg: #fdecec; --warning: #c27c00; --success: #1f8a52;
+  --todo-bg: #efeff1; --todo-text: #3c3f45; --todo-bold: #efeff1; --todo-bold-text: #0f1011;
+  --prog-bg: #fbf1d0; --prog-text: #855d00; --prog-bold: #f0bf3a; --prog-bold-text: #0f1011;
+  --done-bg: #e0f3e8; --done-text: #1b6e42; --done-bold: #2f9e64; --done-bold-text: #ffffff;
+  --bar-done: #2f9e64; --bar-prog: #e8b52e; --bar-todo: #e6e6e9;
+  --chip: #e6e6e9;
+  --c-blue: #3b7be0; --c-red: #d0343f; --c-green: #2f9e64; --c-purple: #8b5cf6; --c-orange: #d9701c;
+  --c-cyan: #0b8bb5; --c-yellow: #b88400; --c-teal: #0f8a7c; --c-pink: #c43f95; --c-slate: #8b8e95; --on-accent: #ffffff;
+  --shadow-raised: 0 1px 2px #0000000f, 0 0 0 1px #0000000f;
+  --shadow-overlay: 0 12px 32px -8px #00000033, 0 0 0 1px #00000014;
+  --blanket: #00000059;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --surface: #0e0f10; --sunken: #08090a; --raised: #17181a; --overlay: #1a1b1e; --panel: #131416;
+    --nav: #0e0f10; --column: #1a1b1e; --card: #121315; --card-hover: #16171a;
+    --hover: #ffffff0a; --pressed: #ffffff14; --neutral: #ffffff0d; --neutral-hover: #ffffff17;
+    --raised-hover: #1d1e21; --group: #00000040; --input: #ffffff08; --input-hover: #ffffff0d;
+    --text: #f7f8f8; --subtle: #b4b7bd; --subtlest: #7c8089; --disabled: #4b4f56;
+    --border: #222327; --border-input: #2e3035; --border-bold: #484b52; --focus: #7c86ee;
+    --brand: #5e6ad2; --brand-hover: #6e7ae0; --on-brand: #ffffff; --link: #8b94f0;
+    --brand-2: #9d7cf4;
+    --selected: #1f2023; --selected-hover: #26272b; --selected-text: #f7f8f8;
+    --danger: #f2626b; --danger-bg: #2c1517; --warning: #f2c94c; --success: #4cb782;
+    --todo-bg: #ffffff12; --todo-text: #b4b7bd; --todo-bold: #26272b; --todo-bold-text: #f7f8f8;
+    --prog-bg: #f2c94c1f; --prog-text: #f2c94c; --prog-bold: #f2c94c; --prog-bold-text: #0e0f10;
+    --done-bg: #4cb7821f; --done-text: #5fcf95; --done-bold: #4cb782; --done-bold-text: #0e0f10;
+    --bar-done: #4cb782; --bar-prog: #f2c94c; --bar-todo: #26272b;
+    --chip: #26272b;
+    --c-blue: #6f9cf5; --c-red: #f2626b; --c-green: #4cb782; --c-purple: #a98bf5; --c-orange: #f2994a;
+    --c-cyan: #5ec4e8; --c-yellow: #f2c94c; --c-teal: #4fc7b5; --c-pink: #e97fc5; --c-slate: #5b5f67; --on-accent: #0e0f10;
+    --shadow-raised: 0 0 0 1px #ffffff0d, 0 1px 2px #00000099;
+    --shadow-overlay: 0 0 0 1px #ffffff14, 0 16px 40px -8px #000000cc;
+    --blanket: #000000b3;
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] {
+  --surface: #0e0f10; --sunken: #08090a; --raised: #17181a; --overlay: #1a1b1e; --panel: #131416;
+    --nav: #0e0f10; --column: #1a1b1e; --card: #121315; --card-hover: #16171a;
+  --hover: #ffffff0a; --pressed: #ffffff14; --neutral: #ffffff0d; --neutral-hover: #ffffff17;
+  --raised-hover: #1d1e21; --group: #00000040; --input: #ffffff08; --input-hover: #ffffff0d;
+  --text: #f7f8f8; --subtle: #b4b7bd; --subtlest: #7c8089; --disabled: #4b4f56;
+  --border: #222327; --border-input: #2e3035; --border-bold: #484b52; --focus: #7c86ee;
+  --brand: #5e6ad2; --brand-hover: #6e7ae0; --on-brand: #ffffff; --link: #8b94f0;
+  --brand-2: #9d7cf4;
+  --selected: #1f2023; --selected-hover: #26272b; --selected-text: #f7f8f8;
+  --danger: #f2626b; --danger-bg: #2c1517; --warning: #f2c94c; --success: #4cb782;
+  --todo-bg: #ffffff12; --todo-text: #b4b7bd; --todo-bold: #26272b; --todo-bold-text: #f7f8f8;
+  --prog-bg: #f2c94c1f; --prog-text: #f2c94c; --prog-bold: #f2c94c; --prog-bold-text: #0e0f10;
+  --done-bg: #4cb7821f; --done-text: #5fcf95; --done-bold: #4cb782; --done-bold-text: #0e0f10;
+  --bar-done: #4cb782; --bar-prog: #f2c94c; --bar-todo: #26272b;
+  --chip: #26272b;
+  --c-blue: #6f9cf5; --c-red: #f2626b; --c-green: #4cb782; --c-purple: #a98bf5; --c-orange: #f2994a;
+  --c-cyan: #5ec4e8; --c-yellow: #f2c94c; --c-teal: #4fc7b5; --c-pink: #e97fc5; --c-slate: #5b5f67; --on-accent: #0e0f10;
+  --shadow-raised: 0 0 0 1px #ffffff0d, 0 1px 2px #00000099;
+  --shadow-overlay: 0 0 0 1px #ffffff14, 0 16px 40px -8px #000000cc;
+  --blanket: #000000b3;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-surface: var(--surface); --color-sunken: var(--sunken); --color-raised: var(--raised);
+  --color-overlay: var(--overlay); --color-panel: var(--panel);
+  --color-nav: var(--nav); --color-column: var(--column); --color-card: var(--card); --color-card-hover: var(--card-hover); --color-hover: var(--hover); --color-pressed: var(--pressed);
+  --color-neutral: var(--neutral); --color-neutral-hover: var(--neutral-hover); --color-group: var(--group);
+  --color-raised-hover: var(--raised-hover); --color-input: var(--input);
+  --color-text: var(--text); --color-subtle: var(--subtle); --color-subtlest: var(--subtlest);
+  --color-border: var(--border); --color-border-input: var(--border-input); --color-focus: var(--focus);
+  --color-brand: var(--brand); --color-brand-hover: var(--brand-hover); --color-on-brand: var(--on-brand);
+  --color-link: var(--link); --color-selected: var(--selected); --color-selected-hover: var(--selected-hover);
+  --color-selected-text: var(--selected-text); --color-danger: var(--danger); --color-danger-bg: var(--danger-bg);
+  --color-chip: var(--chip); --color-brand-2: var(--brand-2);
+  --font-sans: 'Geist Variable', ui-sans-serif, -apple-system, 'Segoe UI', Ubuntu, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --shadow-raised: var(--shadow-raised); --shadow-overlay: var(--shadow-overlay);
+}
+
+html, body, #app { height: 100%; }
+body {
+  background: var(--surface); color: var(--text); font-size: 14px; line-height: 20px;
+  -webkit-font-smoothing: antialiased; font-feature-settings: 'ss01';
+}
+* { scrollbar-width: thin; scrollbar-color: var(--border-bold) transparent; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+::selection { background: var(--selected-hover); }
+
+@layer components {
+  /* Buttons: default (neutral), primary (brand), subtle (no fill). */
+  .btn {
+    @apply inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md bg-neutral px-3 text-sm font-medium whitespace-nowrap text-subtle
+      transition-colors hover:bg-neutral-hover active:bg-pressed disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary { @apply bg-brand text-on-brand shadow-[0_1px_0_#ffffff26_inset,0_1px_2px_#0000001f] hover:bg-brand-hover active:bg-brand; }
+  .btn-subtle { @apply bg-transparent hover:bg-hover; }
+  .btn-icon { @apply w-8 px-0; }
+  .btn-sm { @apply h-6 px-2 text-xs; }
+  .btn-selected { @apply bg-selected text-selected-text hover:bg-selected-hover; }
+  .input {
+    @apply h-8 w-full rounded-md border border-border-input bg-input px-2 text-sm text-text outline-none placeholder:text-subtlest
+      hover:bg-[var(--input-hover)] focus:border-focus focus:ring-1 focus:ring-focus;
+  }
+  textarea.input { @apply h-auto py-1.5; }
+  .field-label { @apply mb-1 block text-xs font-semibold text-subtle; }
+  .lozenge {
+    @apply inline-flex h-5 max-w-full items-center gap-1 rounded-full px-2 text-xs leading-5 font-medium whitespace-nowrap;
+  }
+  .heading { @apply text-text font-semibold; }
+  .link { @apply text-link hover:underline; }
+  .menu {
+    @apply z-50 min-w-40 overflow-hidden rounded-lg bg-overlay p-1 text-sm shadow-overlay;
+  }
+  .menu-item {
+    @apply flex w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-text hover:bg-hover active:bg-pressed;
+  }
+  .menu-item[aria-selected='true'] { @apply bg-selected text-selected-text; }
+  .menu-heading { @apply px-2.5 pt-3 pb-1 text-xs font-medium text-subtlest; }
+  .table-head { @apply h-8 border-b border-border px-2 text-left text-xs font-medium text-subtlest; }
+  /* Work item keys are set in mono so they read as identifiers. */
+  .key { @apply font-mono text-[11px] font-medium tracking-tight whitespace-nowrap; }
+  /* Small outlined metadata chip (priority, dates) on cards. */
+  .chip { @apply inline-flex h-5 items-center gap-1 rounded-md border border-border px-1.5 text-[11px] font-medium text-subtle; }
+}
+
+/* Motion: modals fade the blanket and rise the dialog; menus pop in. */
+.modal-blanket { background: var(--blanket); backdrop-filter: blur(2px); }
+.modal-enter-active, .modal-leave-active { transition: opacity 200ms ease, backdrop-filter 200ms ease; }
+.modal-enter-active .modal-dialog { transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease; }
+.modal-leave-active .modal-dialog { transition: transform 180ms ease-in, opacity 160ms ease-in; }
+.modal-enter-from, .modal-leave-to { opacity: 0; backdrop-filter: blur(0); }
+.modal-enter-from .modal-dialog { opacity: 0; transform: translateY(16px) scale(0.97); }
+.modal-leave-to .modal-dialog { opacity: 0; transform: translateY(8px) scale(0.985); }
+@keyframes menu-in { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+.menu { animation: menu-in 160ms cubic-bezier(0.16, 1, 0.3, 1); transform-origin: top; }
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
