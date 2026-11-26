@@ -18,7 +18,7 @@ services:
       retries: 30
 
   migrate:
-    build: .
+    build: ./backend
     command: ["migrate"]
     environment:
       MIGRATE_DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@postgres:5432/app
@@ -26,7 +26,7 @@ services:
       postgres: {condition: service_healthy}
 
   server:
-    build: .
+    build: ./backend
     command: ["serve"]
     environment:
       HTTP_ADDR: ":8080"

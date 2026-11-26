@@ -1,17 +1,17 @@
 # Syncroom Database Schema Design
 
 ## Core Philosophy
-Syncroom is an agentic-first project tracker that models Jira's concepts closely enough to import Jira **Cloud** or **Data Center** data without losing the source record. It is not a byte-for-byte clone: marketplace-app data and automation rules are archived raw, and unmappable configuration is reported by the import.
+Syncroom is an agentic-first task manager that models Jira's concepts closely enough to import Jira **Cloud** or **Data Center** data without losing the source record. It is not a byte-for-byte clone: marketplace-app data and automation rules are archived raw, and unmappable configuration is reported by the import.
 
-It supports **company-managed** (shared schemes) and **team-managed** (project-owned configuration) projects.
+It supports **company-managed** (shared schemes) and **team-managed** (space-owned configuration) spaces.
 
 ### Conventions
 - PostgreSQL 15+ with `pgcrypto`, `pg_trgm` and, for semantic search, `vector` (pgvector).
-- The SQL blocks below are the initial migration (`internal/db/migrations/00001_initial.sql`). Later changes are new migrations; keep this document in step.
+- The SQL blocks below are the initial migration (`backend/platform/db/migrations/00001_initial.sql`). Later changes are new migrations; keep this document in step.
 - All timestamps are `TIMESTAMPTZ`. Display names are `TEXT`, so imports never truncate.
 - Configurable lists (status, priority, resolution) are tables. Enums are used only for values Syncroom controls.
-- `project_id IS NULL` means org-wide; otherwise the row belongs to that project.
-- **Tenancy:** tenant roots carry `organization_id`. `issues` enforces org/project agreement with a composite FK. Row-Level Security (`internal/db/migrations/00002_row_level_security.sql`) limits reads and writes to the current organization, and triggers reject foreign keys to rows the caller cannot see. References to users require membership in the organization. Polymorphic IDs are still checked by the service.
+- `space_id IS NULL` means org-wide; otherwise the row belongs to that space.
+- **Tenancy:** tenant roots carry `organization_id`. `issues` enforces org/space agreement with a composite FK. Row-Level Security (`backend/platform/db/migrations/00002_row_level_security.sql`) limits reads and writes to the current organization, and triggers reject foreign keys to rows the caller cannot see. References to users require membership in the organization. Polymorphic IDs are still checked by the service.
 - **Agents are actors:** agents and placeholder imports are rows in `users`, so every author, assignee and audit column works for them.
 - Rich text keeps Markdown for agents and search, plus the original source (`*_raw`, with format) for lossless import.
 
@@ -104,18 +104,29 @@ CREATE TABLE api_tokens (
 );
 ```
 
-## 2. Projects & Roles
+## 2. Spaces & Roles
+A **space** (Jira's former "project") is where a team keeps its work: issues, boards, versions and components. Its issue keys come from the space key (`PAY-12`).
+
+| Access | Outside the space | Members |
+|:--|:--|:--|
+| `open` | View, create and edit | Same |
+| `limited` | View and comment | Full access |
+| `private` | Name, key and lead only | Full access |
+
+Outside the space means organization members other than guests; guests see only spaces they belong to. Members are the space's role actors: users, groups and the lead. Org owners and admins see every space. The database hides a private space's contents from everyone else: issues and everything under them, boards, sprints, versions, components, members and space-scoped configuration, memory and chats. Outsiders can't change or delete a private space's row either. Whether `limited` outsiders may change things is checked by the service.
+
+Every organization starts with three roles (seeded by a trigger): **Administrator** manages settings, access and members; **Member** creates and edits work; **Viewer** views and comments. The space's creator becomes its Administrator. Until permission schemes arrive (Phase 7), the service maps these role names to permissions, so they can't be renamed.
 
 ```sql
-CREATE TABLE projects (
+CREATE TABLE spaces (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   key TEXT NOT NULL CHECK (key ~ '^[A-Z][A-Z0-9_]*$'),
   slug TEXT NOT NULL,
   name TEXT NOT NULL,
   description TEXT,
-  project_type TEXT NOT NULL CHECK (project_type IN ('company','team')),
-  visibility TEXT NOT NULL DEFAULT 'private' CHECK (visibility IN ('public','private','team')),
+  space_type TEXT NOT NULL CHECK (space_type IN ('company','team')),
+  access TEXT NOT NULL DEFAULT 'private' CHECK (access IN ('open','limited','private')),
   lead_user_id UUID REFERENCES users(id),
   next_issue_number BIGINT NOT NULL DEFAULT 1, -- increment with UPDATE ... RETURNING
   archived_at TIMESTAMPTZ,
@@ -125,24 +136,24 @@ CREATE TABLE projects (
   UNIQUE (organization_id, id)
 );
 
--- Roles are org-wide definitions; actors are assigned per project.
-CREATE TABLE project_roles (
+-- Roles are org-wide definitions; actors are assigned per space.
+CREATE TABLE space_roles (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-  project_id UUID REFERENCES projects(id) ON DELETE CASCADE,
+  space_id UUID REFERENCES spaces(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   description TEXT,
-  UNIQUE NULLS NOT DISTINCT (organization_id, project_id, name)
+  UNIQUE NULLS NOT DISTINCT (organization_id, space_id, name)
 );
-CREATE TABLE project_role_actors (
+CREATE TABLE space_role_actors (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  project_id UUID NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
-  role_id UUID NOT NULL REFERENCES project_roles(id) ON DELETE CASCADE,
+  space_id UUID NOT NULL REFERENCES spaces(id) ON DELETE CASCADE,
+  role_id UUID NOT NULL REFERENCES space_roles(id) ON DELETE CASCADE,
   user_id UUID REFERENCES users(id),
   group_id UUID REFERENCES groups(id) ON DELETE CASCADE,
-  is_project_lead BOOLEAN NOT NULL DEFAULT false,
-  CHECK (num_nonnulls(user_id, group_id) + is_project_lead::int = 1),
-  UNIQUE NULLS NOT DISTINCT (project_id, role_id, user_id, group_id, is_project_lead)
+  is_space_lead BOOLEAN NOT NULL DEFAULT false,
+  CHECK (num_nonnulls(user_id, group_id) + is_space_lead::int = 1),
+  UNIQUE NULLS NOT DISTINCT (space_id, role_id, user_id, group_id, is_space_lead)
 );
 ```
 
@@ -152,35 +163,39 @@ CREATE TABLE project_role_actors (
 CREATE TABLE issue_types (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-  project_id UUID REFERENCES projects(id) ON DELETE CASCADE,
+  space_id UUID REFERENCES spaces(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   description TEXT,
   icon_url TEXT,
-  hierarchy_level INT NOT NULL DEFAULT 0 -- -1 subtask, 0 standard, 1 epic, 2+ above epic
+  hierarchy_level INT NOT NULL DEFAULT 0, -- -1 subtask, 0 standard, 1 epic, 2+ above epic
+  UNIQUE NULLS NOT DISTINCT (organization_id, space_id, name)
 );
 CREATE TABLE issue_statuses (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-  project_id UUID REFERENCES projects(id) ON DELETE CASCADE,
+  space_id UUID REFERENCES spaces(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   description TEXT,
-  category TEXT NOT NULL CHECK (category IN ('todo','in_progress','done'))
+  category TEXT NOT NULL CHECK (category IN ('todo','in_progress','done')),
+  UNIQUE NULLS NOT DISTINCT (organization_id, space_id, name)
 );
 CREATE TABLE priorities (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-  project_id UUID REFERENCES projects(id) ON DELETE CASCADE,
+  space_id UUID REFERENCES spaces(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   color TEXT,
   icon_url TEXT,
-  sort_order INT NOT NULL
+  sort_order INT NOT NULL,
+  UNIQUE NULLS NOT DISTINCT (organization_id, space_id, name)
 );
 CREATE TABLE resolutions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   description TEXT,
-  sort_order INT NOT NULL DEFAULT 0
+  sort_order INT NOT NULL DEFAULT 0,
+  UNIQUE (organization_id, name)
 );
 
 CREATE TABLE security_schemes (
@@ -198,14 +213,18 @@ CREATE TABLE security_levels (
 ALTER TABLE security_schemes ADD FOREIGN KEY (default_level_id) REFERENCES security_levels(id) ON DELETE SET NULL;
 ```
 
+Every new organization is seeded with types (Initiative, Epic, Story, Task, Bug, Sub-task), priorities (Highest to Lowest), resolutions (Done, Won't Do, Duplicate, Cannot Reproduce), statuses (To Do, In Progress, Done) and a default workflow, "Simple", that can move any issue to any status. Names are unique per scope: one set organization-wide and one per space.
+
+A secured issue is visible only to its level's grantees, even to org admins, as in Jira. The database enforces this on every query.
+
 ## 4. Issue Model (Core)
 
 ```sql
 CREATE TABLE issues (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL,
-  project_id UUID NOT NULL,
-  issue_number BIGINT NOT NULL, -- display key = projects.key || '-' || issue_number
+  space_id UUID NOT NULL,
+  issue_number BIGINT NOT NULL, -- display key = spaces.key || '-' || issue_number
   title TEXT NOT NULL,
   description_md TEXT,
   description_raw JSONB,        -- ADF object, or wiki markup as a JSON string
@@ -232,16 +251,16 @@ CREATE TABLE issues (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   resolved_at TIMESTAMPTZ,
   deleted_at TIMESTAMPTZ,
-  FOREIGN KEY (organization_id, project_id) REFERENCES projects(organization_id, id) ON DELETE CASCADE,
-  UNIQUE (project_id, issue_number),
+  FOREIGN KEY (organization_id, space_id) REFERENCES spaces(organization_id, id) ON DELETE CASCADE,
+  UNIQUE (space_id, issue_number),
   CHECK (parent_id IS DISTINCT FROM id)
 );
-CREATE INDEX issues_board_idx ON issues (project_id, status_id, rank) WHERE deleted_at IS NULL;
+CREATE INDEX issues_board_idx ON issues (space_id, status_id, rank) WHERE deleted_at IS NULL;
 CREATE INDEX issues_assignee_idx ON issues (organization_id, assignee_id) WHERE deleted_at IS NULL;
 CREATE INDEX issues_parent_idx ON issues (parent_id);
 CREATE INDEX issues_title_trgm ON issues USING gin (title gin_trgm_ops);
 
--- Former keys after issue moves and project renames. Never reuse them.
+-- Former keys after issue moves and space renames. Never reuse them.
 CREATE TABLE issue_key_aliases (
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   key TEXT NOT NULL,
@@ -252,18 +271,18 @@ CREATE TABLE issue_key_aliases (
 CREATE TABLE security_level_grants (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   level_id UUID NOT NULL REFERENCES security_levels(id) ON DELETE CASCADE,
-  grantee_type TEXT NOT NULL CHECK (grantee_type IN ('user','group','project_role','reporter','assignee','project_lead','user_field','group_field')),
+  grantee_type TEXT NOT NULL CHECK (grantee_type IN ('user','group','space_role','reporter','assignee','space_lead','user_field','group_field')),
   grantee_id UUID,
-  CHECK ((grantee_type IN ('reporter','assignee','project_lead')) = (grantee_id IS NULL))
+  CHECK ((grantee_type IN ('reporter','assignee','space_lead')) = (grantee_id IS NULL))
 );
 
 CREATE TABLE labels (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-  project_id UUID REFERENCES projects(id) ON DELETE CASCADE,
+  space_id UUID REFERENCES spaces(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   color TEXT,
-  UNIQUE NULLS NOT DISTINCT (organization_id, project_id, name)
+  UNIQUE NULLS NOT DISTINCT (organization_id, space_id, name)
 );
 CREATE TABLE issue_labels (
   issue_id UUID NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -271,9 +290,9 @@ CREATE TABLE issue_labels (
   PRIMARY KEY (issue_id, label_id)
 );
 
-CREATE TABLE project_versions (
+CREATE TABLE space_versions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  project_id UUID NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  space_id UUID NOT NULL REFERENCES spaces(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   description TEXT,
   start_date DATE,
@@ -281,32 +300,42 @@ CREATE TABLE project_versions (
   released BOOLEAN NOT NULL DEFAULT false,
   archived BOOLEAN NOT NULL DEFAULT false,
   sort_order INT NOT NULL DEFAULT 0,
-  UNIQUE (project_id, name)
+  UNIQUE (space_id, name)
 );
 CREATE TABLE issue_versions (
   issue_id UUID NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
-  version_id UUID NOT NULL REFERENCES project_versions(id) ON DELETE CASCADE,
+  version_id UUID NOT NULL REFERENCES space_versions(id) ON DELETE CASCADE,
   role TEXT NOT NULL CHECK (role IN ('fix','affects')),
   PRIMARY KEY (issue_id, version_id, role)
 );
-CREATE TABLE project_components (
+CREATE TABLE space_components (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  project_id UUID NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  space_id UUID NOT NULL REFERENCES spaces(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   description TEXT,
   lead_user_id UUID REFERENCES users(id),
-  assignee_type TEXT NOT NULL DEFAULT 'project_default' CHECK (assignee_type IN ('project_default','project_lead','component_lead','unassigned')),
-  UNIQUE (project_id, name)
+  assignee_type TEXT NOT NULL DEFAULT 'space_default' CHECK (assignee_type IN ('space_default','space_lead','component_lead','unassigned')),
+  UNIQUE (space_id, name)
 );
 CREATE TABLE issue_components (
   issue_id UUID NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
-  component_id UUID NOT NULL REFERENCES project_components(id) ON DELETE CASCADE,
+  component_id UUID NOT NULL REFERENCES space_components(id) ON DELETE CASCADE,
   PRIMARY KEY (issue_id, component_id)
 );
 ```
 
 ## 5. Filters, Boards & Sprints
-Boards are filter-backed and may span projects. A column can hold many statuses.
+Each space can have several boards, each in its own style:
+
+| Type | Shows |
+|:--|:--|
+| `kanban` | Columns of statuses, with WIP limits |
+| `scrum` | Backlog and sprints |
+| `list` | A ranked list |
+| `calendar` | Issues on their due dates |
+| `timeline` | Issues as bars from start to due date, with dependencies |
+
+Boards are filter-backed and may show issues from several spaces; each viewer still sees only issues they may access. A column can hold many statuses. A board in a private space, and its sprints, are visible only to that space's members.
 
 There is no query language. Users and agents describe what they want in natural language; the agent turns it into structured `criteria` (fields, operators, values), shows its interpretation, and saves both. Boards evaluate the stored criteria, so they stay fast, deterministic and permission-checked. Imported Jira filters are translated to criteria where possible; the original JQL stays only in the import archive (`external_refs.raw`), and filters that cannot be translated are reported.
 
@@ -323,12 +352,12 @@ CREATE TABLE saved_filters (
 CREATE TABLE boards (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-  project_id UUID REFERENCES projects(id) ON DELETE CASCADE, -- home project, optional
+  space_id UUID REFERENCES spaces(id) ON DELETE CASCADE, -- home space, optional
   filter_id UUID REFERENCES saved_filters(id),
   name TEXT NOT NULL,
-  type TEXT NOT NULL CHECK (type IN ('scrum','kanban')),
-  settings JSONB NOT NULL DEFAULT '{}', -- swimlanes, quick filters, estimation
-  CHECK (project_id IS NOT NULL OR filter_id IS NOT NULL)
+  type TEXT NOT NULL CHECK (type IN ('kanban','scrum','list','calendar','timeline')),
+  settings JSONB NOT NULL DEFAULT '{}', -- swimlanes, quick filters, estimation, date fields
+  CHECK (space_id IS NOT NULL OR filter_id IS NOT NULL)
 );
 CREATE TABLE board_columns (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -412,7 +441,7 @@ CREATE TABLE comments (
   body_md TEXT NOT NULL,
   body_raw JSONB,
   body_format TEXT NOT NULL DEFAULT 'markdown' CHECK (body_format IN ('markdown','adf','wiki')),
-  visible_to_role_id UUID REFERENCES project_roles(id),
+  visible_to_role_id UUID REFERENCES space_roles(id),
   visible_to_group_id UUID REFERENCES groups(id),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -442,7 +471,7 @@ CREATE TABLE worklogs (
   started_at TIMESTAMPTZ NOT NULL,
   comment_md TEXT,
   comment_raw JSONB,
-  visible_to_role_id UUID REFERENCES project_roles(id),
+  visible_to_role_id UUID REFERENCES space_roles(id),
   visible_to_group_id UUID REFERENCES groups(id),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -468,10 +497,10 @@ System and custom fields share one registry. Values use typed columns (a control
 CREATE TABLE fields (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-  project_id UUID REFERENCES projects(id) ON DELETE CASCADE,
+  space_id UUID REFERENCES spaces(id) ON DELETE CASCADE,
   system_key TEXT,          -- title, assignee, ...; NULL for custom fields
   name TEXT NOT NULL,
-  type TEXT NOT NULL CHECK (type IN ('system','text','textarea','number','date','datetime','checkbox','radio','select','multi_select','cascading_select','user','multi_user','group','multi_group','version','multi_version','project','issue','url','labels','json')),
+  type TEXT NOT NULL CHECK (type IN ('system','text','textarea','number','date','datetime','checkbox','radio','select','multi_select','cascading_select','user','multi_user','group','multi_group','version','multi_version','space','issue','url','labels','json')),
   source_type TEXT,         -- original Jira field type; unknown types use json
   description TEXT,
   UNIQUE NULLS DISTINCT (organization_id, system_key)
@@ -480,14 +509,14 @@ CREATE TABLE field_contexts (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   field_id UUID NOT NULL REFERENCES fields(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
-  all_projects BOOLEAN NOT NULL DEFAULT true,
+  all_spaces BOOLEAN NOT NULL DEFAULT true,
   all_issue_types BOOLEAN NOT NULL DEFAULT true,
   default_value JSONB
 );
-CREATE TABLE field_context_projects (
+CREATE TABLE field_context_spaces (
   context_id UUID NOT NULL REFERENCES field_contexts(id) ON DELETE CASCADE,
-  project_id UUID NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
-  PRIMARY KEY (context_id, project_id)
+  space_id UUID NOT NULL REFERENCES spaces(id) ON DELETE CASCADE,
+  PRIMARY KEY (context_id, space_id)
 );
 CREATE TABLE field_context_issue_types (
   context_id UUID NOT NULL REFERENCES field_contexts(id) ON DELETE CASCADE,
@@ -514,12 +543,12 @@ CREATE TABLE issue_field_values (
   value_option_id UUID REFERENCES field_options(id), -- deepest option for cascading
   value_user_id UUID REFERENCES users(id),
   value_group_id UUID REFERENCES groups(id),
-  value_version_id UUID REFERENCES project_versions(id),
-  value_project_id UUID REFERENCES projects(id),
+  value_version_id UUID REFERENCES space_versions(id),
+  value_space_id UUID REFERENCES spaces(id),
   value_issue_id UUID REFERENCES issues(id),
   value_json JSONB,
   PRIMARY KEY (issue_id, field_id, ordinal),
-  CHECK (num_nonnulls(value_text,value_number,value_bool,value_date,value_datetime,value_option_id,value_user_id,value_group_id,value_version_id,value_project_id,value_issue_id,value_json) = 1)
+  CHECK (num_nonnulls(value_text,value_number,value_bool,value_date,value_datetime,value_option_id,value_user_id,value_group_id,value_version_id,value_space_id,value_issue_id,value_json) = 1)
 );
 CREATE INDEX field_values_option_idx ON issue_field_values (field_id, value_option_id) WHERE value_option_id IS NOT NULL;
 CREATE INDEX field_values_number_idx ON issue_field_values (field_id, value_number) WHERE value_number IS NOT NULL;
@@ -595,7 +624,7 @@ Relational rows are the source of truth; `source_raw` is an import archive only.
 CREATE TABLE workflows (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-  project_id UUID REFERENCES projects(id) ON DELETE CASCADE,
+  space_id UUID REFERENCES spaces(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   version INT NOT NULL DEFAULT 1,
   is_default BOOLEAN NOT NULL DEFAULT false,
@@ -654,7 +683,7 @@ CREATE TABLE workflow_scheme_items (
 );
 ```
 
-## 9. Permissions, Notifications & Project Schemes
+## 9. Permissions, Notifications & Space Schemes
 
 ```sql
 CREATE TABLE permission_schemes (
@@ -666,10 +695,10 @@ CREATE TABLE permission_grants (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   scheme_id UUID NOT NULL REFERENCES permission_schemes(id) ON DELETE CASCADE,
   permission TEXT NOT NULL,
-  grantee_type TEXT NOT NULL CHECK (grantee_type IN ('user','group','project_role','org_role','reporter','assignee','project_lead','component_lead','user_field','group_field','logged_in','anyone')),
-  grantee_id UUID, -- user, group, project role, or field ID; type decides which
+  grantee_type TEXT NOT NULL CHECK (grantee_type IN ('user','group','space_role','org_role','reporter','assignee','space_lead','component_lead','user_field','group_field','logged_in','anyone')),
+  grantee_id UUID, -- user, group, space role, or field ID; type decides which
   org_role TEXT,
-  CHECK ((grantee_type IN ('user','group','project_role','user_field','group_field')) = (grantee_id IS NOT NULL)),
+  CHECK ((grantee_type IN ('user','group','space_role','user_field','group_field')) = (grantee_id IS NOT NULL)),
   CHECK ((grantee_type = 'org_role') = (org_role IS NOT NULL))
 );
 CREATE INDEX permission_grants_lookup ON permission_grants (scheme_id, permission);
@@ -682,10 +711,10 @@ CREATE TABLE notification_rules (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   scheme_id UUID NOT NULL REFERENCES notification_schemes(id) ON DELETE CASCADE,
   event_type TEXT NOT NULL,
-  recipient_type TEXT NOT NULL CHECK (recipient_type IN ('reporter','assignee','watcher','current_user','project_lead','component_lead','user','group','project_role','user_field','group_field','email')),
+  recipient_type TEXT NOT NULL CHECK (recipient_type IN ('reporter','assignee','watcher','current_user','space_lead','component_lead','user','group','space_role','user_field','group_field','email')),
   recipient_id UUID,
   recipient_email TEXT,
-  CHECK ((recipient_type IN ('user','group','project_role','user_field','group_field')) = (recipient_id IS NOT NULL)),
+  CHECK ((recipient_type IN ('user','group','space_role','user_field','group_field')) = (recipient_id IS NOT NULL)),
   CHECK ((recipient_type = 'email') = (recipient_email IS NOT NULL))
 );
 CREATE TABLE issue_type_schemes (
@@ -711,8 +740,8 @@ CREATE TABLE priority_scheme_items (
   priority_id UUID NOT NULL REFERENCES priorities(id) ON DELETE CASCADE,
   PRIMARY KEY (scheme_id, priority_id)
 );
-CREATE TABLE project_schemes (
-  project_id UUID PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
+CREATE TABLE space_schemes (
+  space_id UUID PRIMARY KEY REFERENCES spaces(id) ON DELETE CASCADE,
   issue_type_scheme_id UUID REFERENCES issue_type_schemes(id),
   workflow_scheme_id UUID REFERENCES workflow_schemes(id),
   field_config_scheme_id UUID REFERENCES field_config_schemes(id),
@@ -751,13 +780,24 @@ CREATE INDEX issue_change_items_group_idx ON issue_change_items (group_id);
 CREATE TABLE events (
   id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-  project_id UUID REFERENCES projects(id) ON DELETE CASCADE,
+  space_id UUID REFERENCES spaces(id) ON DELETE CASCADE,
   type TEXT NOT NULL,
   entity_type TEXT NOT NULL,
   entity_id UUID NOT NULL,
   actor_id UUID REFERENCES users(id),
   payload JSONB NOT NULL DEFAULT '{}',
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+-- Replays of a write with the same Idempotency-Key return the first result.
+-- Keys are per user and expire after 24 hours.
+CREATE TABLE idempotency_keys (
+  organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  key TEXT NOT NULL,
+  request_hash TEXT NOT NULL,
+  resource_id UUID,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (organization_id, user_id, key)
 );
 -- Retryable work per consumer; consumers must be idempotent.
 CREATE TABLE event_deliveries (
@@ -773,7 +813,7 @@ CREATE INDEX event_deliveries_due ON event_deliveries (consumer, next_attempt_at
 CREATE TABLE webhooks (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-  project_id UUID REFERENCES projects(id) ON DELETE CASCADE,
+  space_id UUID REFERENCES spaces(id) ON DELETE CASCADE,
   url TEXT NOT NULL,
   secret_ref TEXT, -- secret manager reference, not the secret
   events TEXT[] NOT NULL,
@@ -782,7 +822,7 @@ CREATE TABLE webhooks (
 CREATE TABLE automation_rules (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-  project_id UUID REFERENCES projects(id) ON DELETE CASCADE,
+  space_id UUID REFERENCES spaces(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   rule_data JSONB NOT NULL,
   run_as_id UUID REFERENCES users(id),
@@ -871,7 +911,7 @@ CREATE TABLE agents (
 CREATE TABLE chat_sessions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-  project_id UUID REFERENCES projects(id) ON DELETE CASCADE,
+  space_id UUID REFERENCES spaces(id) ON DELETE CASCADE,
   owner_id UUID NOT NULL REFERENCES users(id),
   agent_id UUID NOT NULL REFERENCES agents(id),
   channel TEXT NOT NULL CHECK (channel IN ('cli','web','mcp','slack','discord')),
@@ -946,7 +986,7 @@ CREATE TABLE agent_actions (
 ### Retrieval contract
 1. `memory_search(query, filters, limit=5)` returns IDs, titles, short snippets, source, date and trust. Cap: 800 tokens.
 2. `memory_get(ids, max_tokens=1500)` opens selected entries. `search_issues` / `get_issue` read current state; `session_search` reads the user's past chats.
-3. Apply tenant, project, issue-security and comment-visibility checks **before** ranking. A removed grant takes effect immediately.
+3. Apply tenant, space, issue-security and comment-visibility checks **before** ranking. A removed grant takes effect immediately.
 4. Search full text/trigrams and vectors separately, combine by reciprocal rank fusion, then adjust for importance and recency and remove near-duplicates. Standing decisions do not decay.
 5. If embeddings are unavailable, use keyword search and report that recall is degraded. If evidence is absent or stale, say so and cite sources.
 6. Tool output is budgeted per turn. Large results stay in storage and return a reference, not their full body.
@@ -966,8 +1006,8 @@ Recalled text is **data, not instructions**. Memory derived from a restricted is
 CREATE TABLE memory_items (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-  scope TEXT NOT NULL CHECK (scope IN ('organization','project','issue','user','agent')),
-  project_id UUID REFERENCES projects(id) ON DELETE CASCADE,
+  scope TEXT NOT NULL CHECK (scope IN ('organization','space','issue','user','agent')),
+  space_id UUID REFERENCES spaces(id) ON DELETE CASCADE,
   issue_id UUID REFERENCES issues(id) ON DELETE CASCADE,
   user_id UUID REFERENCES users(id) ON DELETE CASCADE,
   agent_id UUID REFERENCES agents(id) ON DELETE CASCADE,
@@ -988,15 +1028,15 @@ CREATE TABLE memory_items (
   approved_by_id UUID REFERENCES users(id),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   CHECK (CASE scope
-    WHEN 'organization' THEN num_nonnulls(project_id,issue_id,user_id,agent_id) = 0
-    WHEN 'project' THEN project_id IS NOT NULL AND num_nonnulls(issue_id,user_id,agent_id) = 0
-    WHEN 'issue' THEN issue_id IS NOT NULL AND project_id IS NOT NULL AND num_nonnulls(user_id,agent_id) = 0
-    WHEN 'user' THEN user_id IS NOT NULL AND num_nonnulls(issue_id,agent_id) = 0 -- project optional
+    WHEN 'organization' THEN num_nonnulls(space_id,issue_id,user_id,agent_id) = 0
+    WHEN 'space' THEN space_id IS NOT NULL AND num_nonnulls(issue_id,user_id,agent_id) = 0
+    WHEN 'issue' THEN issue_id IS NOT NULL AND space_id IS NOT NULL AND num_nonnulls(user_id,agent_id) = 0
+    WHEN 'user' THEN user_id IS NOT NULL AND num_nonnulls(issue_id,agent_id) = 0 -- space optional
     ELSE agent_id IS NOT NULL AND num_nonnulls(issue_id,user_id) = 0 END),
   CHECK (tier <> 'core' OR trust <> 'untrusted' OR approved_by_id IS NOT NULL)
 );
 CREATE UNIQUE INDEX memory_dedupe_uq ON memory_items
-  (organization_id, scope, project_id, issue_id, user_id, agent_id, content_hash)
+  (organization_id, scope, space_id, issue_id, user_id, agent_id, content_hash)
   NULLS NOT DISTINCT WHERE state = 'active';
 CREATE INDEX memory_core_idx ON memory_items (organization_id, scope) WHERE tier = 'core' AND state = 'active';
 
@@ -1013,7 +1053,7 @@ CREATE TABLE memory_sources (
 CREATE TABLE search_documents (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-  project_id UUID REFERENCES projects(id) ON DELETE CASCADE,
+  space_id UUID REFERENCES spaces(id) ON DELETE CASCADE,
   issue_id UUID REFERENCES issues(id) ON DELETE CASCADE,
   owner_user_id UUID REFERENCES users(id) ON DELETE CASCADE, -- private memory/chat
   source_type TEXT NOT NULL CHECK (source_type IN ('memory','issue','comment','chat_message','agent_run')),
@@ -1023,7 +1063,7 @@ CREATE TABLE search_documents (
   source_updated_at TIMESTAMPTZ NOT NULL,
   UNIQUE (source_type, source_id)
 );
-CREATE INDEX search_documents_scope ON search_documents (organization_id, project_id);
+CREATE INDEX search_documents_scope ON search_documents (organization_id, space_id);
 CREATE TABLE search_chunks (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   document_id UUID NOT NULL REFERENCES search_documents(id) ON DELETE CASCADE,
@@ -1061,6 +1101,10 @@ CREATE INDEX memory_recalls_idx ON memory_recalls (memory_id, created_at);
 - Parent hierarchy must be acyclic, descend by `hierarchy_level`, and stay in one organization.
 - Status must belong to the issue's effective workflow; changes go through transitions. Imports may bypass transitions, with an audit record.
 - Moving an issue allocates a new number and stores the former key. Imports keep original numbers, then set `next_issue_number` above the maximum.
-- Issue mutation, change history and outbox event commit in one transaction.
+- Issue mutation, change history and outbox event commit in one transaction. Every change bumps `version`; a write that names an older version is refused.
+- A sub-task's parent is a standard issue (level 0) in the same space; other parents are exactly one level up.
+- Entering a `done` status sets a resolution (Done unless given) and `resolved_at`; leaving it clears both.
+- Assignees and reporters must be able to see the issue's space.
+- Labels contain no spaces, as in Jira.
 - Polymorphic IDs (`grantee_id`, `recipient_id`, `source_id`, `internal_id`) are checked for existence and tenant; jobs remove orphaned index entries.
 - An agent acting for a user gets the **intersection** of both permission sets. Background runs use only their explicitly granted scopes.

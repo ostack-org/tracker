@@ -1,6 +1,6 @@
 # Syncroom Development Roadmap
 
-This plan outlines the development phases required to build a full-featured enterprise project tracker. **Syncroom is Agentic-First**: the CLI and MCP server are the primary interfaces, while the Web UI is a secondary "Human Verification Layer."
+This plan outlines the development phases required to build a full-featured, agentic-first enterprise task manager. **Syncroom is Agentic-First**: the CLI and MCP server are the primary interfaces, while the Web UI is a secondary "Human Verification Layer."
 
 **Delivery order:** Phases 0-3 form the MVP: foundation, issues, CLI/MCP, then memory and chat. The daemon follows once agent actions are bounded and audited. Jira import follows the features it must populate, but its ID mapping is in the first migration. CI and tests start in Phase 0; the final phase covers production hardening.
 
@@ -12,14 +12,14 @@ Schema and memory design: [database_schema.md](database_schema.md).
 **Goal:** Get the core application running.
 
 - [x] **Project Setup**
-  - [x] Initialize Go module and directory structure (`cmd`, `pkg`, `internal`).
+  - [x] Initialize Go module and directory structure (`backend/`, organized by bounded context).
   - [x] Configure **SQLC** for type-safe PostgreSQL queries.
   - [x] Set up **Docker Compose** (Go backend, Postgres 15+ with pgvector; add Redis only when measurements need it).
   - [x] Create `.env` templates and configuration management.
 - [x] **Database Schema**
   - [x] Turn `database_schema.md` into the initial migration, including import references, actors, the event outbox and memory tables.
   - [x] Add Row-Level Security and cross-tenant tests.
-  - [x] Implement auto-incrementing **Issue Keys** per project.
+  - [x] Implement auto-incrementing **Issue Keys** per space.
 - [x] **Authentication**
   - [x] User registration & login (bcrypt).
   - [x] Organization invite flow.
@@ -31,17 +31,25 @@ Schema and memory design: [database_schema.md](database_schema.md).
 ## Phase 1: Core Issue Model
 **Goal:** Basic task management (Create, Read, Update, Delete).
 
-- [ ] **Issue Types & Priorities**
-  - [ ] Global and Project-specific configuration for Types (Task, Bug, Epic, Story) and Priorities.
+- [x] **Spaces**
+  - [x] Create, update, archive and list spaces (key, name, lead, description).
+  - [x] Access levels: open, limited, private. Private spaces show outsiders only their name, key and lead.
+  - [x] Add and remove space members (users, groups) with roles; only space admins and org admins change access.
+  - [ ] Change a space's key, keeping old issue keys working (needs issues first).
+- [x] **Issue Types & Priorities**
+  - [x] Global and Space-specific configuration for Types (Task, Bug, Epic, Initiative, Story) and Priorities.
 - [ ] **Minimum access and workflow**
-  - [ ] Enforce project, comment-visibility and issue-security permissions from the first endpoint.
-  - [ ] Seed default types, statuses, priorities, resolutions and a simple workflow.
+  - [x] Enforce space and issue-security permissions from the first endpoint.
+  - [ ] Enforce comment visibility (ships with comments).
+  - [x] Seed default types, statuses, priorities, resolutions and a simple workflow.
 - [ ] **Issue CRUD**
-  - [ ] Create issue endpoints (with Epic/Sub-task hierarchy).
-  - [ ] Get single issue (expand parent/children).
-  - [ ] Update issue details (title, description, assignee, labels).
-  - [ ] Add optimistic locking, idempotency, history and outbox writes.
-  - [ ] Preserve old keys when issues move.
+  - [x] Create issue endpoints (with Epic/Sub-task hierarchy).
+  - [x] Get single issue (expand parent/children).
+  - [x] Update issue details (title, description, assignee, labels).
+  - [x] Transitions along the workflow; done statuses set a resolution.
+  - [x] List a space's issues with simple filters and cursor pages.
+  - [x] Add optimistic locking, idempotency, history and outbox writes.
+  - [ ] Preserve old keys when issues move (lookups already follow aliases; moving issues is not built yet).
 - [ ] **Relationships**
   - [ ] Issue Linking (blocks, duplicates, relates to).
   - [ ] Remote Links (GitHub/Bitbucket integration).
@@ -59,7 +67,7 @@ Schema and memory design: [database_schema.md](database_schema.md).
   - [ ] Implement the Model Context Protocol (MCP).
   - [ ] **Tools:** `search_issues`, `get_issue`, `create_task`, `update_task`, `transition_task`, `add_comment`, `list_board`.
   - [ ] Paginate and token-limit every tool response; return references for large content.
-  - [ ] **Resources:** `syncroom://board/{project_id}`, `syncroom://task/{id}`.
+  - [ ] **Resources:** `syncroom://board/{board_id}`, `syncroom://task/{id}`.
   - [ ] **Prompt Templates:** Auto-generate the `system_prompt` for agents using Syncroom's workflow.
 - [ ] **Headless CLI (`syncroom`)**
   - [ ] Build a Go binary using `cobra`.
@@ -77,7 +85,7 @@ Schema and memory design: [database_schema.md](database_schema.md).
 **Goal:** Chat with the PM tool, with useful recall across sessions and a small, bounded prompt.
 
 - [ ] **Chat**
-  - [ ] `syncroom chat`: ask about projects, plan work, and create or update issues in natural language.
+  - [ ] `syncroom chat`: ask about spaces, plan work, and create or update issues in natural language.
   - [ ] Provider adapter and tool loop shared by CLI, web and later Slack/Discord.
   - [ ] Read current status through live PM tools, never from memory.
   - [ ] Cite issue keys and memory sources; confirm bulk, destructive or external actions.
@@ -101,7 +109,7 @@ Schema and memory design: [database_schema.md](database_schema.md).
 **Done when:**
 - [ ] A new session recalls a decision from an old one, with its source.
 - [ ] Growing archived memory 100x does not grow the starting prompt.
-- [ ] A user never receives memory from an inaccessible project, issue or chat.
+- [ ] A user never receives memory from an inaccessible space, issue or chat.
 - [ ] Injected instructions in a comment cannot authorize actions or become core memory.
 - [ ] A fixed question set meets an agreed recall target before embeddings are kept.
 
@@ -117,17 +125,17 @@ Schema and memory design: [database_schema.md](database_schema.md).
   - [ ] Load the issue pack and core memory; retrieve older context on demand.
 - [ ] **Git Integration**
   - [ ] Auto-create feature branches (e.g., `feat/MOB-1-auth`).
-  - [ ] Auto-commit and push to the feature branch when enabled for the project; never push directly to the default branch.
+  - [ ] Auto-commit and push to the feature branch when enabled for the space; never push directly to the default branch.
 
 ---
 
 ## Phase 5: Agile Management
-**Goal:** Scrum and Kanban boards.
+**Goal:** Boards for every space, in the style each team works in.
 
 - [ ] **Board Configuration**
   - [ ] Structured filter criteria and an evaluator for boards; filters are created from natural language.
-  - [ ] Scrum vs. Kanban board types.
-  - [ ] Filter-backed, multi-project boards with many statuses per column and WIP limits.
+  - [ ] Board types: Kanban, Scrum, List, Calendar and Timeline; several boards per space.
+  - [ ] Filter-backed, multi-space boards with many statuses per column and WIP limits.
 - [ ] **Sprints**
   - [ ] Create/Archive sprints.
   - [ ] Add/Remove issues from sprints.
@@ -161,19 +169,19 @@ Schema and memory design: [database_schema.md](database_schema.md).
 ## Phase 7: Schemes & Customization
 **Goal:** Flexible governance for teams and organizations.
 
-- [ ] **Project Roles**
-  - [ ] Define roles per project (Developers, Managers).
+- [ ] **Space Roles**
+  - [ ] Define roles per space (Developers, Managers).
   - [ ] Assign users/groups to roles.
 - [ ] **Field Configurations**
   - [ ] Define screens (Create/Edit/View).
   - [ ] Map fields to screens (Make mandatory/optional).
 - [ ] **Custom Fields**
-  - [ ] Global and Project-specific custom fields (all types in the schema, with contexts and options).
+  - [ ] Global and Space-specific custom fields (all types in the schema, with contexts and options).
   - [ ] Store values in typed columns (controlled EAV; index measured query patterns).
 - [ ] **Schemes**
   - [ ] Permission Schemes (Map roles to permissions).
   - [ ] Notification Schemes (Map events to recipients).
-  - [ ] Field Config Schemes (Map projects to field layouts).
+  - [ ] Field Config Schemes (Map spaces to field layouts).
 
 ---
 
@@ -186,7 +194,7 @@ Schema and memory design: [database_schema.md](database_schema.md).
 - [ ] **Issue Security**
   - [ ] Administration for security levels; enforcement ships in Phase 1.
 - [ ] **Labels & Versions**
-  - [ ] Manage Labels and Project Versions.
+  - [ ] Manage Labels and Space Versions.
   - [ ] Link issues to FixVersion/AffectsVersion.
 - [ ] **Audit Log**
   - [ ] Expose the grouped change history recorded since Phase 1.
@@ -203,7 +211,7 @@ Schema and memory design: [database_schema.md](database_schema.md).
   - [ ] Dry run with mapping preview and problem report.
 - [ ] **Import in order**
   - [ ] Users/groups (with placeholders) and permissions/security.
-  - [ ] Projects, types, statuses, fields, workflows and schemes.
+  - [ ] Spaces (still called projects in Jira's API and in Data Center), types, statuses, fields, workflows and schemes.
   - [ ] Issues, then parents and links; aliases for former keys.
   - [ ] Comments, worklogs, attachments and grouped history.
   - [ ] Filters (JQL translated to criteria; untranslatable ones reported), boards, sprints and rank.
@@ -240,7 +248,7 @@ Schema and memory design: [database_schema.md](database_schema.md).
 **Goal:** Connect to external tools.
 
 - [ ] **Webhooks**
-  - [ ] Create/Manage webhooks per project.
+  - [ ] Create/Manage webhooks per space.
   - [ ] Event dispatching (Issue Created, Transitioned, etc.).
 - [ ] **Automation Rules**
   - [ ] Create triggers and actions (JSON-based rules).
@@ -267,9 +275,9 @@ Schema and memory design: [database_schema.md](database_schema.md).
   - [ ] Chat with citations and action confirmations.
   - [ ] Memory browser: view source, edit, approve, forget.
   - [ ] Issue Detail Page.
-  - [ ] Board View (Vuedraggable for drag-and-drop).
+  - [ ] Board views: Kanban and Scrum (drag-and-drop with Vuedraggable), List, Calendar and Timeline.
   - [ ] List/Table View (Data Table with filtering).
-  - [ ] Project Settings / Administration.
+  - [ ] Space Settings / Administration.
 - [ ] **State Management**
   - [ ] Vue Query (TanStack Query for Vue) for API data.
   - [ ] VeeValidate + Yup for complex forms (Create Issue, Edit Workflow).
@@ -282,7 +290,7 @@ Schema and memory design: [database_schema.md](database_schema.md).
 - [ ] **Migration Service**
   - [ ] Reuse the Jira import framework and `syncroom import` CLI.
   - [ ] Authenticate with source (GitHub/Linear/CSV).
-  - [ ] Migrate Projects -> Projects.
+  - [ ] Migrate projects, repositories and boards -> Spaces.
   - [ ] Migrate Issues -> Issues (with ID mapping).
   - [ ] Migrate Comments & Attachments.
   - [ ] Handle "Status Mapping" (Source "Todo" -> Target "To Do").

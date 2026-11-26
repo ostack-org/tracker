@@ -1,6 +1,6 @@
 # Syncroom
 
-Agentic-first project tracker. See [documentation/development_roadmap.md](documentation/development_roadmap.md) and [documentation/database_schema.md](documentation/database_schema.md).
+Agentic-first task manager. See [documentation/development_roadmap.md](documentation/development_roadmap.md) and [documentation/database_schema.md](documentation/database_schema.md).
 
 ## Run
 
@@ -19,11 +19,16 @@ Register the first user with `POST /v1/auth/register`, create an organization wi
 |:--|:--|
 | `make test` | Integration tests in a throwaway Postgres |
 | `make lint` | gofmt and vet |
-| `make generate` | Regenerate `internal/store` from `internal/db/queries` |
+| `make generate` | Regenerate `backend/platform/db/store` from each context's `.sql` queries |
 
-- `cmd/server`: server (`serve`, `migrate`)
-- `internal/db`: migrations, tenant transactions
-- `internal/auth`: identity; `internal/httpapi`: JSON API
+The Go code lives in `backend/`, organized by bounded context. Each context keeps its service, HTTP handlers (`http.go`) and SQL queries together:
+
+- `identity/`: users, sessions, organizations, invites, API tokens; authenticates every request
+- `spaces/`: spaces, members, roles and groups
+- `issues/`: issues, transitions, history and issue configuration (types, priorities, statuses)
+- `api/`: assembles the routes from every context; end-to-end API tests
+- `platform/`: shared infrastructure with no business rules: `db` (migrations, tenant transactions, generated `store`), `httpx` (JSON and error responses), `apperr` (errors), `config`
+- `cmd/server`: entry point (`serve`, `migrate`)
 
 ## Tenant isolation
 

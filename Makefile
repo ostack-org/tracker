@@ -12,17 +12,17 @@ down:
 	docker compose down
 
 generate:
-	$(SQLC) generate
+	cd backend && $(SQLC) generate
 
 build:
-	go build -o bin/server ./cmd/server
+	cd backend && go build -o bin/server ./cmd/server
 
 lint:
-	@test -z "$$(gofmt -l .)" || (gofmt -l .; exit 1)
-	go vet ./...
+	@test -z "$$(gofmt -l backend)" || (gofmt -l backend; exit 1)
+	cd backend && go vet ./...
 
 test: ## integration tests in a throwaway Postgres
 	@set -e; c=$$(docker run -d --rm -e POSTGRES_PASSWORD=test -p 127.0.0.1::5432 pgvector/pgvector:pg16); \
 	trap "docker rm -f $$c >/dev/null" EXIT; \
 	until docker exec $$c pg_isready -q -h 127.0.0.1 -U postgres; do sleep 0.5; done; \
-	TEST_DATABASE_URL=postgres://postgres:test@$$(docker port $$c 5432/tcp | head -1)/postgres go test -race -count=1 -p 1 ./...
+	cd backend && TEST_DATABASE_URL=postgres://postgres:test@$$(docker port $$c 5432/tcp | head -1)/postgres go test -race -count=1 -p 1 ./...
