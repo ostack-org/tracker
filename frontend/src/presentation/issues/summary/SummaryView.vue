@@ -1,16 +1,20 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useSearch } from '@/application/issues/queries'
-import EpicProgress from './EpicProgress.vue'
-import PriorityBreakdown from './PriorityBreakdown.vue'
-import RecentStats from './RecentStats.vue'
-import StatusOverview from './StatusOverview.vue'
-import TeamWorkload from './TeamWorkload.vue'
-import TypesOfWork from './TypesOfWork.vue'
+import { computed } from 'vue';
+import { useSearch } from '@/application/issues/queries';
+import EpicProgress from './EpicProgress.vue';
+import PriorityBreakdown from './PriorityBreakdown.vue';
+import RecentStats from './RecentStats.vue';
+import StatusOverview from './StatusOverview.vue';
+import TeamWorkload from './TeamWorkload.vue';
+import TypesOfWork from './TypesOfWork.vue';
 
-const props = defineProps<{ org: string; space: string }>()
-const issues = useSearch(() => props.org, () => ({ spaces: [props.space] }), 2000)
-const cards = computed(() => issues.data.value ?? [])
+const props = defineProps<{ org: string; space: string }>();
+const issues = useSearch(
+  () => props.org,
+  () => ({ spaces: [props.space] }),
+  2000,
+);
+const cards = computed(() => issues.data.value ?? []);
 </script>
 
 <template>

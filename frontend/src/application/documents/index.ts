@@ -1,2 +1,2 @@
 // What other contexts may use of documents.
-export { useDocumentsTab } from './useDocumentsTab'
+export { useDocumentsTab } from './useDocumentsTab';

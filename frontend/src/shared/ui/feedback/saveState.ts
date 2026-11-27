@@ -1,1 +1,1 @@
-export type SaveState = '' | 'saving' | 'saved' | 'error'
+export type SaveState = '' | 'saving' | 'saved' | 'error';

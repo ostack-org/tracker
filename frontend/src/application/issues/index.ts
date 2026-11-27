@@ -1,6 +1,6 @@
 // What other contexts may use of issues.
-export { useIssueConfig, useLayout, useSearch } from './queries'
-export { announceWorkItemChange, workConfigChanged, workItemChanged } from './events'
-export { createIssue, updateIssue } from './commands'
-export { useCardFilter, type CardFilterModel } from './useCardFilter'
-export { useQuickSearch } from './useQuickSearch'
+export { useIssueConfig, useLayout, useSearch } from './queries';
+export { announceWorkItemChange, workConfigChanged, workItemChanged } from './events';
+export { createIssue, updateIssue } from './commands';
+export { useCardFilter, type CardFilterModel } from './useCardFilter';
+export { useQuickSearch } from './useQuickSearch';

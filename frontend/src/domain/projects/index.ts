@@ -1,2 +1,2 @@
 // The domain language of projects.
-export type { Initiative, Project } from './types'
+export type { Initiative, Project } from './types';

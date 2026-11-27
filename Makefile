@@ -1,4 +1,4 @@
-.PHONY: env up down generate test lint build cli web web-check
+.PHONY: env up down generate test lint build cli web web-check web-format
 SQLC = go run github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1
 
 env: ## create .env with random secrets (never overwrites)
@@ -34,4 +34,7 @@ web: ## web app dev server
 	cd frontend && npm install --no-fund --no-audit && npm run dev
 
 web-check:
-	cd frontend && npm install --no-fund --no-audit && npm run build
+	cd frontend && npm install --no-fund --no-audit && npm run format:check && npm run build
+
+web-format: ## format the web app with Prettier
+	cd frontend && npm install --no-fund --no-audit && npm run format

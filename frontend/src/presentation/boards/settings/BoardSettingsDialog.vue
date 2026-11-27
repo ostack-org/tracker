@@ -1,26 +1,38 @@
 <script setup lang="ts">
 // Board settings for space admins: name, columns (statuses and WIP limits),
 // the fields cards show, and deleting the board.
-import { computed } from 'vue'
-import { useRouter } from 'vue-router'
-import { UiButton, UiModal, UiUnderlineTabs, type Tab } from '@/shared/ui'
-import { useBoardSettings, type SettingsTab } from '@/application/boards/useBoardSettings'
-import type { Board } from '@/domain/boards/types'
-import CardFieldsTab from './CardFieldsTab.vue'
-import ColumnsTab from './ColumnsTab.vue'
-import GeneralTab from './GeneralTab.vue'
+import { computed } from 'vue';
+import { useRouter } from 'vue-router';
+import { UiButton, UiModal, UiUnderlineTabs, type Tab } from '@/shared/ui';
+import { useBoardSettings, type SettingsTab } from '@/application/boards/useBoardSettings';
+import type { Board } from '@/domain/boards/types';
+import CardFieldsTab from './CardFieldsTab.vue';
+import ColumnsTab from './ColumnsTab.vue';
+import GeneralTab from './GeneralTab.vue';
 
-const props = defineProps<{ org: string; board: Board }>()
-const emit = defineEmits<{ close: [] }>()
-const router = useRouter()
-const model = useBoardSettings(() => props.org, () => props.board, {
-  saved: () => emit('close'),
-  removed: () => { router.replace(`/${props.org}/spaces/${props.board.space}/list`); emit('close') },
-})
+const props = defineProps<{ org: string; board: Board }>();
+const emit = defineEmits<{ close: [] }>();
+const router = useRouter();
+const model = useBoardSettings(
+  () => props.org,
+  () => props.board,
+  {
+    saved: () => emit('close'),
+    removed: () => {
+      router.replace(`/${props.org}/spaces/${props.board.space}/list`);
+      emit('close');
+    },
+  },
+);
 function remove() {
-  if (confirm(`Delete the board “${props.board.name}”? Work items stay in the space.`)) model.remove()
+  if (confirm(`Delete the board “${props.board.name}”? Work items stay in the space.`))
+    model.remove();
 }
-const tabs = computed((): Tab<SettingsTab>[] => [{ key: 'general', label: 'General' }, ...(model.columned ? [{ key: 'columns' as const, label: 'Columns' }] : []), { key: 'cards', label: 'Card fields' }])
+const tabs = computed((): Tab<SettingsTab>[] => [
+  { key: 'general', label: 'General' },
+  ...(model.columned ? [{ key: 'columns' as const, label: 'Columns' }] : []),
+  { key: 'cards', label: 'Card fields' },
+]);
 </script>
 
 <template>
@@ -32,7 +44,9 @@ const tabs = computed((): Tab<SettingsTab>[] => [{ key: 'general', label: 'Gener
     <p v-if="model.error" class="mt-4 text-sm text-danger" role="alert">{{ model.error }}</p>
     <template #footer="{ close }">
       <UiButton variant="subtle" @click="close">Cancel</UiButton>
-      <UiButton variant="primary" :disabled="model.saving" @click="model.save()">{{ model.saving ? 'Saving…' : 'Save' }}</UiButton>
+      <UiButton variant="primary" :disabled="model.saving" @click="model.save()">{{
+        model.saving ? 'Saving…' : 'Save'
+      }}</UiButton>
     </template>
   </UiModal>
 </template>

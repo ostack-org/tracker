@@ -22,7 +22,8 @@ Open the web app, register the first user and create an organization, then set `
 | `make generate` | Regenerate `backend/infrastructure/postgres/store` from each context's `.sql` queries |
 | `make cli` | Build the `tm` command line and MCP server into `backend/bin/tm` |
 | `make web` | Web app dev server on http://127.0.0.1:5173 (proxies `/v1` to the API; set `API_URL` to change it) |
-| `make web-check` | Type-check and build the web app |
+| `make web-check` | Check formatting, type-check and build the web app |
+| `make web-format` | Format the web app with Prettier |
 
 The Go code lives in `backend/`. It is split into layers, and each layer into the same contexts: identity, spaces, issues, boards, documents and projects; see [backend/ARCHITECTURE.md](backend/ARCHITECTURE.md).
 

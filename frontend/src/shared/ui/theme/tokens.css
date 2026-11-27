@@ -1,23 +1,51 @@
 /* Maps theme tokens to Tailwind utilities (bg-surface, text-subtle, ...). */
 @theme inline {
-  --color-surface: var(--surface); --color-sunken: var(--sunken); --color-raised: var(--raised);
-  --color-overlay: var(--overlay); --color-panel: var(--panel);
-  --color-nav: var(--nav); --color-column: var(--column); --color-card: var(--card); --color-card-hover: var(--card-hover); --color-hover: var(--hover); --color-pressed: var(--pressed);
-  --color-neutral: var(--neutral); --color-neutral-hover: var(--neutral-hover); --color-group: var(--group);
-  --color-raised-hover: var(--raised-hover); --color-input: var(--input);
-  --color-text: var(--text); --color-subtle: var(--subtle); --color-subtlest: var(--subtlest);
-  --color-border: var(--border); --color-border-input: var(--border-input); --color-focus: var(--focus);
-  --color-brand: var(--brand); --color-brand-hover: var(--brand-hover); --color-on-brand: var(--on-brand);
-  --color-link: var(--link); --color-selected: var(--selected); --color-selected-hover: var(--selected-hover);
-  --color-selected-text: var(--selected-text); --color-danger: var(--danger); --color-danger-bg: var(--danger-bg);
-  --color-chip: var(--chip); --color-brand-2: var(--brand-2);
-  --font-sans: 'Geist Variable', ui-sans-serif, -apple-system, 'Segoe UI', Ubuntu, system-ui, sans-serif;
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-raised: var(--raised);
+  --color-overlay: var(--overlay);
+  --color-panel: var(--panel);
+  --color-nav: var(--nav);
+  --color-column: var(--column);
+  --color-card: var(--card);
+  --color-card-hover: var(--card-hover);
+  --color-hover: var(--hover);
+  --color-pressed: var(--pressed);
+  --color-neutral: var(--neutral);
+  --color-neutral-hover: var(--neutral-hover);
+  --color-group: var(--group);
+  --color-raised-hover: var(--raised-hover);
+  --color-input: var(--input);
+  --color-text: var(--text);
+  --color-subtle: var(--subtle);
+  --color-subtlest: var(--subtlest);
+  --color-border: var(--border);
+  --color-border-input: var(--border-input);
+  --color-focus: var(--focus);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-on-brand: var(--on-brand);
+  --color-link: var(--link);
+  --color-selected: var(--selected);
+  --color-selected-hover: var(--selected-hover);
+  --color-selected-text: var(--selected-text);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-chip: var(--chip);
+  --color-brand-2: var(--brand-2);
+  --font-sans:
+    'Geist Variable', ui-sans-serif, -apple-system, 'Segoe UI', Ubuntu, system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
   /* Status tones and progress segments. */
-  --color-todo-bg: var(--todo-bg); --color-todo-text: var(--todo-text);
-  --color-prog-bg: var(--prog-bg); --color-prog-text: var(--prog-text);
-  --color-done-bg: var(--done-bg); --color-done-text: var(--done-text);
-  --color-bar-done: var(--bar-done); --color-bar-prog: var(--bar-prog); --color-bar-todo: var(--bar-todo);
-  --shadow-raised: var(--shadow-raised); --shadow-overlay: var(--shadow-overlay);
+  --color-todo-bg: var(--todo-bg);
+  --color-todo-text: var(--todo-text);
+  --color-prog-bg: var(--prog-bg);
+  --color-prog-text: var(--prog-text);
+  --color-done-bg: var(--done-bg);
+  --color-done-text: var(--done-text);
+  --color-bar-done: var(--bar-done);
+  --color-bar-prog: var(--bar-prog);
+  --color-bar-todo: var(--bar-todo);
+  --shadow-raised: var(--shadow-raised);
+  --shadow-overlay: var(--shadow-overlay);
 }
-

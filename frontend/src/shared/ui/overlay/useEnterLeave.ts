@@ -1,4 +1,4 @@
-import { onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue';
 
 /**
  * For dialogs: mounted hidden and shown on the next tick so the enter
@@ -6,8 +6,10 @@ import { onMounted, ref } from 'vue'
  * dialog tells its parent.
  */
 export function useEnterLeave() {
-  const shown = ref(false)
-  onMounted(() => (shown.value = true))
-  const close = () => { shown.value = false }
-  return { shown, close }
+  const shown = ref(false);
+  onMounted(() => (shown.value = true));
+  const close = () => {
+    shown.value = false;
+  };
+  return { shown, close };
 }

@@ -1,29 +1,37 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { ChevronRight } from 'lucide-vue-next'
-import { LogoMark, UiButton, UiField, UiLetterTile } from '@/shared/ui'
-import { useSession } from '@/application/identity/session'
+import { onMounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
+import { ChevronRight } from 'lucide-vue-next';
+import { LogoMark, UiButton, UiField, UiLetterTile } from '@/shared/ui';
+import { useSession } from '@/application/identity/session';
 
-const session = useSession()
-const router = useRouter()
-const loading = ref(true), error = ref('')
-const subdomain = ref(''), name = ref('')
-const reason = (e: unknown) => (e instanceof Error ? e.message : String(e))
+const session = useSession();
+const router = useRouter();
+const loading = ref(true),
+  error = ref('');
+const subdomain = ref(''),
+  name = ref('');
+const reason = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 onMounted(async () => {
   try {
-    await session.load()
-    if (session.orgs.length === 1) router.replace(`/${session.orgs[0]!.subdomain}`)
-  } catch (e) { error.value = reason(e) } finally { loading.value = false }
-})
+    await session.load();
+    if (session.orgs.length === 1) router.replace(`/${session.orgs[0]!.subdomain}`);
+  } catch (e) {
+    error.value = reason(e);
+  } finally {
+    loading.value = false;
+  }
+});
 
 async function create() {
-  error.value = ''
+  error.value = '';
   try {
-    await session.createOrg(subdomain.value.toLowerCase(), name.value)
-    router.push(`/${subdomain.value.toLowerCase()}`)
-  } catch (e) { error.value = reason(e) }
+    await session.createOrg(subdomain.value.toLowerCase(), name.value);
+    router.push(`/${subdomain.value.toLowerCase()}`);
+  } catch (e) {
+    error.value = reason(e);
+  }
 }
 </script>
 
@@ -37,15 +45,32 @@ async function create() {
       </div>
       <div v-if="loading" class="text-subtlest">Loading…</div>
       <template v-else>
-        <RouterLink v-for="o in session.orgs" :key="o.subdomain" :to="`/${o.subdomain}`" class="mb-1 flex items-center gap-3 rounded-md p-2 hover:bg-hover">
+        <RouterLink
+          v-for="o in session.orgs"
+          :key="o.subdomain"
+          :to="`/${o.subdomain}`"
+          class="mb-1 flex items-center gap-3 rounded-md p-2 hover:bg-hover"
+        >
           <UiLetterTile :seed="o.subdomain" :name="o.name" :size="32" />
-          <div class="min-w-0 flex-1"><div class="truncate font-medium text-text">{{ o.name }}</div><div class="text-xs text-subtle">{{ o.subdomain }} · {{ o.role }}</div></div>
+          <div class="min-w-0 flex-1">
+            <div class="truncate font-medium text-text">{{ o.name }}</div>
+            <div class="text-xs text-subtle">{{ o.subdomain }} · {{ o.role }}</div>
+          </div>
           <ChevronRight :size="16" class="text-subtle" />
         </RouterLink>
         <form class="mt-6 space-y-4 border-t border-border pt-6" @submit.prevent="create">
           <h2 class="font-semibold text-text">Create an organization</h2>
-          <UiField label="Name"><input v-model="name" class="input" required placeholder="Acme" /></UiField>
-          <UiField label="Subdomain"><input v-model="subdomain" class="input" required pattern="[a-z0-9]([a-z0-9\-]{0,61}[a-z0-9])?" placeholder="acme" /></UiField>
+          <UiField label="Name"
+            ><input v-model="name" class="input" required placeholder="Acme"
+          /></UiField>
+          <UiField label="Subdomain"
+            ><input
+              v-model="subdomain"
+              class="input"
+              required
+              pattern="[a-z0-9]([a-z0-9\-]{0,61}[a-z0-9])?"
+              placeholder="acme"
+          /></UiField>
           <p v-if="error" class="text-sm text-danger">{{ error }}</p>
           <UiButton type="submit" variant="primary">Create</UiButton>
         </form>

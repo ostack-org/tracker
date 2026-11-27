@@ -1,14 +1,52 @@
 /* Motion: modals fade the blanket and rise the dialog; menus pop in. */
-.modal-blanket { background: var(--blanket); backdrop-filter: blur(2px); }
-.modal-enter-active, .modal-leave-active { transition: opacity 200ms ease, backdrop-filter 200ms ease; }
-.modal-enter-active .modal-dialog { transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease; }
-.modal-leave-active .modal-dialog { transition: transform 180ms ease-in, opacity 160ms ease-in; }
-.modal-enter-from, .modal-leave-to { opacity: 0; backdrop-filter: blur(0); }
-.modal-enter-from .modal-dialog { opacity: 0; transform: translateY(16px) scale(0.97); }
-.modal-leave-to .modal-dialog { opacity: 0; transform: translateY(8px) scale(0.985); }
-@keyframes menu-in { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
-.menu { animation: menu-in 160ms cubic-bezier(0.16, 1, 0.3, 1); transform-origin: top; }
-@media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+.modal-blanket {
+  background: var(--blanket);
+  backdrop-filter: blur(2px);
 }
-
+.modal-enter-active,
+.modal-leave-active {
+  transition:
+    opacity 200ms ease,
+    backdrop-filter 200ms ease;
+}
+.modal-enter-active .modal-dialog {
+  transition:
+    transform 320ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 220ms ease;
+}
+.modal-leave-active .modal-dialog {
+  transition:
+    transform 180ms ease-in,
+    opacity 160ms ease-in;
+}
+.modal-enter-from,
+.modal-leave-to {
+  opacity: 0;
+  backdrop-filter: blur(0);
+}
+.modal-enter-from .modal-dialog {
+  opacity: 0;
+  transform: translateY(16px) scale(0.97);
+}
+.modal-leave-to .modal-dialog {
+  opacity: 0;
+  transform: translateY(8px) scale(0.985);
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+.menu {
+  animation: menu-in 160ms cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: top;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
