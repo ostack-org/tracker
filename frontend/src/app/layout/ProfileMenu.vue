@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { ArrowLeftRight, LogOut } from 'lucide-vue-next';
-import { useRouter } from 'vue-router';
+import { ArrowLeftRight, KeyRound, LogOut } from 'lucide-vue-next';
+import { useRoute, useRouter } from 'vue-router';
 import { useSession } from '@/application/identity';
 import { UiAvatar, UiMenuItem, UiPopover } from '@/shared/ui';
 
 const session = useSession();
 const router = useRouter();
+const route = useRoute();
 </script>
 
 <template>
@@ -30,6 +31,14 @@ const router = useRouter();
           router.push('/');
         "
         ><ArrowLeftRight :size="16" /> Switch organization</UiMenuItem
+      >
+      <UiMenuItem
+        v-if="route.params.org"
+        @click="
+          close();
+          router.push(`/${route.params.org}/settings/account`);
+        "
+        ><KeyRound :size="16" /> Settings &amp; API tokens</UiMenuItem
       >
       <UiMenuItem
         @click="

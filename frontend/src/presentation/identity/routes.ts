@@ -5,3 +5,12 @@ export const identityRoutes: RouteRecordRaw[] = [
   { path: '/login', component: () => import('./LoginView.vue'), meta: { public: true } },
   { path: '/', component: () => import('./ChooseOrgView.vue') },
 ];
+
+/** Under /:org. */
+export const identityOrgRoutes: RouteRecordRaw[] = [
+  {
+    path: 'settings/account',
+    component: () => import('./settings/AccountSettingsView.vue'),
+    props: true,
+  },
+];

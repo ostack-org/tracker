@@ -15,6 +15,8 @@ import (
 	issuesapp "app/application/issues"
 	projectsapp "app/application/projects"
 	spacesapp "app/application/spaces"
+	"app/cli"
+	"app/domain/identity"
 	"app/infrastructure/files"
 	"app/infrastructure/files/blob"
 	boardspg "app/infrastructure/postgres/boards"
@@ -66,5 +68,14 @@ func New(id *identityapp.Service, app *pgxpool.Pool, dir blob.Dir) http.Handler 
 	boardshttp.Routes(mux, guard, boardsapp.New(boardspg.New(app), issues))
 	documentshttp.Routes(mux, guard, documentsapp.New(documentspg.New(app)))
 	projectshttp.Routes(mux, guard, projectsapp.New(projectspg.New(app)))
+
+	// Remote MCP for hosted agents. The guard turns away a bad token before any
+	// MCP traffic; every tool call is then checked again by the route it uses.
+	remote := cli.RemoteHandler(mux)
+	mux.Handle("POST /v1/orgs/{org}/mcp", guard.Scoped("issues:read",
+		func(w http.ResponseWriter, r *http.Request, _ identity.Member) error {
+			remote.ServeHTTP(w, r)
+			return nil
+		}))
 	return mux
 }

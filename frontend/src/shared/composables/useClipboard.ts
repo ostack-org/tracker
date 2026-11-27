@@ -1,11 +1,11 @@
 import { ref } from 'vue';
 
-/** Copies the page's link; `copied` is true for a moment afterwards. */
-export function useCopyLink() {
+/** Copies text; `copied` is true for a moment afterwards. */
+export function useCopyText() {
   const copied = ref(false);
-  async function copy() {
+  async function copy(text: string) {
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(text);
     } catch {
       return;
     }
@@ -13,4 +13,10 @@ export function useCopyLink() {
     setTimeout(() => (copied.value = false), 1500);
   }
   return { copied, copy };
+}
+
+/** Copies the page's link; `copied` is true for a moment afterwards. */
+export function useCopyLink() {
+  const { copied, copy } = useCopyText();
+  return { copied, copy: () => copy(location.href) };
 }

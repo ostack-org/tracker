@@ -66,6 +66,15 @@ tm done -m "Shipped behind a flag"
 
 **MCP server.** `tm mcp` serves the Model Context Protocol on stdio. For Claude Code: `claude mcp add tasks -- tm mcp`.
 
+**Remote MCP.** Hosted agents that can't run `tm` locally use the same server over Streamable HTTP at `POST /v1/orgs/{org}/mcp`, with an API token as the bearer token. The token needs `issues:read`, plus the scopes for whatever the agent should do. `?space=KEY` sets the default space for new tasks.
+
+```sh
+claude mcp add --transport http tasks "http://127.0.0.1:3000/v1/orgs/acme/mcp?space=PAY" \
+  --header "Authorization: Bearer $TM_TOKEN"
+```
+
+It is stateless: each request is checked against its own token, and every tool runs through the regular API routes, so it can do exactly what `tm mcp` with the same token can.
+
 | | |
 |:--|:--|
 | Tools | `search_issues`, `get_issue`, `create_task` (with `subtasks` for planning), `update_task`, `transition_task`, `start_task`, `add_comment`, `list_board` |

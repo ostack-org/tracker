@@ -3,7 +3,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 import { spaceBoardRoutes } from '@/presentation/boards/routes';
 import { spaceDocumentRoutes } from '@/presentation/documents/routes';
 import { isSignedIn } from '@/application/identity';
-import { identityRoutes } from '@/presentation/identity/routes';
+import { identityOrgRoutes, identityRoutes } from '@/presentation/identity/routes';
 import { issueRoutes, spaceIssueRoutes } from '@/presentation/issues/routes';
 import { projectRoutes } from '@/presentation/projects/routes';
 import { spaceRoutes } from '@/presentation/spaces/routes';
@@ -20,6 +20,7 @@ export const router = createRouter({
         ...issueRoutes,
         ...spaceRoutes,
         ...projectRoutes,
+        ...identityOrgRoutes,
         {
           path: 'spaces/:space',
           component: () => import('./spaces/SpaceLayout.vue'),

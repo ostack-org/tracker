@@ -69,7 +69,7 @@ Schema and memory design: [database_schema.md](database_schema.md).
   - [x] Paginate and token-limit every tool response; return references for large content.
   - [x] **Resources:** `board://{id}`, `issue://{key}`.
   - [x] **Prompt Templates:** `workflow` builds the agent's system prompt from the organization's spaces, types and statuses.
-  - [ ] Remote MCP over HTTP for hosted agents (stdio needs the binary locally).
+  - [x] Remote MCP over HTTP for hosted agents (`POST /v1/orgs/{org}/mcp`, stateless Streamable HTTP, API token as bearer).
 - [x] **Headless CLI (`tm`)**
   - [x] Build a Go binary using `cobra`.
   - [x] `tm init` (sign in, pick the organization, save a scoped API token).

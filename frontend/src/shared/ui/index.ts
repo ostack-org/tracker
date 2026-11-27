@@ -34,6 +34,7 @@ export { default as UiAvatar } from './identity/UiAvatar.vue';
 export { default as UiPersonName } from './identity/UiPersonName.vue';
 export { default as UiLetterTile } from './identity/UiLetterTile.vue';
 export { default as LogoMark } from './brand/LogoMark.vue';
+export { default as UiCodeBlock } from './content/UiCodeBlock.vue';
 export { useTheme, SYSTEM as SYSTEM_THEME } from './theme/useTheme';
 /** Loaded on first use: the editor is a large dependency. */
 export const RichText = defineAsyncComponent(() => import('./editor/RichTextEditor.vue'));

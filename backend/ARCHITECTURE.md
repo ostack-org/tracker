@@ -14,7 +14,7 @@ interfaces/
   http/<context>/      routes and handlers
   http/httpx/          JSON and error responses
 shared/              errors and small types every layer may use
-cli/                 command line and MCP server, a client of the HTTP API
+cli/                 command line and MCP server (stdio and remote), a client of the HTTP API
 cmd/                 entry points
 ```
 

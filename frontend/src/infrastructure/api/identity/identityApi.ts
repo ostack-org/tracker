@@ -1,4 +1,5 @@
-import { api, get, orgPath, post, type Tokens } from '@/infrastructure/http/client';
+import { api, del, get, orgPath, post, type Tokens } from '@/infrastructure/http/client';
+import type { ApiToken, NewApiToken } from '@/domain/identity/apiTokens';
 import type { Me, Member } from '@/domain/identity/types';
 
 export const identityApi = {
@@ -11,4 +12,9 @@ export const identityApi = {
   createOrg: (subdomain: string, name: string) => post('/v1/orgs', { subdomain, name }),
   members: (org: string) =>
     get<{ members: Member[] }>(`${orgPath(org)}/members`).then((r) => r.members),
+  tokens: (org: string) =>
+    get<{ tokens: ApiToken[] | null }>(`${orgPath(org)}/tokens`).then((r) => r.tokens ?? []),
+  createToken: (org: string, t: NewApiToken) =>
+    post<{ id: string; token: string }>(`${orgPath(org)}/tokens`, t),
+  revokeToken: (org: string, id: string) => del(`${orgPath(org)}/tokens/${id}`),
 };
