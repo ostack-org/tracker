@@ -131,24 +131,25 @@ func (q *Queries) GetRoleByName(ctx context.Context, arg GetRoleByNameParams) (u
 const getSpace = `-- name: GetSpace :one
 SELECT s.id, s.key, s.name, s.description, s.space_type, s.access, s.archived_at, s.created_at,
        s.lead_user_id, u.display_name AS lead_name, app_space_visible(s.id)::bool AS visible,
-       app_space_role(s.id)::int AS role_level
+       app_space_role(s.id)::int AS role_level, s.documents_tab
 FROM spaces s LEFT JOIN users u ON u.id = s.lead_user_id
 WHERE s.key = $1
 `
 
 type GetSpaceRow struct {
-	ID          uuid.UUID  `json:"id"`
-	Key         string     `json:"key"`
-	Name        string     `json:"name"`
-	Description *string    `json:"description"`
-	SpaceType   string     `json:"space_type"`
-	Access      string     `json:"access"`
-	ArchivedAt  *time.Time `json:"archived_at"`
-	CreatedAt   time.Time  `json:"created_at"`
-	LeadUserID  *uuid.UUID `json:"lead_user_id"`
-	LeadName    *string    `json:"lead_name"`
-	Visible     bool       `json:"visible"`
-	RoleLevel   int32      `json:"role_level"`
+	ID           uuid.UUID  `json:"id"`
+	Key          string     `json:"key"`
+	Name         string     `json:"name"`
+	Description  *string    `json:"description"`
+	SpaceType    string     `json:"space_type"`
+	Access       string     `json:"access"`
+	ArchivedAt   *time.Time `json:"archived_at"`
+	CreatedAt    time.Time  `json:"created_at"`
+	LeadUserID   *uuid.UUID `json:"lead_user_id"`
+	LeadName     *string    `json:"lead_name"`
+	Visible      bool       `json:"visible"`
+	RoleLevel    int32      `json:"role_level"`
+	DocumentsTab bool       `json:"documents_tab"`
 }
 
 func (q *Queries) GetSpace(ctx context.Context, key string) (GetSpaceRow, error) {
@@ -167,6 +168,7 @@ func (q *Queries) GetSpace(ctx context.Context, key string) (GetSpaceRow, error)
 		&i.LeadName,
 		&i.Visible,
 		&i.RoleLevel,
+		&i.DocumentsTab,
 	)
 	return i, err
 }
@@ -267,25 +269,26 @@ const listSpaces = `-- name: ListSpaces :many
 
 SELECT s.id, s.key, s.name, s.description, s.space_type, s.access, s.archived_at, s.created_at,
        s.lead_user_id, u.display_name AS lead_name, app_space_visible(s.id)::bool AS visible,
-       app_space_role(s.id)::int AS role_level
+       app_space_role(s.id)::int AS role_level, s.documents_tab
 FROM spaces s LEFT JOIN users u ON u.id = s.lead_user_id
 WHERE $1::bool OR s.archived_at IS NULL
 ORDER BY s.key
 `
 
 type ListSpacesRow struct {
-	ID          uuid.UUID  `json:"id"`
-	Key         string     `json:"key"`
-	Name        string     `json:"name"`
-	Description *string    `json:"description"`
-	SpaceType   string     `json:"space_type"`
-	Access      string     `json:"access"`
-	ArchivedAt  *time.Time `json:"archived_at"`
-	CreatedAt   time.Time  `json:"created_at"`
-	LeadUserID  *uuid.UUID `json:"lead_user_id"`
-	LeadName    *string    `json:"lead_name"`
-	Visible     bool       `json:"visible"`
-	RoleLevel   int32      `json:"role_level"`
+	ID           uuid.UUID  `json:"id"`
+	Key          string     `json:"key"`
+	Name         string     `json:"name"`
+	Description  *string    `json:"description"`
+	SpaceType    string     `json:"space_type"`
+	Access       string     `json:"access"`
+	ArchivedAt   *time.Time `json:"archived_at"`
+	CreatedAt    time.Time  `json:"created_at"`
+	LeadUserID   *uuid.UUID `json:"lead_user_id"`
+	LeadName     *string    `json:"lead_name"`
+	Visible      bool       `json:"visible"`
+	RoleLevel    int32      `json:"role_level"`
+	DocumentsTab bool       `json:"documents_tab"`
 }
 
 // These run as app_tenant inside db.InTenant. Outsiders see a private space's
@@ -313,6 +316,7 @@ func (q *Queries) ListSpaces(ctx context.Context, archived bool) ([]ListSpacesRo
 			&i.LeadName,
 			&i.Visible,
 			&i.RoleLevel,
+			&i.DocumentsTab,
 		); err != nil {
 			return nil, err
 		}

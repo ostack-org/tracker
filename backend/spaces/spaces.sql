@@ -5,7 +5,7 @@
 -- name: ListSpaces :many
 SELECT s.id, s.key, s.name, s.description, s.space_type, s.access, s.archived_at, s.created_at,
        s.lead_user_id, u.display_name AS lead_name, app_space_visible(s.id)::bool AS visible,
-       app_space_role(s.id)::int AS role_level
+       app_space_role(s.id)::int AS role_level, s.documents_tab
 FROM spaces s LEFT JOIN users u ON u.id = s.lead_user_id
 WHERE sqlc.arg(archived)::bool OR s.archived_at IS NULL
 ORDER BY s.key;
@@ -13,7 +13,7 @@ ORDER BY s.key;
 -- name: GetSpace :one
 SELECT s.id, s.key, s.name, s.description, s.space_type, s.access, s.archived_at, s.created_at,
        s.lead_user_id, u.display_name AS lead_name, app_space_visible(s.id)::bool AS visible,
-       app_space_role(s.id)::int AS role_level
+       app_space_role(s.id)::int AS role_level, s.documents_tab
 FROM spaces s LEFT JOIN users u ON u.id = s.lead_user_id
 WHERE s.key = $1;
 

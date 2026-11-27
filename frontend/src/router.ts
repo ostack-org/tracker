@@ -11,11 +11,18 @@ export const router = createRouter({
       children: [
         { path: '', component: () => import('@/views/ForYouView.vue'), props: true },
         { path: 'spaces', component: () => import('@/views/SpacesView.vue'), props: true },
+        { path: 'settings', component: () => import('@/views/SettingsView.vue'), props: true },
+        { path: 'projects', component: () => import('@/views/ProjectsView.vue'), props: true },
+        { path: 'projects/:id', component: () => import('@/views/ProjectView.vue'), props: true },
+        { path: 'initiatives', component: () => import('@/views/InitiativesView.vue'), props: true },
+        { path: 'initiatives/:id', component: () => import('@/views/InitiativeView.vue'), props: true },
         {
           path: 'spaces/:space', component: () => import('@/views/SpaceLayout.vue'), props: true,
           children: [
             { path: '', component: () => import('@/views/SummaryView.vue'), props: true },
             { path: 'list', component: () => import('@/views/ListView.vue'), props: true },
+            { path: 'settings', component: () => import('@/views/SettingsView.vue'), props: true },
+            { path: 'docs/:doc?', component: () => import('@/views/DocsView.vue'), props: true },
             { path: 'boards/:board', component: () => import('@/views/BoardView.vue'), props: true },
             { path: 'boards/:board/backlog', component: () => import('@/views/BacklogView.vue'), props: true },
           ],

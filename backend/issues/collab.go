@@ -670,7 +670,7 @@ func moveOne(ctx context.Context, q *store.Queries, r store.GetIssueRow, from, t
 		return err
 	}
 	if status != nil {
-		ts, err := q.ListTransitions(ctx, store.ListTransitionsParams{WorkflowID: wf, StatusID: st})
+		ts, err := q.ListTransitions(ctx, store.ListTransitionsParams{WorkflowID: wf, StatusID: st, SpaceID: to.ID})
 		if err != nil {
 			return err
 		}

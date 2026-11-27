@@ -365,6 +365,37 @@ func (q *Queries) InitialStatus(ctx context.Context, workflowID uuid.UUID) (uuid
 	return to_status_id, err
 }
 
+const issueProject = `-- name: IssueProject :one
+SELECT p.id AS project_id, p.name AS project_name, p.color AS project_color, p.icon AS project_icon,
+  m.id AS milestone_id, m.name AS milestone_name
+FROM issues i JOIN projects p ON p.id = i.project_id
+LEFT JOIN milestones m ON m.id = i.milestone_id
+WHERE i.id = $1
+`
+
+type IssueProjectRow struct {
+	ProjectID     uuid.UUID  `json:"project_id"`
+	ProjectName   string     `json:"project_name"`
+	ProjectColor  string     `json:"project_color"`
+	ProjectIcon   string     `json:"project_icon"`
+	MilestoneID   *uuid.UUID `json:"milestone_id"`
+	MilestoneName *string    `json:"milestone_name"`
+}
+
+func (q *Queries) IssueProject(ctx context.Context, id uuid.UUID) (IssueProjectRow, error) {
+	row := q.db.QueryRow(ctx, issueProject, id)
+	var i IssueProjectRow
+	err := row.Scan(
+		&i.ProjectID,
+		&i.ProjectName,
+		&i.ProjectColor,
+		&i.ProjectIcon,
+		&i.MilestoneID,
+		&i.MilestoneName,
+	)
+	return i, err
+}
+
 const issueWorkflow = `-- name: IssueWorkflow :one
 SELECT coalesce(
   (SELECT wi.workflow_id FROM space_schemes ss
@@ -598,6 +629,7 @@ const listTransitions = `-- name: ListTransitions :many
 SELECT t.id, t.name, t.to_status_id::uuid AS to_status_id, st.name AS to_status_name, st.category AS to_status_category
 FROM workflow_transitions t JOIN issue_statuses st ON st.id = t.to_status_id
 WHERE t.workflow_id = $1 AND t.to_status_id <> $2::uuid
+  AND (st.space_id IS NULL OR st.space_id = $3::uuid)
   AND (t.kind = 'global' OR (t.kind = 'directed' AND EXISTS (
     SELECT 1 FROM workflow_transition_sources src WHERE src.transition_id = t.id AND src.from_status_id = $2::uuid)))
 ORDER BY CASE st.category WHEN 'todo' THEN 0 WHEN 'in_progress' THEN 1 ELSE 2 END, t.name
@@ -606,6 +638,7 @@ ORDER BY CASE st.category WHEN 'todo' THEN 0 WHEN 'in_progress' THEN 1 ELSE 2 EN
 type ListTransitionsParams struct {
 	WorkflowID uuid.UUID `json:"workflow_id"`
 	StatusID   uuid.UUID `json:"status_id"`
+	SpaceID    uuid.UUID `json:"space_id"`
 }
 
 type ListTransitionsRow struct {
@@ -617,7 +650,7 @@ type ListTransitionsRow struct {
 }
 
 func (q *Queries) ListTransitions(ctx context.Context, arg ListTransitionsParams) ([]ListTransitionsRow, error) {
-	rows, err := q.db.Query(ctx, listTransitions, arg.WorkflowID, arg.StatusID)
+	rows, err := q.db.Query(ctx, listTransitions, arg.WorkflowID, arg.StatusID, arg.SpaceID)
 	if err != nil {
 		return nil, err
 	}
@@ -666,6 +699,28 @@ func (q *Queries) ResolveIssueType(ctx context.Context, arg ResolveIssueTypePara
 	return i, err
 }
 
+const resolveMilestoneRef = `-- name: ResolveMilestoneRef :one
+SELECT id, name FROM milestones
+WHERE project_id = $1 AND (id::text = $2::text OR lower(name) = lower($2::text)) LIMIT 1
+`
+
+type ResolveMilestoneRefParams struct {
+	ProjectID uuid.UUID `json:"project_id"`
+	Ref       string    `json:"ref"`
+}
+
+type ResolveMilestoneRefRow struct {
+	ID   uuid.UUID `json:"id"`
+	Name string    `json:"name"`
+}
+
+func (q *Queries) ResolveMilestoneRef(ctx context.Context, arg ResolveMilestoneRefParams) (ResolveMilestoneRefRow, error) {
+	row := q.db.QueryRow(ctx, resolveMilestoneRef, arg.ProjectID, arg.Ref)
+	var i ResolveMilestoneRefRow
+	err := row.Scan(&i.ID, &i.Name)
+	return i, err
+}
+
 const resolvePriority = `-- name: ResolvePriority :one
 SELECT id FROM priorities
 WHERE (id::text = $1::text OR lower(name) = lower($1::text))
@@ -683,6 +738,22 @@ func (q *Queries) ResolvePriority(ctx context.Context, arg ResolvePriorityParams
 	var id uuid.UUID
 	err := row.Scan(&id)
 	return id, err
+}
+
+const resolveProjectRef = `-- name: ResolveProjectRef :one
+SELECT id, name FROM projects WHERE id::text = $1::text OR lower(name) = lower($1::text) LIMIT 1
+`
+
+type ResolveProjectRefRow struct {
+	ID   uuid.UUID `json:"id"`
+	Name string    `json:"name"`
+}
+
+func (q *Queries) ResolveProjectRef(ctx context.Context, ref string) (ResolveProjectRefRow, error) {
+	row := q.db.QueryRow(ctx, resolveProjectRef, ref)
+	var i ResolveProjectRefRow
+	err := row.Scan(&i.ID, &i.Name)
+	return i, err
 }
 
 const resolveResolution = `-- name: ResolveResolution :one
@@ -708,6 +779,60 @@ type SetIdempotencyResourceParams struct {
 
 func (q *Queries) SetIdempotencyResource(ctx context.Context, arg SetIdempotencyResourceParams) error {
 	_, err := q.db.Exec(ctx, setIdempotencyResource, arg.Key, arg.ResourceID)
+	return err
+}
+
+const setMilestoneTree = `-- name: SetMilestoneTree :exec
+WITH RECURSIVE tree AS (
+  SELECT x.id FROM issues x WHERE x.id = $2
+  UNION ALL
+  SELECT c.id FROM issues c JOIN tree ON c.parent_id = tree.id
+  WHERE c.deleted_at IS NULL AND c.project_id = $3
+    AND (c.milestone_id IS NULL OR c.milestone_id IS NOT DISTINCT FROM $4)
+)
+UPDATE issues SET milestone_id = $1, updated_at = now()
+WHERE id IN (SELECT id FROM tree)
+`
+
+type SetMilestoneTreeParams struct {
+	MilestoneID  *uuid.UUID `json:"milestone_id"`
+	ID           uuid.UUID  `json:"id"`
+	ProjectID    *uuid.UUID `json:"project_id"`
+	OldMilestone *uuid.UUID `json:"old_milestone"`
+}
+
+func (q *Queries) SetMilestoneTree(ctx context.Context, arg SetMilestoneTreeParams) error {
+	_, err := q.db.Exec(ctx, setMilestoneTree,
+		arg.MilestoneID,
+		arg.ID,
+		arg.ProjectID,
+		arg.OldMilestone,
+	)
+	return err
+}
+
+const setProjectTree = `-- name: SetProjectTree :exec
+WITH RECURSIVE tree AS (
+  SELECT x.id FROM issues x WHERE x.id = $2
+  UNION ALL
+  SELECT c.id FROM issues c JOIN tree ON c.parent_id = tree.id
+  WHERE c.deleted_at IS NULL AND (c.project_id IS NULL OR c.project_id IS NOT DISTINCT FROM $3)
+)
+UPDATE issues SET milestone_id = CASE WHEN project_id IS NOT DISTINCT FROM $1 THEN milestone_id END,
+  project_id = $1, updated_at = now()
+WHERE id IN (SELECT id FROM tree)
+`
+
+type SetProjectTreeParams struct {
+	ProjectID  *uuid.UUID `json:"project_id"`
+	ID         uuid.UUID  `json:"id"`
+	OldProject *uuid.UUID `json:"old_project"`
+}
+
+// Moves an issue and the descendants that followed it (same old project, or
+// none) into a project. Those that change project lose their milestone.
+func (q *Queries) SetProjectTree(ctx context.Context, arg SetProjectTreeParams) error {
+	_, err := q.db.Exec(ctx, setProjectTree, arg.ProjectID, arg.ID, arg.OldProject)
 	return err
 }
 

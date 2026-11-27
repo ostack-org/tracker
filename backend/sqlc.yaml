@@ -2,7 +2,7 @@ version: "2"
 sql:
   - engine: postgresql
     schema: platform/db/migrations
-    queries: [platform/db/tenant.sql, identity/identity.sql, spaces/spaces.sql, issues/issues.sql, issues/config.sql, issues/collab.sql, boards/boards.sql]
+    queries: [platform/db/tenant.sql, identity/identity.sql, spaces/spaces.sql, issues/issues.sql, issues/config.sql, issues/fields.sql, issues/collab.sql, boards/boards.sql, documents/documents.sql, projects/projects.sql]
     gen:
       go:
         package: store
@@ -26,3 +26,5 @@ sql:
           - db_type: date
             nullable: true
             go_type: {import: time, type: Time, pointer: true}
+          - column: issue_field_values.value_number
+            go_type: {type: float64, pointer: true}

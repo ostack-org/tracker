@@ -1,0 +1,212 @@
+package api_test
+
+import (
+	"testing"
+)
+
+func TestCustomFields(t *testing.T) {
+	c, _ := setup(t, true)
+	owner := c.user("o@example.com")
+	c.do(201, "POST", "/v1/orgs", owner, obj{"subdomain": "acme", "name": "Acme"})
+	alice, _ := c.join(owner, "acme", "alice@example.com", "member")
+	bob, bobID := c.join(owner, "acme", "bob@example.com", "member")
+	const base = "/v1/orgs/acme"
+	c.do(201, "POST", base+"/spaces", alice, obj{"key": "PAY", "name": "Payments"})
+	c.do(201, "POST", base+"/spaces", alice, obj{"key": "WEB", "name": "Web"})
+	c.do(201, "POST", base+"/spaces/PAY/members", alice, obj{"role": "Member", "user_id": bobID})
+
+	// Organization fields are for org admins; space fields for space admins.
+	c.do(403, "POST", base+"/fields", alice, obj{"name": "Estimate", "type": "number"})
+	c.do(400, "POST", base+"/fields", owner, obj{"name": "Bad", "type": "formula"})
+	c.do(400, "POST", base+"/fields", owner, obj{"name": "Bad", "type": "number", "options": []obj{{"name": "x"}}})
+	// Every organization starts with Story points in its template.
+	seeded := c.do(200, "GET", base+"/issue-config", owner, nil)["fields"].([]any)
+	if len(seeded) != 1 || seeded[0].(obj)["name"] != "Story points" || seeded[0].(obj)["type"] != "number" {
+		t.Fatalf("seeded fields: %v", seeded)
+	}
+	sp := seeded[0].(obj)["id"].(string)
+	c.do(409, "POST", base+"/fields", owner, obj{"name": "story points", "type": "text"})
+	c.do(403, "POST", base+"/fields", bob, obj{"name": "Team", "type": "select", "space": "PAY"})
+	team := c.do(201, "POST", base+"/fields", alice, obj{"name": "Team", "type": "select", "space": "PAY",
+		"options": []obj{{"name": "Core"}, {"name": "Growth", "color": "#22AA55"}}})["id"].(string)
+	tags := c.do(201, "POST", base+"/fields", alice, obj{"name": "Areas", "type": "multi_select", "space": "PAY",
+		"options": []obj{{"name": "API"}, {"name": "UI"}}})["id"].(string)
+
+	cfg := c.do(200, "GET", base+"/issue-config?space=PAY", bob, nil)
+	if n := len(cfg["fields"].([]any)); n != 3 {
+		t.Fatalf("space fields: %v", cfg["fields"])
+	}
+	if n := len(c.do(200, "GET", base+"/issue-config?space=WEB", alice, nil)["fields"].([]any)); n != 1 {
+		t.Fatalf("WEB sees only org fields: %d", n)
+	}
+	opts := cfg["fields"].([]any)[1].(obj)["options"].([]any)
+	core, growth := opts[0].(obj)["id"].(string), opts[1].(obj)["id"].(string)
+
+	// Values: set on create, change, clear; names work as keys.
+	issues := base + "/spaces/PAY/issues"
+	i := c.do(201, "POST", issues, bob, obj{"title": "Login", "fields": obj{sp: 3, "Team": "Core", tags: []string{"API", "UI"}}})
+	f := i["fields"].(obj)
+	if f[sp] != 3.0 || f[team] != core || len(f[tags].([]any)) != 2 {
+		t.Fatalf("values on create: %v", f)
+	}
+	key := i["key"].(string)
+	c.do(400, "PATCH", base+"/issues/"+key, bob, obj{"fields": obj{sp: "lots"}})
+	c.do(400, "PATCH", base+"/issues/"+key, bob, obj{"fields": obj{"Team": "Nope"}})
+	c.do(400, "PATCH", base+"/issues/"+key, bob, obj{"fields": obj{"Unknown": 1}})
+	w := c.do(201, "POST", base+"/spaces/WEB/issues", alice, obj{"title": "x"})["key"].(string)
+	c.do(400, "PATCH", base+"/issues/"+w, alice, obj{"fields": obj{team: "Core"}}) // PAY's field
+	u := c.do(200, "PATCH", base+"/issues/"+key, bob, obj{"version": 1, "fields": obj{sp: 5, team: nil}})
+	if u["fields"].(obj)[sp] != 5.0 || u["fields"].(obj)[team] != nil || u["version"].(float64) != 2 {
+		t.Fatalf("after patch: %v", u)
+	}
+	hist := c.do(200, "GET", base+"/issues/"+key+"/history", bob, nil)["history"].([]any)
+	if ch := hist[0].(obj)["changes"].([]any); len(ch) != 2 {
+		t.Fatalf("history: %v", ch)
+	}
+
+	// Story points pick from a scale: Fibonacci by default, switchable.
+	if o := seeded[0].(obj)["options"].([]any); len(o) != 8 || o[5].(obj)["value"] != 8.0 {
+		t.Fatalf("default scale: %v", o)
+	}
+	c.do(400, "PATCH", base+"/issues/"+key, bob, obj{"fields": obj{sp: 4}})
+	c.do(400, "PATCH", base+"/fields/"+sp, owner, obj{"options": []obj{{"name": "S", "value": 2}, {"name": "M", "value": 2}}})
+	c.do(400, "PATCH", base+"/fields/"+sp, owner, obj{"options": []obj{{"name": "S"}}})
+	c.do(204, "PATCH", base+"/fields/"+sp, owner, obj{"options": []obj{{"name": "S", "value": 2}, {"name": "M", "value": 3}, {"name": "L", "value": 5}}})
+	if v := c.do(200, "GET", base+"/issues/"+key, bob, nil)["fields"].(obj)[sp]; v != 5.0 {
+		t.Fatalf("value on the new scale: %v", v)
+	}
+	c.do(200, "PATCH", base+"/issues/"+key, bob, obj{"fields": obj{sp: "M"}})
+	hist = c.do(200, "GET", base+"/issues/"+key+"/history", bob, nil)["history"].([]any)
+	if ch := hist[len(hist)-1].(obj)["changes"].([]any)[0].(obj); ch["from"] != "L" || ch["to"] != "M" {
+		t.Fatalf("scale history: %v", ch)
+	}
+	c.do(204, "PATCH", base+"/fields/"+sp, owner, obj{"options": []obj{{"name": "1"}, {"name": "2"}}})
+	if v := c.do(200, "GET", base+"/issues/"+key, bob, nil)["fields"].(obj)[sp]; v != nil {
+		t.Fatalf("off-scale value kept: %v", v)
+	}
+	c.do(204, "PATCH", base+"/fields/"+sp, owner, obj{"options": []obj{}})
+	c.do(200, "PATCH", base+"/issues/"+key, bob, obj{"fields": obj{sp: 4}})
+
+	// Removing an option clears its values; renaming keeps them.
+	c.do(200, "PATCH", base+"/issues/"+key, bob, obj{"fields": obj{team: "Growth"}})
+	c.do(204, "PATCH", base+"/fields/"+team, alice, obj{"space": "PAY", "options": []obj{{"id": growth, "name": "Expansion"}}})
+	if v := c.do(200, "GET", base+"/issues/"+key, bob, nil)["fields"].(obj)[team]; v != growth {
+		t.Fatalf("renamed option: %v", v)
+	}
+	c.do(204, "PATCH", base+"/fields/"+team, alice, obj{"space": "PAY", "options": []obj{{"name": "Other"}}})
+	if v := c.do(200, "GET", base+"/issues/"+key, bob, nil)["fields"].(obj)[team]; v != nil {
+		t.Fatalf("removed option kept: %v", v)
+	}
+	c.do(400, "PATCH", base+"/fields/"+sp, owner, obj{"type": "text"})
+	c.do(404, "DELETE", base+"/fields/"+team, owner, nil) // wrong scope
+	c.do(204, "DELETE", base+"/fields/"+team+"?space=PAY", alice, nil)
+
+	// Cards carry values for the board to show.
+	b := c.do(201, "POST", base+"/boards", alice, obj{"name": "Flow", "space": "PAY"})
+	if cf := b["settings"].(obj)["card_fields"].([]any); cf[0] != "priority" || cf[len(cf)-1] != sp {
+		t.Fatalf("default card fields: %v", b["settings"])
+	}
+	board := base + "/boards/" + b["id"].(string)
+	c.do(403, "PATCH", board, bob, obj{"settings": obj{"card_fields": []string{sp}}})
+	got := c.do(200, "PATCH", board, alice, obj{"settings": obj{"card_fields": []string{sp, "labels"}}})
+	if cf := got["settings"].(obj)["card_fields"].([]any); len(cf) != 2 || cf[0] != sp {
+		t.Fatalf("card fields: %v", cf)
+	}
+	card := c.do(200, "GET", board+"/cards", bob, nil)["cards"].([]any)[0].(obj)
+	if card["fields"].(obj)[sp] != 4.0 {
+		t.Fatalf("card values: %v", card)
+	}
+}
+
+func TestFieldLayout(t *testing.T) {
+	c, _ := setup(t, true)
+	owner := c.user("o@example.com")
+	c.do(201, "POST", "/v1/orgs", owner, obj{"subdomain": "acme", "name": "Acme"})
+	alice, _ := c.join(owner, "acme", "alice@example.com", "member")
+	const base = "/v1/orgs/acme"
+	c.do(201, "POST", base+"/spaces", alice, obj{"key": "PAY", "name": "Payments"})
+	keys := func(l obj) (out []string) {
+		for _, it := range l["items"].([]any) {
+			k := it.(obj)["key"].(string)
+			if it.(obj)["hidden"] == true {
+				k = "-" + k
+			}
+			out = append(out, k)
+		}
+		return
+	}
+
+	l := c.do(200, "GET", base+"/field-layout?space=PAY", alice, nil)
+	if k := keys(l); len(k) != 7 || k[0] != "priority" || l["custom"] != false {
+		t.Fatalf("default layout: %v", l)
+	}
+	// The template: org admins only. Unknown keys drop, missing ones follow.
+	c.do(403, "PUT", base+"/field-layout", alice, obj{"items": []obj{}})
+	c.do(200, "PUT", base+"/field-layout", owner, obj{"items": []obj{{"key": "due_date"}, {"key": "nope"}, {"key": "labels", "hidden": true}}})
+	if k := keys(c.do(200, "GET", base+"/field-layout?space=PAY", alice, nil)); k[0] != "due_date" || k[1] != "-labels" || len(k) != 7 {
+		t.Fatalf("template: %v", k)
+	}
+	// A space overrides it, and template fields added later still show up.
+	c.do(200, "PUT", base+"/field-layout?space=PAY", alice, obj{"items": []obj{{"key": "reporter"}, {"key": "priority", "hidden": true}}})
+	sp := c.do(201, "POST", base+"/fields", owner, obj{"name": "Estimate", "type": "number"})["id"].(string)
+	l = c.do(200, "GET", base+"/field-layout?space=PAY", alice, nil)
+	if k := keys(l); k[0] != "reporter" || k[1] != "-priority" || k[len(k)-1] != sp || l["custom"] != true {
+		t.Fatalf("override: %v", k)
+	}
+	if k := keys(c.do(200, "GET", base+"/field-layout", alice, nil)); k[0] != "due_date" {
+		t.Fatalf("template untouched: %v", k)
+	}
+	l = c.do(200, "DELETE", base+"/field-layout?space=PAY", alice, nil)
+	if k := keys(l); k[0] != "due_date" || l["custom"] != false {
+		t.Fatalf("reset: %v", k)
+	}
+}
+
+func TestStatuses(t *testing.T) {
+	c, _ := setup(t, true)
+	owner := c.user("o@example.com")
+	c.do(201, "POST", "/v1/orgs", owner, obj{"subdomain": "acme", "name": "Acme"})
+	alice, _ := c.join(owner, "acme", "alice@example.com", "member")
+	const base = "/v1/orgs/acme"
+	c.do(201, "POST", base+"/spaces", alice, obj{"key": "PAY", "name": "Payments"})
+	c.do(201, "POST", base+"/spaces", alice, obj{"key": "WEB", "name": "Web"})
+	b := c.do(201, "POST", base+"/boards", alice, obj{"name": "Flow", "space": "PAY"})
+	board := base + "/boards/" + b["id"].(string)
+
+	c.do(403, "POST", base+"/statuses", alice, obj{"name": "Review"})
+	c.do(400, "POST", base+"/statuses", owner, obj{"name": "Review", "category": "later"})
+	c.do(409, "POST", base+"/statuses", owner, obj{"name": "Done", "category": "done"})
+	review := c.do(201, "POST", base+"/statuses", alice, obj{"name": "In review", "space": "PAY"})["id"].(string)
+
+	// It joins the workflow and the board's middle column.
+	i := c.do(201, "POST", base+"/spaces/PAY/issues", alice, obj{"title": "x"})["key"].(string)
+	ok := false
+	for _, tr := range c.do(200, "GET", base+"/issues/"+i+"/transitions", alice, nil)["transitions"].([]any) {
+		ok = ok || tr.(obj)["to_status"].(obj)["name"] == "In review"
+	}
+	if !ok {
+		t.Fatal("no transition to the new status")
+	}
+	w := c.do(201, "POST", base+"/spaces/WEB/issues", alice, obj{"title": "y"})["key"].(string)
+	for _, tr := range c.do(200, "GET", base+"/issues/"+w+"/transitions", alice, nil)["transitions"].([]any) {
+		if tr.(obj)["to_status"].(obj)["name"] == "In review" {
+			t.Fatal("WEB offers PAY's status")
+		}
+	}
+	mid := c.do(200, "GET", board, alice, nil)["columns"].([]any)[1].(obj)["statuses"].([]any)
+	if len(mid) != 2 || mid[1].(obj)["name"] != "In review" {
+		t.Fatalf("board column: %v", mid)
+	}
+
+	c.do(204, "PATCH", base+"/statuses/"+review, alice, obj{"space": "PAY", "name": "Reviewing"})
+	c.do(200, "POST", base+"/issues/"+i+"/transitions", alice, obj{"transition": "Reviewing"})
+	c.do(409, "DELETE", base+"/statuses/"+review+"?space=PAY", alice, nil) // in use
+	c.do(200, "POST", base+"/issues/"+i+"/transitions", alice, obj{"transition": "To Do"})
+	todo := c.do(200, "GET", base+"/issue-config", owner, nil)["statuses"].([]any)[0].(obj)["id"].(string)
+	c.do(409, "DELETE", base+"/statuses/"+todo, owner, nil)
+	c.do(404, "DELETE", base+"/statuses/"+review, owner, nil) // wrong scope
+	c.do(204, "DELETE", base+"/statuses/"+review+"?space=PAY", alice, nil)
+	if n := len(c.do(200, "GET", base+"/issue-config?space=PAY", alice, nil)["statuses"].([]any)); n != 3 {
+		t.Fatalf("statuses after delete: %d", n)
+	}
+}

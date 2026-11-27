@@ -94,6 +94,8 @@ type Issue struct {
 	Parent      *Summary       `json:"parent"`
 	Children    []Summary      `json:"children"`
 	Labels      []string       `json:"labels"`
+	Project     *ProjectRef    `json:"project"`
+	Milestone   *Ref           `json:"milestone"`
 	StartDate   *string        `json:"start_date"`
 	DueDate     *string        `json:"due_date"`
 	Version     int32          `json:"version"`
@@ -101,7 +103,16 @@ type Issue struct {
 	UpdatedAt   time.Time      `json:"updated_at"`
 	ResolvedAt  *time.Time     `json:"resolved_at"`
 	Permission  spaces.Level   `json:"permission"`
+	Fields      map[string]any `json:"fields"` // custom field id to value
 	Social
+}
+
+// ProjectRef is the project an issue belongs to.
+type ProjectRef struct {
+	ID    uuid.UUID `json:"id"`
+	Name  string    `json:"name"`
+	Color string    `json:"color"`
+	Icon  string    `json:"icon"`
 }
 
 // Opt is a PATCH field: absent, null (clear) or a value.
@@ -209,6 +220,22 @@ func view(ctx context.Context, q *store.Queries, id uuid.UUID, l spaces.Level) (
 		return out, err
 	}
 	out.Labels = append(out.Labels, labels...)
+	if pr, err := q.IssueProject(ctx, r.ID); err == nil {
+		out.Project = &ProjectRef{pr.ProjectID, pr.ProjectName, pr.ProjectColor, pr.ProjectIcon}
+		if pr.MilestoneID != nil {
+			out.Milestone = &Ref{*pr.MilestoneID, deref(pr.MilestoneName)}
+		}
+	} else if !errors.Is(err, pgx.ErrNoRows) {
+		return out, err
+	}
+	vals, err := fieldValues(ctx, q, []uuid.UUID{r.ID})
+	if err != nil {
+		return out, err
+	}
+	out.Fields = vals[r.ID]
+	if out.Fields == nil {
+		out.Fields = map[string]any{}
+	}
 	social, err := q.IssueSocial(ctx, r.ID)
 	out.Social = Social(social)
 	return out, err
@@ -294,16 +321,19 @@ func (s *Service) List(ctx context.Context, m identity.Member, spaceKey string, 
 // --- writing ---
 
 type CreateInput struct {
-	Title       string     `json:"title"`
-	Description *string    `json:"description"`
-	Type        string     `json:"type"`     // name or id; default Task
-	Priority    *string    `json:"priority"` // name or id; default Medium
-	AssigneeID  *uuid.UUID `json:"assignee_id"`
-	ReporterID  *uuid.UUID `json:"reporter_id"` // default: the caller
-	Parent      *string    `json:"parent"`      // issue key
-	Labels      []string   `json:"labels"`
-	StartDate   *string    `json:"start_date"`
-	DueDate     *string    `json:"due_date"`
+	Title       string                     `json:"title"`
+	Description *string                    `json:"description"`
+	Type        string                     `json:"type"`     // name or id; default Task
+	Priority    *string                    `json:"priority"` // name or id; default Medium
+	AssigneeID  *uuid.UUID                 `json:"assignee_id"`
+	ReporterID  *uuid.UUID                 `json:"reporter_id"` // default: the caller
+	Parent      *string                    `json:"parent"`      // issue key
+	Project     *string                    `json:"project"`     // id or name; default: the parent's
+	Milestone   *string                    `json:"milestone"`   // id or name, in the project
+	Labels      []string                   `json:"labels"`
+	StartDate   *string                    `json:"start_date"`
+	DueDate     *string                    `json:"due_date"`
+	Fields      map[string]json.RawMessage `json:"fields"` // custom field id or name to value
 }
 
 // Create adds an issue to a space. With an idempotency key, a repeat of the
@@ -429,6 +459,12 @@ func (s *Service) Create(ctx context.Context, m identity.Member, spaceKey, idemK
 		if err := setLabels(ctx, q, id, labels); err != nil {
 			return err
 		}
+		if err := initProject(ctx, q, id, parentID, in.Project, in.Milestone); err != nil {
+			return err
+		}
+		if _, err := setFields(ctx, q, id, a.ID, in.Fields); err != nil {
+			return err
+		}
 		// The reporter and creator watch new issues, as in Jira.
 		for _, u := range []uuid.UUID{*in.ReporterID, m.UserID} {
 			if err := q.AddWatch(ctx, store.AddWatchParams{IssueID: id, UserID: u}); err != nil {
@@ -451,17 +487,20 @@ func (s *Service) Create(ctx context.Context, m identity.Member, spaceKey, idemK
 }
 
 type UpdateInput struct {
-	Version     *int32         `json:"version"` // the version you read; rejects stale writes
-	Title       Opt[string]    `json:"title"`
-	Description Opt[string]    `json:"description"`
-	Type        Opt[string]    `json:"type"`
-	Priority    Opt[string]    `json:"priority"`
-	AssigneeID  Opt[uuid.UUID] `json:"assignee_id"`
-	ReporterID  Opt[uuid.UUID] `json:"reporter_id"`
-	Parent      Opt[string]    `json:"parent"`
-	Labels      Opt[[]string]  `json:"labels"`
-	StartDate   Opt[string]    `json:"start_date"`
-	DueDate     Opt[string]    `json:"due_date"`
+	Version     *int32                     `json:"version"` // the version you read; rejects stale writes
+	Title       Opt[string]                `json:"title"`
+	Description Opt[string]                `json:"description"`
+	Type        Opt[string]                `json:"type"`
+	Priority    Opt[string]                `json:"priority"`
+	AssigneeID  Opt[uuid.UUID]             `json:"assignee_id"`
+	ReporterID  Opt[uuid.UUID]             `json:"reporter_id"`
+	Parent      Opt[string]                `json:"parent"`
+	Project     Opt[string]                `json:"project"`   // id or name; moves the descendants that followed it
+	Milestone   Opt[string]                `json:"milestone"` // id or name, in the (new) project
+	Labels      Opt[[]string]              `json:"labels"`
+	StartDate   Opt[string]                `json:"start_date"`
+	DueDate     Opt[string]                `json:"due_date"`
+	Fields      map[string]json.RawMessage `json:"fields"` // custom field id or name to value; null clears
 }
 
 // change is one history item.
@@ -621,6 +660,17 @@ func (s *Service) Update(ctx context.Context, m identity.Member, key string, in 
 			}
 		}
 
+		fc, err := setFields(ctx, q, r.ID, a.ID, in.Fields)
+		if err != nil {
+			return err
+		}
+		changes = append(changes, fc...)
+		move, pc, err := planProject(ctx, q, r.ID, in.Project, in.Milestone)
+		if err != nil {
+			return err
+		}
+		changes = append(changes, pc...)
+
 		if len(changes) > 0 {
 			n, err := q.UpdateIssue(ctx, p)
 			if err != nil {
@@ -628,6 +678,9 @@ func (s *Service) Update(ctx context.Context, m identity.Member, key string, in 
 			}
 			if n == 0 {
 				return ErrStale
+			}
+			if err := move(); err != nil {
+				return err
 			}
 			if err := record(ctx, q, a.ID, r, "issue.updated", changes); err != nil {
 				return err
@@ -650,7 +703,7 @@ func transitions(ctx context.Context, q *store.Queries, r store.GetIssueRow, spa
 	if err != nil {
 		return nil, err
 	}
-	rows, err := q.ListTransitions(ctx, store.ListTransitionsParams{WorkflowID: wf, StatusID: r.StatusID})
+	rows, err := q.ListTransitions(ctx, store.ListTransitionsParams{WorkflowID: wf, StatusID: r.StatusID, SpaceID: spaceID})
 	out := []Transition{}
 	for _, t := range rows {
 		out = append(out, Transition{t.ID, t.Name, Status{t.ToStatusID, t.ToStatusName, t.ToStatusCategory}})

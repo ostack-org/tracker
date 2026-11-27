@@ -9,8 +9,8 @@ import { TaskItem, TaskList } from '@tiptap/extension-list'
 import { Bold, Code, Heading2, Italic, Link2, List, ListChecks, ListOrdered, Quote, SquareCode, Strikethrough } from 'lucide-vue-next'
 import { onBeforeUnmount, watch } from 'vue'
 
-const props = withDefaults(defineProps<{ modelValue: string; editable?: boolean; placeholder?: string; autofocus?: boolean }>(), { editable: true, placeholder: '' })
-const emit = defineEmits<{ 'update:modelValue': [value: string]; escape: []; submit: [] }>()
+const props = withDefaults(defineProps<{ modelValue: string; editable?: boolean; placeholder?: string; autofocus?: boolean; variant?: 'inline' | 'field' | 'page' }>(), { editable: true, placeholder: '', variant: 'inline' })
+const emit = defineEmits<{ 'update:modelValue': [value: string]; focus: []; blur: [] }>()
 
 let last = props.modelValue
 const editor = useEditor({
@@ -27,11 +27,13 @@ const editor = useEditor({
   editorProps: {
     attributes: { class: 'rich-text', 'aria-multiline': 'true', role: 'textbox' },
     handleKeyDown: (_view, e) => {
-      if (e.key === 'Escape') { emit('escape'); return true }
-      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { emit('submit'); return true }
+      // Esc and Ctrl+Enter just leave the editor; leaving is what saves.
+      if (e.key === 'Escape' || (e.key === 'Enter' && (e.metaKey || e.ctrlKey))) { editor.value?.commands.blur(); return true }
       return false
     },
   },
+  onFocus: () => emit('focus'),
+  onBlur: () => emit('blur'),
   onUpdate: ({ editor: ed }) => {
     last = ed.isEmpty ? '' : ed.getMarkdown().trimEnd()
     emit('update:modelValue', last)
@@ -44,6 +46,7 @@ watch(() => props.modelValue, (v) => {
 })
 watch(() => props.editable, (v) => editor.value?.setEditable(v))
 onBeforeUnmount(() => editor.value?.destroy())
+defineExpose({ focus: () => editor.value?.commands.focus('start') })
 
 function link() {
   const ed = editor.value
@@ -72,17 +75,27 @@ const tools = [
 </script>
 
 <template>
-  <div v-if="editable" class="rich-editor rounded-md border border-border-input bg-input transition focus-within:border-focus focus-within:ring-1 focus-within:ring-focus">
-    <div class="flex flex-wrap items-center gap-0.5 border-b border-border px-1.5 py-1" @mousedown.prevent>
+  <!-- Same box, padding and height whether idle or focused, so nothing moves when
+       you click in. inline/field: the toolbar floats above the box (over the
+       field's label) while focused. page: it stays pinned at the top. -->
+  <div v-if="editable" class="group/rt relative">
+    <div class="z-10 flex items-center gap-0.5" @mousedown.prevent
+      :class="variant === 'page'
+        ? 'sticky top-0 -mx-1 mb-2 flex-wrap border-b border-border bg-surface px-0.5 py-1.5'
+        : 'pointer-events-none absolute right-0 bottom-full mb-1 rounded-lg border border-border bg-overlay p-0.5 opacity-0 shadow-sm transition group-focus-within/rt:pointer-events-auto group-focus-within/rt:opacity-100'">
       <template v-for="(t, n) in tools" :key="n">
-        <span v-if="!t" class="mx-1 h-4 w-px bg-border" />
-        <button v-else type="button" class="grid size-7 cursor-pointer place-items-center rounded-md text-subtle transition hover:bg-hover hover:text-text"
-          :class="editor?.isActive(t.active) && 'bg-selected text-text'" :title="t.label" :aria-label="t.label" :aria-pressed="!!editor?.isActive(t.active)" @click="t.run">
-          <component :is="t.icon" :size="15" />
+        <span v-if="!t" class="mx-0.5 h-4 w-px bg-border" />
+        <button v-else type="button" tabindex="-1" class="grid cursor-pointer place-items-center rounded-md text-subtle transition hover:bg-hover hover:text-text"
+          :class="[variant === 'page' ? 'size-7' : 'size-6', editor?.isActive(t.active) && 'bg-selected text-text']" :title="t.label" :aria-label="t.label" :aria-pressed="!!editor?.isActive(t.active)" @click="t.run">
+          <component :is="t.icon" :size="variant === 'page' ? 15 : 14" />
         </button>
       </template>
     </div>
-    <EditorContent :editor="editor" class="max-h-[60vh] min-h-32 overflow-y-auto px-3 py-2" />
+    <EditorContent v-if="variant === 'page'" :editor="editor" class="rich-page min-h-[50vh] cursor-text" />
+    <!-- inline: blends into the page until hovered; field: a bordered input like the rest of a form.
+         Height and padding sit on the editable itself, so a click anywhere in the box types. -->
+    <EditorContent v-else :editor="editor" class="max-h-[60vh] cursor-text overflow-y-auto rounded-md border transition-colors focus-within:border-focus focus-within:bg-input focus-within:ring-1 focus-within:ring-focus [&_.rich-text]:px-2 [&_.rich-text]:py-1.5"
+      :class="variant === 'field' ? '[&_.rich-text]:min-h-[6.875rem] border-border-input bg-input hover:bg-[var(--input-hover)]' : '-mx-2 [&_.rich-text]:min-h-[3.875rem] border-transparent hover:bg-hover'" />
   </div>
-  <EditorContent v-else :editor="editor" />
+  <EditorContent v-else :editor="editor" class="py-1.5" />
 </template>

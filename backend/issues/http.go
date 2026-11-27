@@ -3,6 +3,7 @@ package issues
 import (
 	"app/platform/apperr"
 	"app/platform/httpx"
+	"context"
 	"io"
 	"mime"
 	"net/http"
@@ -24,6 +25,17 @@ func Routes(mux *http.ServeMux, guard *identity.HTTP, svc *Service) {
 	mux.Handle("POST "+org+"/priorities", scoped("spaces:write", h.createPriority))
 	mux.Handle("PATCH "+org+"/priorities/{id}", scoped("spaces:write", h.updatePriority))
 	mux.Handle("DELETE "+org+"/priorities/{id}", scoped("spaces:write", h.deletePriority))
+	for path, crud := range map[string][3]identity.MemberHandler{
+		"/statuses": crud(svc.CreateStatus, svc.UpdateStatus, svc.DeleteStatus),
+		"/fields":   crud(svc.CreateField, svc.UpdateField, svc.DeleteField),
+	} {
+		mux.Handle("POST "+org+path, scoped("spaces:write", crud[0]))
+		mux.Handle("PATCH "+org+path+"/{id}", scoped("spaces:write", crud[1]))
+		mux.Handle("DELETE "+org+path+"/{id}", scoped("spaces:write", crud[2]))
+	}
+	mux.Handle("GET "+org+"/field-layout", scoped("issues:read", h.layout))
+	mux.Handle("PUT "+org+"/field-layout", scoped("spaces:write", h.setLayout))
+	mux.Handle("DELETE "+org+"/field-layout", scoped("spaces:write", h.resetLayout))
 
 	const space, issue = org + "/spaces/{key}", org + "/issues/{issue}"
 	mux.Handle("GET "+space+"/issues", scoped("issues:read", h.listIssues))
@@ -499,4 +511,88 @@ func (h handlers) deleteAttachment(w http.ResponseWriter, r *http.Request, m ide
 		return err
 	}
 	return httpx.NoContent(w)
+}
+
+// crud wires create, update and delete handlers for a config kind; delete
+// takes the space as ?space=.
+func crud[In any](create func(context.Context, identity.Member, In) (uuid.UUID, error),
+	update func(context.Context, identity.Member, uuid.UUID, In) error,
+	remove func(context.Context, identity.Member, string, uuid.UUID) error) [3]identity.MemberHandler {
+	var c, u, d identity.MemberHandler
+	c = func(w http.ResponseWriter, r *http.Request, m identity.Member) error {
+		var in In
+		if err := httpx.Read(w, r, &in); err != nil {
+			return err
+		}
+		id, err := create(r.Context(), m, in)
+		if err != nil {
+			return err
+		}
+		return httpx.Write(w, http.StatusCreated, map[string]any{"id": id})
+	}
+	u = func(w http.ResponseWriter, r *http.Request, m identity.Member) error {
+		id, err := pathID(r)
+		if err != nil {
+			return err
+		}
+		var in In
+		if err := httpx.Read(w, r, &in); err != nil {
+			return err
+		}
+		if err := update(r.Context(), m, id, in); err != nil {
+			return err
+		}
+		w.WriteHeader(http.StatusNoContent)
+		return nil
+	}
+	d = func(w http.ResponseWriter, r *http.Request, m identity.Member) error {
+		id, err := pathID(r)
+		if err != nil {
+			return err
+		}
+		if err := remove(r.Context(), m, r.URL.Query().Get("space"), id); err != nil {
+			return err
+		}
+		w.WriteHeader(http.StatusNoContent)
+		return nil
+	}
+	return [3]identity.MemberHandler{c, u, d}
+}
+
+func (h handlers) layout(w http.ResponseWriter, r *http.Request, m identity.Member) error {
+	out, err := h.svc.Layout(r.Context(), m, r.URL.Query().Get("space"))
+	if err != nil {
+		return err
+	}
+	return httpx.Write(w, http.StatusOK, out)
+}
+
+func (h handlers) setLayout(w http.ResponseWriter, r *http.Request, m identity.Member) error {
+	var in struct {
+		Items []LayoutItem `json:"items"`
+	}
+	if err := httpx.Read(w, r, &in); err != nil {
+		return err
+	}
+	if in.Items == nil {
+		in.Items = []LayoutItem{}
+	}
+	out, err := h.svc.SetLayout(r.Context(), m, r.URL.Query().Get("space"), in.Items)
+	if err != nil {
+		return err
+	}
+	return httpx.Write(w, http.StatusOK, out)
+}
+
+// resetLayout puts a space back on the organization's template.
+func (h handlers) resetLayout(w http.ResponseWriter, r *http.Request, m identity.Member) error {
+	sp := r.URL.Query().Get("space")
+	if sp == "" {
+		return apperr.InvalidError("space is required")
+	}
+	out, err := h.svc.SetLayout(r.Context(), m, sp, nil)
+	if err != nil {
+		return err
+	}
+	return httpx.Write(w, http.StatusOK, out)
 }

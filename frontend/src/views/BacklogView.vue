@@ -2,13 +2,14 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ChevronDown, ChevronRight, Ellipsis, Plus } from 'lucide-vue-next'
+import { ChevronDown, ChevronRight, Ellipsis, Plus, Settings } from 'lucide-vue-next'
 import { ApiError, del, patch, post } from '@/api/client'
 import { org as orgPath, useBacklog, useBoard } from '@/api/queries'
 import { atLeast, type Backlog, type Card, type Sprint } from '@/api/types'
 import { useCardDrag } from '@/composables/dnd'
 import { useCardFilter } from '@/composables/cardFilter'
 import BacklogRow from '@/components/BacklogRow.vue'
+import BoardSettings from '@/components/BoardSettings.vue'
 import CreateIssue from '@/components/CreateIssue.vue'
 import FilterBar from '@/components/FilterBar.vue'
 import Modal from '@/components/Modal.vue'
@@ -22,6 +23,8 @@ const board = useBoard(() => props.org, () => props.board)
 const backlog = useBacklog(() => props.org, () => props.board)
 const o = computed(() => orgPath(props.org))
 const canEdit = computed(() => atLeast(board.data.value?.permission, 'edit'))
+const canAdmin = computed(() => atLeast(board.data.value?.permission, 'admin'))
+const settingsOpen = ref(false)
 const error = ref('')
 const newIssue = ref(false)
 const open = (key: string) => router.push({ query: { ...route.query, issue: key } })
@@ -130,7 +133,10 @@ const boardLink = computed(() => `/${props.org}/spaces/${props.space}/boards/${p
   <div class="flex h-full flex-col">
     <div class="flex items-center gap-2 px-6 py-4 max-sm:px-4">
       <FilterBar :f="f" placeholder="Search backlog" />
-      <button v-if="canEdit" class="btn btn-primary ml-auto" @click="newIssue = true"><Plus :size="16" :stroke-width="2.5" /> Create</button>
+      <div class="ml-auto flex items-center gap-2">
+        <button v-if="canAdmin" class="btn btn-icon" aria-label="Board settings" title="Board settings" @click="settingsOpen = true"><Settings :size="16" /></button>
+        <button v-if="canEdit" class="btn btn-primary" @click="newIssue = true"><Plus :size="16" :stroke-width="2.5" /> Create</button>
+      </div>
     </div>
     <div class="min-h-0 flex-1 space-y-3 overflow-y-auto px-6 pb-8 max-sm:px-4">
       <p v-if="error" class="flex items-center gap-2 rounded-md bg-danger-bg px-3 py-2 text-sm text-danger">{{ error }} <button class="link ml-auto" @click="error = ''">Dismiss</button></p>
@@ -196,6 +202,7 @@ const boardLink = computed(() => `/${props.org}/spaces/${props.space}/boards/${p
       </section>
     </div>
 
+    <BoardSettings v-if="settingsOpen && board.data.value" :org="org" :board="board.data.value" @close="settingsOpen = false" />
     <CreateIssue v-if="newIssue && board.data.value" :org="org" :space="board.data.value.space" :spaces="board.data.value.criteria.spaces" :board="props.board" @close="newIssue = false" />
 
     <Modal v-if="starting" :title="editing ? `Edit sprint: ${starting.name}` : 'Start sprint'" width="520px" @close="starting = null">

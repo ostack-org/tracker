@@ -9,9 +9,11 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"app/boards"
+	"app/documents"
 	"app/identity"
 	"app/issues"
 	"app/platform/blob"
+	"app/projects"
 	"app/spaces"
 )
 
@@ -37,5 +39,7 @@ func New(id *identity.Service, app *pgxpool.Pool, files blob.Dir) http.Handler {
 	is := issues.New(app, files)
 	issues.Routes(mux, guard, is)
 	boards.Routes(mux, guard, boards.New(app, is))
+	documents.Routes(mux, guard, documents.New(app))
+	projects.Routes(mux, guard, projects.New(app))
 	return mux
 }

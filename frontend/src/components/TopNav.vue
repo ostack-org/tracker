@@ -81,6 +81,7 @@ const themes: { value: Theme; label: string; icon: unknown }[] = [
       <Popover align="end" :width="220">
         <template #trigger><button class="btn btn-subtle btn-icon" aria-label="Settings"><Settings :size="18" /></button></template>
         <template #default="{ close }">
+          <RouterLink :to="`/${org}/settings`" class="menu-item" @click="close()"><Settings :size="16" /> Organization settings</RouterLink>
           <div class="menu-heading">Theme</div>
           <button v-for="t in themes" :key="t.value" type="button" class="menu-item" :aria-selected="theme === t.value" @click="theme = t.value; close()">
             <component :is="t.icon" :size="16" /> <span class="flex-1">{{ t.label }}</span><Check v-if="theme === t.value" :size="16" />

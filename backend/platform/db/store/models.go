@@ -189,6 +189,30 @@ type DashboardGadget struct {
 	Height        int32     `json:"height"`
 }
 
+type DocGroup struct {
+	ID             uuid.UUID `json:"id"`
+	OrganizationID uuid.UUID `json:"organization_id"`
+	SpaceID        uuid.UUID `json:"space_id"`
+	Name           string    `json:"name"`
+	Position       float64   `json:"position"`
+	CreatedAt      time.Time `json:"created_at"`
+}
+
+type Document struct {
+	ID             uuid.UUID  `json:"id"`
+	OrganizationID uuid.UUID  `json:"organization_id"`
+	SpaceID        uuid.UUID  `json:"space_id"`
+	GroupID        *uuid.UUID `json:"group_id"`
+	Title          string     `json:"title"`
+	BodyMd         string     `json:"body_md"`
+	Position       float64    `json:"position"`
+	Version        int32      `json:"version"`
+	CreatedBy      *uuid.UUID `json:"created_by"`
+	UpdatedBy      *uuid.UUID `json:"updated_by"`
+	CreatedAt      time.Time  `json:"created_at"`
+	UpdatedAt      time.Time  `json:"updated_at"`
+}
+
 type Event struct {
 	ID             int64      `json:"id"`
 	OrganizationID uuid.UUID  `json:"organization_id"`
@@ -231,6 +255,8 @@ type Field struct {
 	Type           string     `json:"type"`
 	SourceType     *string    `json:"source_type"`
 	Description    *string    `json:"description"`
+	Options        []byte     `json:"options"`
+	CreatedAt      time.Time  `json:"created_at"`
 }
 
 type FieldConfigScheme struct {
@@ -275,6 +301,14 @@ type FieldContextIssueType struct {
 type FieldContextSpace struct {
 	ContextID uuid.UUID `json:"context_id"`
 	SpaceID   uuid.UUID `json:"space_id"`
+}
+
+type FieldLayout struct {
+	ID             uuid.UUID  `json:"id"`
+	OrganizationID uuid.UUID  `json:"organization_id"`
+	SpaceID        *uuid.UUID `json:"space_id"`
+	Items          []byte     `json:"items"`
+	UpdatedAt      time.Time  `json:"updated_at"`
 }
 
 type FieldOption struct {
@@ -335,6 +369,22 @@ type ImportSource struct {
 	CredentialRef  *string   `json:"credential_ref"`
 }
 
+type Initiative struct {
+	ID             uuid.UUID  `json:"id"`
+	OrganizationID uuid.UUID  `json:"organization_id"`
+	Name           string     `json:"name"`
+	Summary        *string    `json:"summary"`
+	DescriptionMd  *string    `json:"description_md"`
+	Color          string     `json:"color"`
+	Icon           string     `json:"icon"`
+	Status         string     `json:"status"`
+	OwnerID        *uuid.UUID `json:"owner_id"`
+	TargetDate     *time.Time `json:"target_date"`
+	CreatedBy      *uuid.UUID `json:"created_by"`
+	CreatedAt      time.Time  `json:"created_at"`
+	UpdatedAt      time.Time  `json:"updated_at"`
+}
+
 type Issue struct {
 	ID                       uuid.UUID      `json:"id"`
 	OrganizationID           uuid.UUID      `json:"organization_id"`
@@ -366,6 +416,8 @@ type Issue struct {
 	UpdatedAt                time.Time      `json:"updated_at"`
 	ResolvedAt               *time.Time     `json:"resolved_at"`
 	DeletedAt                *time.Time     `json:"deleted_at"`
+	ProjectID                *uuid.UUID     `json:"project_id"`
+	MilestoneID              *uuid.UUID     `json:"milestone_id"`
 }
 
 type IssueChangeGroup struct {
@@ -394,21 +446,21 @@ type IssueComponent struct {
 }
 
 type IssueFieldValue struct {
-	IssueID        uuid.UUID      `json:"issue_id"`
-	FieldID        uuid.UUID      `json:"field_id"`
-	Ordinal        int32          `json:"ordinal"`
-	ValueText      *string        `json:"value_text"`
-	ValueNumber    pgtype.Numeric `json:"value_number"`
-	ValueBool      *bool          `json:"value_bool"`
-	ValueDate      *time.Time     `json:"value_date"`
-	ValueDatetime  *time.Time     `json:"value_datetime"`
-	ValueOptionID  *uuid.UUID     `json:"value_option_id"`
-	ValueUserID    *uuid.UUID     `json:"value_user_id"`
-	ValueGroupID   *uuid.UUID     `json:"value_group_id"`
-	ValueVersionID *uuid.UUID     `json:"value_version_id"`
-	ValueSpaceID   *uuid.UUID     `json:"value_space_id"`
-	ValueIssueID   *uuid.UUID     `json:"value_issue_id"`
-	ValueJson      []byte         `json:"value_json"`
+	IssueID        uuid.UUID  `json:"issue_id"`
+	FieldID        uuid.UUID  `json:"field_id"`
+	Ordinal        int32      `json:"ordinal"`
+	ValueText      *string    `json:"value_text"`
+	ValueNumber    *float64   `json:"value_number"`
+	ValueBool      *bool      `json:"value_bool"`
+	ValueDate      *time.Time `json:"value_date"`
+	ValueDatetime  *time.Time `json:"value_datetime"`
+	ValueOptionID  *uuid.UUID `json:"value_option_id"`
+	ValueUserID    *uuid.UUID `json:"value_user_id"`
+	ValueGroupID   *uuid.UUID `json:"value_group_id"`
+	ValueVersionID *uuid.UUID `json:"value_version_id"`
+	ValueSpaceID   *uuid.UUID `json:"value_space_id"`
+	ValueIssueID   *uuid.UUID `json:"value_issue_id"`
+	ValueJson      []byte     `json:"value_json"`
 }
 
 type IssueKeyAlias struct {
@@ -547,6 +599,16 @@ type MemorySource struct {
 	QuotedAt   time.Time  `json:"quoted_at"`
 }
 
+type Milestone struct {
+	ID             uuid.UUID  `json:"id"`
+	OrganizationID uuid.UUID  `json:"organization_id"`
+	ProjectID      uuid.UUID  `json:"project_id"`
+	Name           string     `json:"name"`
+	Description    *string    `json:"description"`
+	TargetDate     *time.Time `json:"target_date"`
+	CreatedAt      time.Time  `json:"created_at"`
+}
+
 type NotificationRule struct {
 	ID             uuid.UUID  `json:"id"`
 	SchemeID       uuid.UUID  `json:"scheme_id"`
@@ -618,6 +680,37 @@ type PriorityScheme struct {
 type PrioritySchemeItem struct {
 	SchemeID   uuid.UUID `json:"scheme_id"`
 	PriorityID uuid.UUID `json:"priority_id"`
+}
+
+type Project struct {
+	ID             uuid.UUID  `json:"id"`
+	OrganizationID uuid.UUID  `json:"organization_id"`
+	Name           string     `json:"name"`
+	Summary        *string    `json:"summary"`
+	DescriptionMd  *string    `json:"description_md"`
+	Color          string     `json:"color"`
+	Icon           string     `json:"icon"`
+	Status         string     `json:"status"`
+	Priority       int16      `json:"priority"`
+	LeadID         *uuid.UUID `json:"lead_id"`
+	StartDate      *time.Time `json:"start_date"`
+	TargetDate     *time.Time `json:"target_date"`
+	CreatedBy      *uuid.UUID `json:"created_by"`
+	CreatedAt      time.Time  `json:"created_at"`
+	UpdatedAt      time.Time  `json:"updated_at"`
+	CompletedAt    *time.Time `json:"completed_at"`
+}
+
+type ProjectInitiative struct {
+	OrganizationID uuid.UUID `json:"organization_id"`
+	ProjectID      uuid.UUID `json:"project_id"`
+	InitiativeID   uuid.UUID `json:"initiative_id"`
+}
+
+type ProjectMember struct {
+	OrganizationID uuid.UUID `json:"organization_id"`
+	ProjectID      uuid.UUID `json:"project_id"`
+	UserID         uuid.UUID `json:"user_id"`
 }
 
 type RemoteLink struct {
@@ -736,6 +829,7 @@ type Space struct {
 	NextIssueNumber int64      `json:"next_issue_number"`
 	ArchivedAt      *time.Time `json:"archived_at"`
 	CreatedAt       time.Time  `json:"created_at"`
+	DocumentsTab    bool       `json:"documents_tab"`
 }
 
 type SpaceComponent struct {
@@ -810,6 +904,17 @@ type SprintIssue struct {
 	RemovedAt         *time.Time `json:"removed_at"`
 	IsCurrent         bool       `json:"is_current"`
 	CompletedInSprint *bool      `json:"completed_in_sprint"`
+}
+
+type Update struct {
+	ID             uuid.UUID  `json:"id"`
+	OrganizationID uuid.UUID  `json:"organization_id"`
+	ProjectID      *uuid.UUID `json:"project_id"`
+	InitiativeID   *uuid.UUID `json:"initiative_id"`
+	Health         string     `json:"health"`
+	BodyMd         string     `json:"body_md"`
+	AuthorID       *uuid.UUID `json:"author_id"`
+	CreatedAt      time.Time  `json:"created_at"`
 }
 
 type User struct {

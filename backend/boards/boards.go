@@ -9,6 +9,7 @@ package boards
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"slices"
 	"strconv"
 	"strings"
@@ -66,7 +67,35 @@ type Board struct {
 	Request    *string      `json:"request"` // the natural-language request behind the criteria
 	Criteria   Criteria     `json:"criteria"`
 	Columns    []Column     `json:"columns"`
+	Settings   Settings     `json:"settings"`
 	Permission spaces.Level `json:"permission"`
+}
+
+// Settings are a board's display choices.
+type Settings struct {
+	// What cards show under the title: priority, due_date, start_date,
+	// parent, labels or custom field ids. Nil means the default set.
+	CardFields []string `json:"card_fields"`
+}
+
+var defaultCardFields = []string{"priority", "due_date", "parent"}
+
+// loadSettings falls back to the default card fields, plus story points
+// while the organization has that field.
+func loadSettings(ctx context.Context, q *store.Queries, raw []byte) (Settings, error) {
+	var st Settings
+	_ = json.Unmarshal(raw, &st)
+	if st.CardFields != nil {
+		return st, nil
+	}
+	st.CardFields = slices.Clone(defaultCardFields)
+	id, err := q.StoryPointsField(ctx)
+	if err == nil {
+		st.CardFields = append(st.CardFields, id.String())
+	} else if !errors.Is(err, pgx.ErrNoRows) {
+		return st, err
+	}
+	return st, nil
 }
 
 type Summary struct {
@@ -119,8 +148,12 @@ func columns(ctx context.Context, q *store.Queries, id uuid.UUID) ([]Column, err
 
 func view(ctx context.Context, q *store.Queries, b board) (Board, error) {
 	cols, err := columns(ctx, q, b.ID)
+	if err != nil {
+		return Board{}, err
+	}
+	st, err := loadSettings(ctx, q, b.Settings)
 	return Board{ID: b.ID, Name: b.Name, Type: b.Type, Space: b.SpaceKey, Request: b.Request,
-		Criteria: b.criteria.Criteria, Columns: cols, Permission: b.access.Level}, err
+		Criteria: b.criteria.Criteria, Columns: cols, Settings: st, Permission: b.access.Level}, err
 }
 
 func (s *Service) List(ctx context.Context, m identity.Member, spaceKey string) ([]Summary, error) {
@@ -241,6 +274,7 @@ type UpdateInput struct {
 	Name     *string   `json:"name"`
 	Request  *string   `json:"request"`
 	Criteria *Criteria `json:"criteria"`
+	Settings *Settings `json:"settings"`
 }
 
 // Update renames a board or changes what it shows. Space administrators only.
@@ -257,6 +291,22 @@ func (s *Service) Update(ctx context.Context, m identity.Member, id uuid.UUID, i
 				return err
 			}
 			if err := q.RenameBoard(ctx, store.RenameBoardParams{ID: id, Name: n}); err != nil {
+				return err
+			}
+		}
+		if in.Settings != nil {
+			cf := in.Settings.CardFields
+			if cf == nil {
+				cf = []string{}
+			}
+			if len(cf) > 20 || slices.ContainsFunc(cf, func(k string) bool { return k == "" || len(k) > 64 }) {
+				return apperr.InvalidError("card_fields takes up to 20 field keys")
+			}
+			raw, err := json.Marshal(Settings{CardFields: cf})
+			if err != nil {
+				return err
+			}
+			if err := q.SetBoardSettings(ctx, store.SetBoardSettingsParams{ID: id, Settings: raw}); err != nil {
 				return err
 			}
 		}
@@ -385,6 +435,8 @@ type Card struct {
 	CreatedAt      time.Time      `json:"created_at"`
 	UpdatedAt      time.Time      `json:"updated_at"`
 	ResolvedAt     *time.Time     `json:"resolved_at"`
+	Labels         []string       `json:"labels,omitempty"`
+	Fields         map[string]any `json:"fields,omitempty"` // custom field values
 }
 
 type ParentRef struct {
@@ -433,6 +485,28 @@ func cards(ctx context.Context, q *store.Queries, p store.BoardCardsParams, cols
 			c.Parent = &ParentRef{deref(r.ParentSpaceKey) + "-" + strconv.FormatInt(*r.ParentNumber, 10), deref(r.ParentTitle)}
 		}
 		out = append(out, c)
+	}
+	ids := make([]uuid.UUID, len(out))
+	for i, c := range out {
+		ids[i] = c.ID
+	}
+	vals, err := issues.FieldValues(ctx, q, ids)
+	if err != nil {
+		return nil, false, err
+	}
+	labels, err := q.LabelsForIssues(ctx, ids)
+	if err != nil {
+		return nil, false, err
+	}
+	at := make(map[uuid.UUID]int, len(out))
+	for i := range out {
+		out[i].Fields = vals[out[i].ID]
+		at[out[i].ID] = i
+	}
+	for _, l := range labels {
+		if i, ok := at[l.IssueID]; ok {
+			out[i].Labels = append(out[i].Labels, l.Name)
+		}
 	}
 	return out, len(rows) >= int(p.Lim), nil
 }

@@ -4,10 +4,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { ChevronDown } from 'lucide-vue-next'
 import { computed, ref, watch, defineAsyncComponent } from 'vue'
 import { get, post } from '@/api/client'
-import { org as orgPath, useBoards, useIssueConfig, useMembers, useSearch, useSpaces } from '@/api/queries'
-import type { Board, Issue, Sprint } from '@/api/types'
+import { org as orgPath, useBoards, useIssueConfig, useLayout, useMembers, useSearch, useSpaces } from '@/api/queries'
+import type { Board, FieldValue, Issue, Sprint } from '@/api/types'
 import { useSession } from '@/stores/session'
 import Avatar from './Avatar.vue'
+import FieldEditor from './FieldEditor.vue'
 import Modal from './Modal.vue'
 import PriorityIcon from './PriorityIcon.vue'
 import SpaceIcon from './SpaceIcon.vue'
@@ -26,11 +27,19 @@ const space = ref(props.space || props.spaces?.[0] || '')
 watch(spaceOptions, (o) => { if (!space.value && o[0]) space.value = o[0].key }, { immediate: true })
 const config = useIssueConfig(() => props.org, space)
 
-const blank = () => ({ title: '', description: '', type: props.type ?? 'Task', priority: 'Medium', parent: props.parent ?? '', assignee: null as string | null, labels: '', start: '', due: '' })
+const blank = () => ({ title: '', description: '', type: props.type ?? 'Task', priority: 'Medium', parent: props.parent ?? '', assignee: null as string | null, labels: '', start: '', due: '', fields: {} as Record<string, FieldValue> })
 const form = ref(blank())
 watch(() => config.data.value, (c) => {
   if (c && !c.issue_types.some((t) => t.name === form.value.type)) form.value.type = c.issue_types.find((t) => t.hierarchy_level === 0)?.name ?? ''
 })
+// The space's layout decides which optional fields the form offers.
+const layout = useLayout(() => props.org, space)
+const shown = (key: string) => !layout.data.value?.items.some((it) => it.key === key && it.hidden)
+const customFields = computed(() => {
+  const l = layout.data.value
+  return l ? l.items.filter((it) => !it.hidden).flatMap((it) => l.fields.filter((f) => f.id === it.key)) : []
+})
+watch(space, () => { form.value.fields = {} })
 const level = computed(() => config.data.value?.issue_types.find((t) => t.name === form.value.type)?.hierarchy_level ?? 0)
 // Parents: epics for standard work, standard work for sub-tasks.
 const candidates = useSearch(() => props.org, () => ({ spaces: [space.value], status_categories: ['todo', 'in_progress'] }), 300)
@@ -85,6 +94,7 @@ const create = useMutation({
       description: f.description.trim() || undefined, parent: f.parent || undefined,
       assignee_id: f.assignee ?? undefined, labels: f.labels.split(/[\s,]+/).filter(Boolean),
       start_date: f.start || undefined, due_date: f.due || undefined,
+      fields: Object.keys(f.fields).length ? f.fields : undefined,
     })
     if (takesSprint.value && sprintId.value) await post(`${orgPath(props.org)}/sprints/${sprintId.value}/issues`, { issues: [issue.key] })
     return issue
@@ -138,21 +148,21 @@ const create = useMutation({
       </div>
       <div class="border-t border-border" />
       <label class="block"><span class="field-label">Summary <span class="text-danger">*</span></span><input v-model="form.title" class="input" required maxlength="255" autofocus /></label>
-      <div><span class="field-label">Description</span><RichText v-model="form.description" placeholder="Add a description… Type **bold**, # heading, - list or [ ] task" /></div>
+      <div><span class="field-label">Description</span><RichText v-model="form.description" variant="field" placeholder="Add a description… Type **bold**, # heading, - list or [ ] task" /></div>
       <div class="grid max-w-sm gap-5">
-        <div><span class="field-label">Assignee</span>
+        <div class="flex flex-wrap items-center gap-x-3"><span class="field-label w-full">Assignee</span>
           <UserPicker :org="org" :current="assignee" @pick="(id) => (form.assignee = id)">
             <button type="button" class="input flex items-center gap-2 text-left"><Avatar :person="assignee" :size="20" /><span class="flex-1 truncate">{{ assignee?.display_name ?? 'Automatic' }}</span><ChevronDown :size="16" class="text-subtle" /></button>
           </UserPicker>
-          <button v-if="form.assignee !== session.me?.user.id" type="button" class="link mt-1 text-sm" @click="form.assignee = session.me?.user.id ?? null">Assign to me</button>
+          <button v-if="form.assignee !== session.me?.user.id" type="button" class="link text-sm" @click="form.assignee = session.me?.user.id ?? null">Assign to me</button>
         </div>
-        <label v-if="level <= 0 || parentOptions.length" class="block"><span class="field-label">Parent{{ level < 0 ? ' *' : '' }}</span>
+        <label v-if="level < 0 || (shown('parent') && (level === 0 || parentOptions.length))" class="block"><span class="field-label">Parent{{ level < 0 ? ' *' : '' }}</span>
           <select v-model="form.parent" class="input" :required="level < 0">
             <option value="">None</option>
             <option v-for="p in parentOptions" :key="p.key" :value="p.key">{{ p.key }} {{ p.title }}</option>
           </select>
         </label>
-        <label class="block"><span class="field-label">Priority</span>
+        <label v-if="shown('priority')" class="block"><span class="field-label">Priority</span>
           <div class="relative">
             <PriorityIcon :priority="form.priority" class="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2" />
             <select v-model="form.priority" class="input appearance-none pl-8">
@@ -161,10 +171,13 @@ const create = useMutation({
             <ChevronDown :size="16" class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-subtle" />
           </div>
         </label>
-        <label class="block"><span class="field-label">Labels</span><input v-model="form.labels" class="input" placeholder="Separate with spaces or commas" /></label>
-        <div class="grid grid-cols-2 gap-3">
-          <label class="block"><span class="field-label">Start date</span><input v-model="form.start" type="date" class="input" /></label>
-          <label class="block"><span class="field-label">Due date</span><input v-model="form.due" type="date" class="input" /></label>
+        <label v-if="shown('labels')" class="block"><span class="field-label">Labels</span><input v-model="form.labels" class="input" placeholder="Separate with spaces or commas" /></label>
+        <div v-if="shown('start_date') || shown('due_date')" class="grid grid-cols-2 gap-3">
+          <label v-if="shown('start_date')" class="block"><span class="field-label">Start date</span><input v-model="form.start" type="date" class="input" /></label>
+          <label v-if="shown('due_date')" class="block"><span class="field-label">Due date</span><input v-model="form.due" type="date" class="input" /></label>
+        </div>
+        <div v-for="cf in customFields" :key="cf.id"><span class="field-label" :title="cf.description ?? undefined">{{ cf.name }}</span>
+          <FieldEditor :field="cf" :value="form.fields[cf.id]" :org="org" variant="form" @save="(v) => (form.fields = { ...form.fields, [cf.id]: v })" />
         </div>
       </div>
       <p v-if="create.error.value" class="text-sm text-danger">{{ create.error.value.message }}</p>

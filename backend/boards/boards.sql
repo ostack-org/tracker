@@ -13,7 +13,7 @@ INSERT INTO boards (organization_id, space_id, filter_id, name, type)
 VALUES (app_org(), $1, $2, $3, $4) RETURNING id;
 
 -- name: GetBoard :one
-SELECT b.id, b.name, b.type, b.space_id, s.key AS space_key, b.filter_id, f.request, f.criteria
+SELECT b.id, b.name, b.type, b.space_id, s.key AS space_key, b.filter_id, f.request, f.criteria, b.settings
 FROM boards b
 JOIN spaces s ON s.id = b.space_id
 LEFT JOIN saved_filters f ON f.id = b.filter_id

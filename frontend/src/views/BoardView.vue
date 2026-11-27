@@ -2,13 +2,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ChevronDown, ChevronRight, Clock, Plus } from 'lucide-vue-next'
+import { ChevronDown, ChevronRight, Clock, Plus, Settings } from 'lucide-vue-next'
 import { ApiError, get, post } from '@/api/client'
-import { org as orgPath, useBoard, useCards } from '@/api/queries'
+import { org as orgPath, useBoard, useCards, useIssueConfig } from '@/api/queries'
 import { atLeast, type Card, type Cards, type Column, type Sprint } from '@/api/types'
 import { useCardDrag } from '@/composables/dnd'
 import { useCardFilter } from '@/composables/cardFilter'
 import BoardCard from '@/components/BoardCard.vue'
+import BoardSettings from '@/components/BoardSettings.vue'
 import CreateIssue from '@/components/CreateIssue.vue'
 import FilterBar from '@/components/FilterBar.vue'
 import IssueTable from '@/components/IssueTable.vue'
@@ -21,8 +22,12 @@ const qc = useQueryClient()
 const route = useRoute(), router = useRouter()
 const board = useBoard(() => props.org, () => props.board)
 const cards = useCards(() => props.org, () => props.board)
+const config = useIssueConfig(() => props.org, () => board.data.value?.space ?? props.space)
+const cardProps = computed(() => ({ fields: board.data.value?.settings.card_fields, custom: config.data.value?.fields ?? [] }))
 const base = computed(() => `${orgPath(props.org)}/boards/${props.board}`)
 const canEdit = computed(() => atLeast(board.data.value?.permission, 'edit'))
+const canAdmin = computed(() => atLeast(board.data.value?.permission, 'admin'))
+const settingsOpen = ref(false)
 const error = ref('')
 const newIssue = ref(false)
 const open = (key: string) => router.push({ query: { ...route.query, issue: key } })
@@ -144,6 +149,7 @@ const backlogLink = computed(() => `/${props.org}/spaces/${props.space}/boards/$
             <button v-for="(label, k) in groupLabels" :key="k" type="button" class="menu-item" :aria-selected="groupBy === k" @click="groupBy = k; close()">{{ label }}</button>
           </template>
         </Popover>
+        <button v-if="canAdmin" class="btn btn-icon" aria-label="Board settings" title="Board settings" @click="settingsOpen = true"><Settings :size="16" /></button>
         <button v-if="canEdit" class="btn btn-primary" @click="newIssue = true"><Plus :size="16" :stroke-width="2.5" /> Create</button>
       </div>
     </div>
@@ -180,7 +186,7 @@ const backlogLink = computed(() => `/${props.org}/spaces/${props.space}/boards/$
             <template v-for="c in laneCards(lane.id, col.id)" :key="c.id">
               <div v-if="markerAt(dropId(lane.id, col.id), laneCards(lane.id, col.id), c.key)" class="h-0.5 rounded bg-brand" />
               <div :data-card="c.key" :draggable="canEdit" :class="drag.dragging.value === c.key && 'opacity-40'" @dragstart="drag.start($event, c.key, col.id)" @dragend="drag.end" @click="open(c.key)">
-                <BoardCard :card="c" show-parent />
+                <BoardCard :card="c" show-parent v-bind="cardProps" />
               </div>
             </template>
             <div v-if="markerAt(dropId(lane.id, col.id), laneCards(lane.id, col.id), null)" class="h-0.5 rounded bg-brand" />
@@ -206,7 +212,7 @@ const backlogLink = computed(() => `/${props.org}/spaces/${props.space}/boards/$
             <div v-if="markerAt(col.id, columns[col.id]!.flat, c.key)" class="h-0.5 rounded bg-brand" />
             <div :data-card="c.key" :draggable="canEdit" :class="drag.dragging.value === c.key && 'opacity-40'"
               @dragstart="drag.start($event, c.key, col.id)" @dragend="drag.end" @click="open(c.key)">
-              <BoardCard :card="c" show-parent />
+              <BoardCard :card="c" show-parent v-bind="cardProps" />
             </div>
           </template>
           <div v-for="g in columns[col.id]?.groups" :key="g.parent.key" class="rounded-lg bg-group p-1">
@@ -220,7 +226,7 @@ const backlogLink = computed(() => `/${props.org}/spaces/${props.space}/boards/$
                 <div v-if="markerAt(col.id, columns[col.id]!.flat, c.key)" class="h-0.5 rounded bg-brand" />
                 <div :data-card="c.key" :draggable="canEdit" :class="drag.dragging.value === c.key && 'opacity-40'"
                   @dragstart="drag.start($event, c.key, col.id)" @dragend="drag.end" @click="open(c.key)">
-                  <BoardCard :card="c" />
+                  <BoardCard :card="c" v-bind="cardProps" />
                 </div>
               </template>
             </div>
@@ -234,6 +240,7 @@ const backlogLink = computed(() => `/${props.org}/spaces/${props.space}/boards/$
       <p v-if="cards.data.value?.truncated" class="self-end text-xs text-subtlest">Showing the first 1000 work items.</p>
     </div>
 
+    <BoardSettings v-if="settingsOpen && board.data.value" :org="org" :board="board.data.value" @close="settingsOpen = false" />
     <CreateIssue v-if="newIssue && board.data.value" :org="org" :space="board.data.value.space" :spaces="board.data.value.criteria.spaces"
       :board="props.board" :sprint="sprint?.id" @close="newIssue = false" />
 

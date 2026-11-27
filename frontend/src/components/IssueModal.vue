@@ -2,16 +2,16 @@
 // The work item view: a large dialog with the content on the left and the
 // status and details on the right.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { computed, onBeforeUnmount, onMounted, ref, watch, defineAsyncComponent } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, defineAsyncComponent } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ChevronDown, ChevronRight, Ellipsis, Eye, Link2, Plus, Share2, ThumbsUp, Trash2, X } from 'lucide-vue-next'
+import { Check, ChevronDown, ChevronRight, CornerDownLeft, Ellipsis, Eye, Link2, Plus, Share2, ThumbsUp, Trash2, X } from 'lucide-vue-next'
 import { ApiError, del, get, patch, post, put } from '@/api/client'
-import { org as orgPath, useHistory, useIssue, useIssueConfig, useSearch } from '@/api/queries'
-import { atLeast, type LinkType } from '@/api/types'
+import { org as orgPath, useHistory, useIssue, useIssueConfig, useLayout, useProjects, useSearch } from '@/api/queries'
+import { atLeast, type Issue, type LinkType } from '@/api/types'
 import { ago, dateTime, shortDate } from '@/lib/format'
 import { useSession } from '@/stores/session'
 import Avatar from './Avatar.vue'
-import CreateIssue from './CreateIssue.vue'
+import FieldEditor from './FieldEditor.vue'
 import ParentChip from './ParentChip.vue'
 import Popover from './Popover.vue'
 import PriorityIcon from './PriorityIcon.vue'
@@ -19,6 +19,7 @@ import StatusPill from './StatusPill.vue'
 import StatusSelect from './StatusSelect.vue'
 import TypeIcon from './TypeIcon.vue'
 import UserPicker from './UserPicker.vue'
+import PlanIcon from './plan/PlanIcon.vue'
 const RichText = defineAsyncComponent(() => import('./RichText.vue'))
 
 const props = defineProps<{ org: string; issueKey: string }>()
@@ -30,12 +31,21 @@ const { issue, comments, links } = useIssue(() => props.org, () => props.issueKe
 const history = useHistory(() => props.org, () => props.issueKey)
 const i = computed(() => issue.data.value)
 const config = useIssueConfig(() => props.org, () => i.value?.space ?? '')
+// The details follow the space's layout: its order, minus hidden fields.
+const layout = useLayout(() => props.org, () => i.value?.space ?? '')
+const details = computed(() => {
+  const l = layout.data.value
+  if (!l) return ['parent', 'labels', 'priority', 'start_date', 'due_date', 'reporter'].map((key) => ({ key, field: undefined }))
+  return l.items.filter((it) => !it.hidden).map((it) => ({ key: it.key, field: l.fields.find((f) => f.id === it.key) }))
+})
 const linkTypes = useQuery({
   queryKey: computed(() => ['link-types', props.org]),
   queryFn: () => get<{ link_types: LinkType[] }>(`${orgPath(props.org)}/link-types`).then((r) => r.link_types),
   staleTime: 300_000,
 })
 const base = computed(() => `${orgPath(props.org)}/issues/${props.issueKey}`)
+const projects = useProjects(() => props.org)
+const milestones = computed(() => projects.data.value?.find((p) => p.id === i.value?.project?.id)?.milestones ?? [])
 const canEdit = computed(() => atLeast(i.value?.permission, 'edit'))
 const me = computed(() => (session.me ? { id: session.me.user.id, display_name: session.me.user.display_name } : null))
 const error = ref('')
@@ -43,26 +53,45 @@ const fail = (e: unknown) => { error.value = e instanceof ApiError ? e.message :
 
 function refresh() {
   for (const k of ['issue', 'transitions', 'comments', 'links', 'history']) qc.invalidateQueries({ queryKey: [k, props.org, props.issueKey] })
-  for (const k of ['cards', 'backlog', 'issues']) qc.invalidateQueries({ queryKey: [k] })
+  for (const k of ['cards', 'backlog', 'issues', 'projects', 'project', 'project-items']) qc.invalidateQueries({ queryKey: [k] })
 }
 function run<T, V = void>(fn: (v: V) => Promise<T>) {
   return useMutation({ mutationFn: fn, onSuccess: () => { error.value = ''; refresh() }, onError: fail })
 }
 // Field edits send the version read, so a concurrent change is refused.
-const update = run((body: Record<string, unknown>) => patch(base.value, { version: i.value?.version, ...body }))
+// The newest version we know of: the loaded item, or a save that hasn't refetched yet.
+let savedVersion = 0
+const version = () => Math.max(i.value?.version ?? 0, savedVersion)
+const update = run((body: Record<string, unknown>) => patch(base.value, { version: version(), ...body }))
 
 const title = ref(''), description = ref(''), editingDesc = ref(false), editingTitle = ref(false)
-watch(i, (v) => { if (v) { if (!editingTitle.value) title.value = v.title; if (!editingDesc.value) description.value = v.description ?? '' } }, { immediate: true })
+watch(i, (v) => { if (v) { if (!editingTitle.value) title.value = v.title; if (!editingDesc.value && descState.value !== 'saving' && descState.value !== 'error') { description.value = v.description ?? ''; descSent = null } } }, { immediate: true })
 function saveTitle() {
   editingTitle.value = false
   const t = title.value.trim()
   if (t && t !== i.value?.title) update.mutate({ title: t })
   else title.value = i.value?.title ?? ''
 }
+// The description saves itself: shortly after typing stops, and when you leave it.
+// Saves run one after another, each with the version the previous one returned.
+const descState = ref<'' | 'saving' | 'saved' | 'error'>('')
+let descTimer: ReturnType<typeof setTimeout> | undefined, descQueue = Promise.resolve(), descSent: string | null = null
+watch(description, () => { clearTimeout(descTimer); if (editingDesc.value) descTimer = setTimeout(saveDescription, 800) })
 function saveDescription() {
-  editingDesc.value = false
-  if (description.value !== (i.value?.description ?? '')) update.mutate({ description: description.value || null })
+  clearTimeout(descTimer)
+  const v = description.value
+  if (v === (descSent ?? i.value?.description ?? '')) return
+  descSent = v; descState.value = 'saving'
+  descQueue = descQueue.then(async () => {
+    try {
+      const r = await patch<Issue>(base.value, { version: version(), description: v || null })
+      savedVersion = r.version; error.value = ''
+      if (descSent === v) { descState.value = 'saved'; refresh() }
+    } catch (e) { descSent = null; descState.value = 'error'; fail(e) }
+  })
 }
+function leaveDescription() { editingDesc.value = false; saveDescription() }
+onBeforeUnmount(saveDescription)
 
 // Sections fold like the real thing.
 const open = ref<Record<string, boolean>>({ description: true, children: true, links: true, details: true })
@@ -73,7 +102,28 @@ const childLevel = computed(() => (i.value ? i.value.type.hierarchy_level - 1 : 
 const childLabel = computed(() => (childLevel.value < 0 ? 'Subtasks' : 'Child work items'))
 const doneCount = computed(() => children.value.filter((c) => c.status_category === 'done').length)
 const donePct = computed(() => (children.value.length ? Math.round((100 * doneCount.value) / children.value.length) : 0))
-const addingChild = ref(false)
+// Children are added inline: type a summary, Enter creates it and keeps the
+// field open for the next one; Esc or leaving it empty closes it.
+const canHaveChildren = computed(() => !!i.value && i.value.type.hierarchy_level >= 0)
+const childNoun = computed(() => (childLevel.value < 0 ? 'subtask' : 'child work item'))
+const childType = computed(() => (childLevel.value < 0 ? config.data.value?.issue_types.find((t) => t.hierarchy_level < 0)?.name ?? 'Sub-task' : 'Task'))
+const addingChild = ref(false), childTitle = ref(''), childInput = ref<HTMLInputElement>()
+async function startChild() {
+  open.value.children = true; addingChild.value = true
+  await nextTick(); childInput.value?.focus()
+}
+const addChild = useMutation({
+  mutationFn: (title: string) => post<Issue>(`${orgPath(props.org)}/spaces/${i.value!.space}/issues`, { title, type: childType.value, parent: i.value!.key }),
+  onSuccess: () => { error.value = ''; refresh() },
+  onError: (e, title) => { if (!childTitle.value) childTitle.value = title; fail(e) },
+})
+function submitChild() {
+  const t = childTitle.value.trim()
+  if (!t || addChild.isPending.value) return
+  childTitle.value = ''; addChild.mutate(t)
+}
+watch(() => props.issueKey, () => { addingChild.value = false; childTitle.value = '' })
+function leaveChild() { if (!childTitle.value.trim()) addingChild.value = false }
 
 // Links.
 const addingLink = ref(false), linkType = ref('blocks'), linkKey = ref('')
@@ -181,7 +231,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
               @focus="editingTitle = true" @blur="saveTitle" @keydown.enter.prevent="($event.target as HTMLElement).blur()" @keydown.esc.prevent="title = i.title; ($event.target as HTMLElement).blur()" />
 
             <div v-if="canEdit" class="mb-5 flex gap-2">
-              <button v-if="childLevel >= -1 && i.type.hierarchy_level >= 0" class="btn btn-icon border border-border bg-transparent" :aria-label="childLevel < 0 ? 'Add subtask' : 'Add child'" :title="childLevel < 0 ? 'Add subtask' : 'Add child'" @click="open.children = true; addingChild = true"><Plus :size="16" /></button>
+              <button v-if="childLevel >= -1 && i.type.hierarchy_level >= 0" class="btn btn-icon border border-border bg-transparent" :aria-label="childLevel < 0 ? 'Add subtask' : 'Add child'" :title="childLevel < 0 ? 'Add subtask' : 'Add child'" @click="startChild"><Plus :size="16" /></button>
               <button class="btn btn-icon border border-border bg-transparent" aria-label="Link work item" title="Link work item" @click="open.links = true; addingLink = true"><Link2 :size="16" /></button>
             </div>
 
@@ -191,35 +241,33 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
                 <component :is="open.description ? ChevronDown : ChevronRight" :size="16" class="text-subtle" /> Description
               </button>
               <template v-if="open.description">
-                <template v-if="editingDesc">
-                  <RichText v-model="description" class="mb-2" placeholder="Add a description… Type **bold**, # heading, - list or [ ] task" autofocus @escape="editingDesc = false; description = i.description ?? ''" @submit="saveDescription" />
-                  <div class="flex gap-2"><button class="btn btn-primary" @click="saveDescription">Save</button><button class="btn btn-subtle" @click="editingDesc = false; description = i.description ?? ''">Cancel</button></div>
-                </template>
-                <div v-else class="-mx-2 min-h-10 rounded-md px-2 py-1.5" :class="canEdit && 'cursor-text hover:bg-hover'"
-                  @click="(e) => canEdit && !(e.target as HTMLElement).closest('a') && (editingDesc = true)">
-                  <RichText v-if="i.description" :key="i.description" :model-value="i.description" :editable="false" />
-                  <span v-else class="text-subtlest">{{ canEdit ? 'Add a description…' : 'None' }}</span>
-                </div>
+                <RichText v-model="description" :editable="canEdit" :placeholder="canEdit ? 'Add a description… Type **bold**, # heading, - list or [ ] task' : 'None'"
+                  @focus="editingDesc = true" @blur="leaveDescription" />
+                <p v-if="canEdit" class="mt-1 flex h-4 items-center gap-1 text-xs" :class="descState === 'error' ? 'text-danger' : 'text-subtlest'" aria-live="polite">
+                  <template v-if="descState === 'saving'">Saving…</template>
+                  <template v-else-if="descState === 'saved'"><Check :size="12" :stroke-width="2.5" /> Saved</template>
+                  <template v-else-if="descState === 'error'">Couldn’t save. Your text is still here; edit to retry.</template>
+                </p>
               </template>
             </div>
 
             <!-- Subtasks / child work items -->
-            <div v-if="children.length || addingChild" class="mb-6">
+            <div v-if="children.length || (canEdit && canHaveChildren)" class="mb-6">
               <div class="mb-2 flex items-center gap-1">
                 <button class="flex items-center gap-1 rounded-md font-semibold text-text hover:bg-hover" @click="toggle('children')">
                   <component :is="open.children ? ChevronDown : ChevronRight" :size="16" class="text-subtle" /> {{ childLabel }}
                 </button>
-                <button v-if="canEdit" class="btn btn-subtle btn-icon btn-sm ml-auto w-6" :aria-label="`Create ${childLabel.toLowerCase()}`" @click="addingChild = true"><Plus :size="16" /></button>
+                <button v-if="canEdit && canHaveChildren" class="btn btn-subtle btn-icon btn-sm ml-auto w-6" :aria-label="`Add ${childNoun}`" :title="`Add ${childNoun}`" @click="startChild"><Plus :size="16" /></button>
               </div>
-              <template v-if="open.children && children.length">
-                <div class="mb-2 flex items-center gap-3">
+              <template v-if="open.children">
+                <div v-if="children.length" class="mb-2 flex items-center gap-3">
                   <div class="flex h-1.5 flex-1 overflow-hidden rounded-full" style="background: var(--bar-todo)">
                     <div class="h-full rounded-full" style="background: var(--bar-done)" :style="{ width: `${donePct}%` }" />
                   </div>
                   <span class="shrink-0 text-sm text-subtle">{{ donePct }}% Done</span>
                 </div>
                 <div class="overflow-x-auto rounded-md border border-border">
-                  <table class="w-full min-w-[560px] border-collapse text-sm">
+                  <table v-if="children.length" class="w-full min-w-[560px] border-collapse text-sm">
                     <thead><tr>
                       <th class="table-head pl-3">Work</th><th class="table-head w-24">Priority</th>
                       <th class="table-head w-40">Assignee</th><th class="table-head w-36">Status</th>
@@ -237,6 +285,17 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
                       </tr>
                     </tbody>
                   </table>
+                  <template v-if="canEdit && canHaveChildren">
+                    <form v-if="addingChild" class="flex h-10 items-center gap-2 bg-input pl-3 pr-2 shadow-[inset_0_0_0_1px_var(--focus)]" :class="{ 'border-t border-border': children.length }" @submit.prevent="submitChild">
+                      <TypeIcon :type="childType" />
+                      <input ref="childInput" v-model="childTitle" maxlength="255" :placeholder="`What needs to be done?`" :aria-label="`New ${childNoun} summary`"
+                        class="h-full min-w-0 flex-1 bg-transparent text-sm text-text outline-none placeholder:text-subtlest" style="outline: none" @keydown.esc.stop.prevent="childTitle = ''; addingChild = false" @blur="leaveChild" />
+                      <button type="submit" class="grid size-6 place-items-center rounded-md border border-border text-subtle transition-colors enabled:hover:bg-hover enabled:hover:text-text disabled:opacity-60" :class="childTitle.trim() && 'border-focus text-text'" :disabled="!childTitle.trim() || addChild.isPending.value" aria-label="Create" title="Create (Enter)" @mousedown.prevent><CornerDownLeft :size="14" /></button>
+                    </form>
+                    <button v-else type="button" class="flex h-10 w-full items-center gap-2 pl-3 text-left text-sm text-subtle hover:bg-hover hover:text-text" :class="{ 'border-t border-border': children.length }" @click="startChild">
+                      <Plus :size="16" /> Add {{ childNoun }}
+                    </button>
+                  </template>
                 </div>
               </template>
             </div>
@@ -340,67 +399,17 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
               </button>
               <dl v-if="open.details" class="flex flex-col pb-4 text-sm">
                 <dt class="pt-3 pb-1 text-xs font-medium text-subtlest">Assignee</dt>
-                <dd>
+                <dd class="flex flex-wrap items-center gap-x-3">
                   <UserPicker :org="org" :current="i.assignee" :disabled="!canEdit" @pick="(id) => update.mutate({ assignee_id: id })">
-                    <button type="button" class="-ml-1 flex items-center gap-2 whitespace-nowrap rounded-md px-1 py-1 text-left hover:bg-hover"><Avatar :person="i.assignee" :size="24" /><span :class="!i.assignee && 'text-subtle'">{{ i.assignee?.display_name ?? 'Unassigned' }}</span></button>
+                    <button type="button" class="-ml-1 flex items-center gap-2 whitespace-nowrap rounded-md pl-1 pr-2 py-1 text-left hover:bg-hover"><Avatar :person="i.assignee" :size="24" /><span :class="!i.assignee && 'text-subtle'">{{ i.assignee?.display_name ?? 'Unassigned' }}</span></button>
                   </UserPicker>
-                  <button v-if="canEdit && i.assignee?.id !== session.me?.user.id" class="link ml-0 text-sm" @click="update.mutate({ assignee_id: session.me?.user.id })">Assign to me</button>
+                  <button v-if="canEdit && i.assignee?.id !== session.me?.user.id" class="link text-sm" @click="update.mutate({ assignee_id: session.me?.user.id })">Assign to me</button>
                 </dd>
-
-                <dt class="pt-3 pb-1 text-xs font-medium text-subtlest">Parent</dt>
-                <dd>
-                  <Popover v-if="canEdit && i.type.hierarchy_level >= 0" :width="320">
-                    <template #trigger><button type="button" class="-ml-1 flex w-full items-center rounded-md px-1 py-1.5 text-left hover:bg-hover">
-                      <ParentChip v-if="i.parent" :parent="i.parent" /><span v-else class="text-subtle">None</span>
-                    </button></template>
-                    <template #default="{ close }">
-                      <button type="button" class="menu-item" :aria-selected="!i.parent" @click="close(); update.mutate({ parent: null })">None</button>
-                      <button v-for="p in parents" :key="p.key" type="button" class="menu-item" :aria-selected="i.parent?.key === p.key" @click="close(); update.mutate({ parent: p.key })">
-                        <TypeIcon :type="p.type" /><span class="key shrink-0 text-subtlest">{{ p.key }}</span><span class="truncate">{{ p.title }}</span>
-                      </button>
-                      <p v-if="!parents.length" class="px-3 py-2 text-subtlest">No possible parents in this space</p>
-                    </template>
-                  </Popover>
-                  <div v-else class="py-1.5"><button v-if="i.parent" class="link" @click="go(i.parent.key)">{{ i.parent.key }} {{ i.parent.title }}</button><span v-else class="text-subtle">None</span></div>
-                </dd>
-
-                <dt class="pt-3 pb-1 text-xs font-medium text-subtlest">Labels</dt>
-                <dd class="py-1">
-                  <div class="flex flex-wrap items-center gap-1">
-                    <span v-for="l in i.labels" :key="l" class="group inline-flex h-5 items-center gap-0.5 rounded-md bg-neutral px-1.5 text-xs text-text">
-                      {{ l }}<button v-if="canEdit" class="hidden text-subtle group-hover:inline" :aria-label="`Remove ${l}`" @click="update.mutate({ labels: i.labels.filter((x) => x !== l) })"><X :size="12" /></button>
-                    </span>
-                    <input v-if="canEdit" v-model="newLabel" class="h-6 min-w-16 flex-1 rounded-md bg-transparent px-1 text-sm outline-none placeholder:text-subtle hover:bg-hover focus:bg-input focus:ring-1 focus:ring-focus"
-                      :placeholder="i.labels.length ? 'Add' : 'None'" @keydown.enter.prevent="addLabel" @blur="addLabel" />
-                    <span v-else-if="!i.labels.length" class="text-subtle">None</span>
-                  </div>
-                </dd>
-
-                <dt class="pt-3 pb-1 text-xs font-medium text-subtlest">Priority</dt>
-                <dd>
-                  <Popover v-if="canEdit" :width="200">
-                    <template #trigger><button type="button" class="-ml-1 flex w-full items-center gap-2 rounded-md px-1 py-1.5 text-left hover:bg-hover"><PriorityIcon :priority="i.priority?.name" />{{ i.priority?.name ?? 'None' }}</button></template>
-                    <template #default="{ close }">
-                      <button v-for="p in config.data.value?.priorities" :key="p.id" type="button" class="menu-item" :aria-selected="i.priority?.id === p.id" @click="close(); update.mutate({ priority: p.name })">
-                        <PriorityIcon :priority="p.name" /> {{ p.name }}
-                      </button>
-                    </template>
-                  </Popover>
-                  <div v-else class="flex items-center gap-2 py-1.5"><PriorityIcon :priority="i.priority?.name" />{{ i.priority?.name ?? 'None' }}</div>
-                </dd>
-
-                <dt class="pt-3 pb-1 text-xs font-medium text-subtlest">Start date</dt>
-                <dd><input type="date" class="-ml-1 h-8 w-full rounded-md bg-transparent px-1 text-sm text-text outline-none hover:bg-hover focus:bg-input focus:ring-1 focus:ring-focus" :value="i.start_date ?? ''" :readonly="!canEdit"
-                  @change="update.mutate({ start_date: ($event.target as HTMLInputElement).value || null })" /></dd>
-
-                <dt class="pt-3 pb-1 text-xs font-medium text-subtlest">Due date</dt>
-                <dd><input type="date" class="-ml-1 h-8 w-full rounded-md bg-transparent px-1 text-sm text-text outline-none hover:bg-hover focus:bg-input focus:ring-1 focus:ring-focus" :value="i.due_date ?? ''" :readonly="!canEdit"
-                  @change="update.mutate({ due_date: ($event.target as HTMLInputElement).value || null })" /></dd>
 
                 <dt class="pt-3 pb-1 text-xs font-medium text-subtlest">Work type</dt>
                 <dd>
                   <Popover v-if="canEdit" :width="200">
-                    <template #trigger><button type="button" class="-ml-1 flex w-full items-center gap-2 rounded-md px-1 py-1.5 text-left hover:bg-hover"><TypeIcon :type="i.type.name" />{{ i.type.name }}</button></template>
+                    <template #trigger><button type="button" class="-ml-1 flex w-full items-center gap-2 rounded-md pl-1 pr-2 py-1.5 text-left hover:bg-hover"><TypeIcon :type="i.type.name" />{{ i.type.name }}</button></template>
                     <template #default="{ close }">
                       <button v-for="t in config.data.value?.issue_types.filter((t) => t.hierarchy_level === i!.type.hierarchy_level)" :key="t.id" type="button" class="menu-item" :aria-selected="i.type.id === t.id" @click="close(); update.mutate({ type: t.name })">
                         <TypeIcon :type="t.name" /> {{ t.name }}
@@ -410,12 +419,110 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
                   <div v-else class="flex items-center gap-2 py-1.5"><TypeIcon :type="i.type.name" />{{ i.type.name }}</div>
                 </dd>
 
-                <dt class="pt-3 pb-1 text-xs font-medium text-subtlest">Reporter</dt>
+                <dt class="pt-3 pb-1 text-xs font-medium text-subtlest">Project</dt>
                 <dd>
-                  <UserPicker :org="org" :current="i.reporter" :disabled="!canEdit" :allow-none="false" @pick="(id) => id && update.mutate({ reporter_id: id })">
-                    <button type="button" class="-ml-1 flex items-center gap-2 whitespace-nowrap rounded-md px-1 py-1 text-left hover:bg-hover"><Avatar :person="i.reporter" :size="24" />{{ i.reporter?.display_name ?? 'None' }}</button>
-                  </UserPicker>
+                  <Popover v-if="canEdit" :width="280">
+                    <template #trigger><button type="button" class="-ml-1 flex w-full items-center gap-2 rounded-md pl-1 pr-2 py-1.5 text-left hover:bg-hover">
+                      <template v-if="i.project"><PlanIcon :icon="i.project.icon" :color="i.project.color" :size="18" />{{ i.project.name }}</template><span v-else class="text-subtle">None</span>
+                    </button></template>
+                    <template #default="{ close }">
+                      <button type="button" class="menu-item" :aria-selected="!i.project" @click="close(); update.mutate({ project: null })">None</button>
+                      <button v-for="p in projects.data.value?.filter((p) => !['completed', 'canceled'].includes(p.status) || p.id === i!.project?.id)" :key="p.id" type="button" class="menu-item" :aria-selected="i.project?.id === p.id" @click="close(); update.mutate({ project: p.id })">
+                        <PlanIcon :icon="p.icon" :color="p.color" :size="18" /><span class="flex-1 truncate">{{ p.name }}</span><Check v-if="i.project?.id === p.id" :size="16" />
+                      </button>
+                      <p v-if="!projects.data.value?.length" class="px-3 py-2 text-subtlest">No projects yet</p>
+                    </template>
+                  </Popover>
+                  <div v-else class="flex items-center gap-2 py-1.5"><template v-if="i.project"><PlanIcon :icon="i.project.icon" :color="i.project.color" :size="18" /><RouterLink :to="`/${org}/projects/${i.project.id}`" class="link">{{ i.project.name }}</RouterLink></template><span v-else class="text-subtle">None</span></div>
                 </dd>
+                <template v-if="i.project">
+                  <dt class="pt-3 pb-1 text-xs font-medium text-subtlest">Milestone</dt>
+                  <dd>
+                    <Popover v-if="canEdit" :width="240">
+                      <template #trigger><button type="button" class="-ml-1 flex w-full items-center gap-2 rounded-md pl-1 pr-2 py-1.5 text-left hover:bg-hover">
+                        <span v-if="i.milestone">{{ i.milestone.name }}</span><span v-else class="text-subtle">None</span>
+                      </button></template>
+                      <template #default="{ close }">
+                        <button type="button" class="menu-item" :aria-selected="!i.milestone" @click="close(); update.mutate({ milestone: null })">None</button>
+                        <button v-for="m in milestones" :key="m.id" type="button" class="menu-item" :aria-selected="i.milestone?.id === m.id" @click="close(); update.mutate({ milestone: m.id })">
+                          <span class="flex-1 truncate">{{ m.name }}</span><span v-if="m.target_date" class="text-xs text-subtlest">{{ shortDate(m.target_date) }}</span>
+                        </button>
+                        <p v-if="!milestones.length" class="px-3 py-2 text-subtlest">This project has no milestones</p>
+                      </template>
+                    </Popover>
+                    <div v-else class="py-1.5"><span v-if="i.milestone">{{ i.milestone.name }}</span><span v-else class="text-subtle">None</span></div>
+                  </dd>
+                </template>
+
+                <template v-for="it in details" :key="it.key">
+                  <template v-if="it.key === 'parent'">
+                    <dt class="pt-3 pb-1 text-xs font-medium text-subtlest">Parent</dt>
+                    <dd>
+                      <Popover v-if="canEdit && i.type.hierarchy_level >= 0" :width="320">
+                        <template #trigger><button type="button" class="-ml-1 flex w-full items-center rounded-md pl-1 pr-2 py-1.5 text-left hover:bg-hover">
+                          <ParentChip v-if="i.parent" :parent="i.parent" /><span v-else class="text-subtle">None</span>
+                        </button></template>
+                        <template #default="{ close }">
+                          <button type="button" class="menu-item" :aria-selected="!i.parent" @click="close(); update.mutate({ parent: null })">None</button>
+                          <button v-for="p in parents" :key="p.key" type="button" class="menu-item" :aria-selected="i.parent?.key === p.key" @click="close(); update.mutate({ parent: p.key })">
+                            <TypeIcon :type="p.type" /><span class="key shrink-0 text-subtlest">{{ p.key }}</span><span class="truncate">{{ p.title }}</span>
+                          </button>
+                          <p v-if="!parents.length" class="px-3 py-2 text-subtlest">No possible parents in this space</p>
+                        </template>
+                      </Popover>
+                      <div v-else class="py-1.5"><button v-if="i.parent" class="link" @click="go(i.parent.key)">{{ i.parent.key }} {{ i.parent.title }}</button><span v-else class="text-subtle">None</span></div>
+                    </dd>
+                  </template>
+                  <template v-else-if="it.key === 'labels'">
+                    <dt class="pt-3 pb-1 text-xs font-medium text-subtlest">Labels</dt>
+                    <dd class="py-1">
+                      <div class="flex flex-wrap items-center gap-1">
+                        <span v-for="l in i.labels" :key="l" class="group inline-flex h-5 items-center gap-0.5 rounded-md bg-neutral px-1.5 text-xs text-text">
+                          {{ l }}<button v-if="canEdit" class="hidden text-subtle group-hover:inline" :aria-label="`Remove ${l}`" @click="update.mutate({ labels: i.labels.filter((x) => x !== l) })"><X :size="12" /></button>
+                        </span>
+                        <input v-if="canEdit" v-model="newLabel" class="h-6 min-w-16 flex-1 rounded-md bg-transparent px-1 text-sm outline-none placeholder:text-subtle hover:bg-hover focus:bg-input focus:ring-1 focus:ring-focus"
+                          :placeholder="i.labels.length ? 'Add' : 'None'" @keydown.enter.prevent="addLabel" @blur="addLabel" />
+                        <span v-else-if="!i.labels.length" class="text-subtle">None</span>
+                      </div>
+                    </dd>
+                  </template>
+                  <template v-else-if="it.key === 'priority'">
+                    <dt class="pt-3 pb-1 text-xs font-medium text-subtlest">Priority</dt>
+                    <dd>
+                      <Popover v-if="canEdit" :width="200">
+                        <template #trigger><button type="button" class="-ml-1 flex w-full items-center gap-2 rounded-md pl-1 pr-2 py-1.5 text-left hover:bg-hover"><PriorityIcon :priority="i.priority?.name" />{{ i.priority?.name ?? 'None' }}</button></template>
+                        <template #default="{ close }">
+                          <button v-for="p in config.data.value?.priorities" :key="p.id" type="button" class="menu-item" :aria-selected="i.priority?.id === p.id" @click="close(); update.mutate({ priority: p.name })">
+                            <PriorityIcon :priority="p.name" /> {{ p.name }}
+                          </button>
+                        </template>
+                      </Popover>
+                      <div v-else class="flex items-center gap-2 py-1.5"><PriorityIcon :priority="i.priority?.name" />{{ i.priority?.name ?? 'None' }}</div>
+                    </dd>
+                  </template>
+                  <template v-else-if="it.key === 'start_date'">
+                    <dt class="pt-3 pb-1 text-xs font-medium text-subtlest">Start date</dt>
+                    <dd><input type="date" class="-ml-1 h-8 w-full rounded-md bg-transparent px-1 text-sm text-text outline-none hover:bg-hover focus:bg-input focus:ring-1 focus:ring-focus" :value="i.start_date ?? ''" :readonly="!canEdit"
+                      @change="update.mutate({ start_date: ($event.target as HTMLInputElement).value || null })" /></dd>
+                  </template>
+                  <template v-else-if="it.key === 'due_date'">
+                    <dt class="pt-3 pb-1 text-xs font-medium text-subtlest">Due date</dt>
+                    <dd><input type="date" class="-ml-1 h-8 w-full rounded-md bg-transparent px-1 text-sm text-text outline-none hover:bg-hover focus:bg-input focus:ring-1 focus:ring-focus" :value="i.due_date ?? ''" :readonly="!canEdit"
+                      @change="update.mutate({ due_date: ($event.target as HTMLInputElement).value || null })" /></dd>
+                  </template>
+                  <template v-else-if="it.key === 'reporter'">
+                    <dt class="pt-3 pb-1 text-xs font-medium text-subtlest">Reporter</dt>
+                    <dd>
+                      <UserPicker :org="org" :current="i.reporter" :disabled="!canEdit" :allow-none="false" @pick="(id) => id && update.mutate({ reporter_id: id })">
+                        <button type="button" class="-ml-1 flex items-center gap-2 whitespace-nowrap rounded-md pl-1 pr-2 py-1 text-left hover:bg-hover"><Avatar :person="i.reporter" :size="24" />{{ i.reporter?.display_name ?? 'None' }}</button>
+                      </UserPicker>
+                    </dd>
+                  </template>
+                  <template v-else-if="it.field">
+                    <dt class="pt-3 pb-1 text-xs font-medium text-subtlest" :title="it.field.description ?? undefined">{{ it.field.name }}</dt>
+                    <dd><FieldEditor :field="it.field" :value="i.fields[it.field.id]" :org="org" :editable="canEdit" @save="(v) => update.mutate({ fields: { [it.field!.id]: v } })" /></dd>
+                  </template>
+                </template>
               </dl>
             </div>
             <div class="mt-2 space-y-0.5 border-t border-border pt-4 text-xs text-subtlest">
@@ -428,7 +535,5 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
       </div>
     </div>
     </Transition>
-    <CreateIssue v-if="addingChild && i" :org="org" :space="i.space" :spaces="[i.space]" :parent="i.key"
-      :type="childLevel < 0 ? config.data.value?.issue_types.find((t) => t.hierarchy_level < 0)?.name ?? 'Sub-task' : 'Task'" @close="addingChild = false" @created="refresh" />
   </Teleport>
 </template>

@@ -16,7 +16,7 @@
   --border: #e6e6e9; --border-input: #d4d5d9; --border-bold: #a0a3a9; --focus: #5e6ad2;
   --brand: #5e6ad2; --brand-hover: #4f5bc4; --on-brand: #ffffff; --link: #4f5bc4;
   --brand-2: #8b5cf6;
-  --selected: #ededf0; --selected-hover: #e4e4e8; --selected-text: #0f1011;
+  --text-selection: #5e6ad247; --selected: #ededf0; --selected-hover: #e4e4e8; --selected-text: #0f1011;
   --danger: #d0343f; --danger-bg: #fdecec; --warning: #c27c00; --success: #1f8a52;
   --todo-bg: #efeff1; --todo-text: #3c3f45; --todo-bold: #efeff1; --todo-bold-text: #0f1011;
   --prog-bg: #fbf1d0; --prog-text: #855d00; --prog-bold: #f0bf3a; --prog-bold-text: #0f1011;
@@ -40,7 +40,7 @@
     --border: #222327; --border-input: #2e3035; --border-bold: #484b52; --focus: #7c86ee;
     --brand: #5e6ad2; --brand-hover: #6e7ae0; --on-brand: #ffffff; --link: #8b94f0;
     --brand-2: #9d7cf4;
-    --selected: #1f2023; --selected-hover: #26272b; --selected-text: #f7f8f8;
+    --text-selection: #7c86ee66; --selected: #1f2023; --selected-hover: #26272b; --selected-text: #f7f8f8;
     --danger: #f2626b; --danger-bg: #2c1517; --warning: #f2c94c; --success: #4cb782;
     --todo-bg: #ffffff12; --todo-text: #b4b7bd; --todo-bold: #26272b; --todo-bold-text: #f7f8f8;
     --prog-bg: #f2c94c1f; --prog-text: #f2c94c; --prog-bold: #f2c94c; --prog-bold-text: #0e0f10;
@@ -64,7 +64,7 @@
   --border: #222327; --border-input: #2e3035; --border-bold: #484b52; --focus: #7c86ee;
   --brand: #5e6ad2; --brand-hover: #6e7ae0; --on-brand: #ffffff; --link: #8b94f0;
   --brand-2: #9d7cf4;
-  --selected: #1f2023; --selected-hover: #26272b; --selected-text: #f7f8f8;
+  --text-selection: #7c86ee66; --selected: #1f2023; --selected-hover: #26272b; --selected-text: #f7f8f8;
   --danger: #f2626b; --danger-bg: #2c1517; --warning: #f2c94c; --success: #4cb782;
   --todo-bg: #ffffff12; --todo-text: #b4b7bd; --todo-bold: #26272b; --todo-bold-text: #f7f8f8;
   --prog-bg: #f2c94c1f; --prog-text: #f2c94c; --prog-bold: #f2c94c; --prog-bold-text: #0e0f10;
@@ -103,7 +103,18 @@ body {
 }
 * { scrollbar-width: thin; scrollbar-color: var(--border-bold) transparent; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
-::selection { background: var(--selected-hover); }
+/* Selected text: a brand tint strong enough to read on any surface. */
+::selection { background: var(--text-selection); }
+.ProseMirror-selectednode { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+
+/* Anything that acts on click shows the pointer: link-styled and plain buttons
+   too, which default to the arrow. A cursor utility still overrides this. */
+@layer base {
+  a[href], button:not(:disabled), [role='button']:not([aria-disabled='true']), select:not(:disabled), summary,
+  input:is([type='checkbox'], [type='radio']):not(:disabled), label:has(> input:is([type='checkbox'], [type='radio']):not(:disabled)) {
+    cursor: pointer;
+  }
+}
 
 @layer components {
   /* Buttons: default (neutral), primary (brand), subtle (no fill). */
@@ -116,6 +127,10 @@ body {
   .btn-icon { @apply w-8 px-0; }
   .btn-sm { @apply h-6 px-2 text-xs; }
   .btn-selected { @apply bg-selected text-selected-text hover:bg-selected-hover; }
+  .btn-danger { @apply bg-danger text-on-brand hover:bg-danger hover:brightness-110 active:brightness-95; }
+  /* Underlined tabs inside dialogs and settings pages. */
+  .tab { @apply -mb-px h-9 cursor-pointer border-b-2 border-transparent px-2.5 text-sm font-medium text-subtle transition-colors hover:text-text; }
+  .tab[aria-selected='true'] { @apply border-brand text-text; }
   .input {
     @apply h-8 w-full rounded-md border border-border-input bg-input px-2 text-sm text-text outline-none placeholder:text-subtlest
       hover:bg-[var(--input-hover)] focus:border-focus focus:ring-1 focus:ring-focus;
@@ -126,7 +141,7 @@ body {
     @apply inline-flex h-5 max-w-full items-center gap-1 rounded-full px-2 text-xs leading-5 font-medium whitespace-nowrap;
   }
   .heading { @apply text-text font-semibold; }
-  .link { @apply text-link hover:underline; }
+  .link { @apply cursor-pointer text-link hover:underline; }
   .menu {
     @apply z-50 min-w-40 overflow-hidden rounded-lg bg-overlay p-1 text-sm shadow-overlay;
   }
@@ -181,3 +196,9 @@ body {
 .rich-text pre code { background: none; padding: 0; font-size: 12.5px; line-height: 1.6; }
 .rich-text hr { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
 .rich-text p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: var(--subtlest); float: left; height: 0; pointer-events: none; }
+/* Documents read like a page: a little larger, more air between blocks. */
+.rich-page .rich-text { font-size: 15px; line-height: 1.65; min-height: 50vh; }
+.rich-page .rich-text > * + * { margin-top: 0.75rem; }
+.rich-page .rich-text h1 { font-size: 1.6rem; line-height: 2.1rem; margin-top: 1.75rem; }
+.rich-page .rich-text h2 { font-size: 1.3rem; line-height: 1.8rem; margin-top: 1.5rem; }
+.rich-page .rich-text h3 { font-size: 1.1rem; line-height: 1.6rem; margin-top: 1.25rem; }

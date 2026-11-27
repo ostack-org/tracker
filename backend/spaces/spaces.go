@@ -63,6 +63,7 @@ type Space struct {
 	Lead        *Person    `json:"lead"`
 	ArchivedAt  *time.Time `json:"archived_at,omitempty"`
 	CreatedAt   *time.Time `json:"created_at,omitempty"`
+	Documents   bool       `json:"documents_tab,omitempty"`
 	Permission  Level      `json:"permission"`
 }
 
@@ -120,7 +121,7 @@ func view(r store.GetSpaceRow, l Level) Space {
 		return s
 	}
 	s.ID, s.Description, s.Type, s.Access = &r.ID, r.Description, r.SpaceType, r.Access
-	s.ArchivedAt, s.CreatedAt = r.ArchivedAt, &r.CreatedAt
+	s.ArchivedAt, s.CreatedAt, s.Documents = r.ArchivedAt, &r.CreatedAt, r.DocumentsTab
 	return s
 }
 

@@ -93,6 +93,7 @@ SELECT to_status_id::uuid FROM workflow_transitions WHERE workflow_id = $1 AND k
 SELECT t.id, t.name, t.to_status_id::uuid AS to_status_id, st.name AS to_status_name, st.category AS to_status_category
 FROM workflow_transitions t JOIN issue_statuses st ON st.id = t.to_status_id
 WHERE t.workflow_id = sqlc.arg(workflow_id) AND t.to_status_id <> sqlc.arg(status_id)::uuid
+  AND (st.space_id IS NULL OR st.space_id = sqlc.arg(space_id)::uuid)
   AND (t.kind = 'global' OR (t.kind = 'directed' AND EXISTS (
     SELECT 1 FROM workflow_transition_sources src WHERE src.transition_id = t.id AND src.from_status_id = sqlc.arg(status_id)::uuid)))
 ORDER BY CASE st.category WHEN 'todo' THEN 0 WHEN 'in_progress' THEN 1 ELSE 2 END, t.name;
@@ -182,3 +183,41 @@ WHERE organization_id = app_org() AND user_id = app_user() AND key = $1;
 UPDATE spaces SET next_issue_number = next_issue_number + 1
 WHERE id = $1 AND archived_at IS NULL
 RETURNING key, (next_issue_number - 1)::bigint AS issue_number;
+
+-- name: IssueProject :one
+SELECT p.id AS project_id, p.name AS project_name, p.color AS project_color, p.icon AS project_icon,
+  m.id AS milestone_id, m.name AS milestone_name
+FROM issues i JOIN projects p ON p.id = i.project_id
+LEFT JOIN milestones m ON m.id = i.milestone_id
+WHERE i.id = $1;
+
+-- name: ResolveProjectRef :one
+SELECT id, name FROM projects WHERE id::text = sqlc.arg(ref)::text OR lower(name) = lower(sqlc.arg(ref)::text) LIMIT 1;
+
+-- name: ResolveMilestoneRef :one
+SELECT id, name FROM milestones
+WHERE project_id = sqlc.arg(project_id) AND (id::text = sqlc.arg(ref)::text OR lower(name) = lower(sqlc.arg(ref)::text)) LIMIT 1;
+
+-- Moves an issue and the descendants that followed it (same old project, or
+-- none) into a project. Those that change project lose their milestone.
+-- name: SetProjectTree :exec
+WITH RECURSIVE tree AS (
+  SELECT x.id FROM issues x WHERE x.id = sqlc.arg(id)
+  UNION ALL
+  SELECT c.id FROM issues c JOIN tree ON c.parent_id = tree.id
+  WHERE c.deleted_at IS NULL AND (c.project_id IS NULL OR c.project_id IS NOT DISTINCT FROM sqlc.narg(old_project))
+)
+UPDATE issues SET milestone_id = CASE WHEN project_id IS NOT DISTINCT FROM sqlc.narg(project_id) THEN milestone_id END,
+  project_id = sqlc.narg(project_id), updated_at = now()
+WHERE id IN (SELECT id FROM tree);
+
+-- name: SetMilestoneTree :exec
+WITH RECURSIVE tree AS (
+  SELECT x.id FROM issues x WHERE x.id = sqlc.arg(id)
+  UNION ALL
+  SELECT c.id FROM issues c JOIN tree ON c.parent_id = tree.id
+  WHERE c.deleted_at IS NULL AND c.project_id = sqlc.arg(project_id)
+    AND (c.milestone_id IS NULL OR c.milestone_id IS NOT DISTINCT FROM sqlc.narg(old_milestone))
+)
+UPDATE issues SET milestone_id = sqlc.narg(milestone_id), updated_at = now()
+WHERE id IN (SELECT id FROM tree);

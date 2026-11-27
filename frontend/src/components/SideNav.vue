@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { ChevronDown, ChevronRight, CircleUser, Columns3, LayoutGrid, List, Plus, SquareKanban } from 'lucide-vue-next'
+import { ChevronDown, ChevronRight, CircleUser, Columns3, FileText, LayoutGrid, List, Plus, SquareKanban, Box, Target } from 'lucide-vue-next'
 import { useBoards, useSpaces } from '@/api/queries'
 import SpaceIcon from './SpaceIcon.vue'
 
@@ -20,6 +20,8 @@ const boardIcon = (t: string) => (t === 'scrum' ? Columns3 : t === 'kanban' ? Sq
 <template>
   <nav class="flex h-full w-64 shrink-0 flex-col overflow-y-auto border-r border-border bg-nav px-2 py-3 text-sm text-subtle" aria-label="Main">
     <RouterLink :to="`/${org}`" class="nav-item" :class="here(`/${org}`, true) && 'nav-active'"><CircleUser :size="18" /> For you</RouterLink>
+    <RouterLink :to="`/${org}/projects`" class="nav-item" :class="here(`/${org}/projects`) && 'nav-active'"><Box :size="18" /> Projects</RouterLink>
+    <RouterLink :to="`/${org}/initiatives`" class="nav-item" :class="here(`/${org}/initiatives`) && 'nav-active'"><Target :size="18" /> Initiatives</RouterLink>
 
     <div class="group mt-1 flex items-center">
       <button class="nav-item flex-1" :aria-expanded="spacesOpen" @click="spacesOpen = !spacesOpen">
@@ -48,6 +50,9 @@ const boardIcon = (t: string) => (t === 'scrum' ? Columns3 : t === 'kanban' ? Sq
           </RouterLink>
           <RouterLink :to="`/${org}/spaces/${s.key}/list`" class="nav-item py-1" :class="here(`/${org}/spaces/${s.key}/list`) && 'nav-active'">
             <List :size="16" /><span>List</span>
+          </RouterLink>
+          <RouterLink v-if="s.documents_tab" :to="`/${org}/spaces/${s.key}/docs`" class="nav-item py-1" :class="here(`/${org}/spaces/${s.key}/docs`) && 'nav-active'">
+            <FileText :size="16" /><span>Documents</span>
           </RouterLink>
         </div>
       </template>

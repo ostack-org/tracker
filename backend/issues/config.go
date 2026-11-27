@@ -56,6 +56,7 @@ type Config struct {
 	Statuses    []ConfigStatus     `json:"statuses"`
 	Priorities  []ConfigPriority   `json:"priorities"`
 	Resolutions []ConfigResolution `json:"resolutions"`
+	Fields      []Field            `json:"fields"`
 }
 
 // scope resolves the optional space for a config call. need is checked only
@@ -108,6 +109,10 @@ func (s *Service) Config(ctx context.Context, m identity.Member, spaceKey string
 		for _, t := range res {
 			out.Resolutions = append(out.Resolutions, ConfigResolution{t.ID, t.Name, t.Description})
 		}
+		if err != nil {
+			return err
+		}
+		out.Fields, err = listFields(ctx, q, sp)
 		return err
 	})
 	return out, err

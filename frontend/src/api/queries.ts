@@ -2,7 +2,7 @@
 import { useQuery } from '@tanstack/vue-query'
 import { computed, type MaybeRefOrGetter, toValue } from 'vue'
 import { get, post } from './client'
-import type { Backlog, Board, BoardSummary, Card, Cards, Comment, Criteria, HistoryEntry, Issue, IssueConfig, IssueSummary, Links, Member, SearchResult, Space, Transition } from './types'
+import type { Initiative, Project, ProjectItem, Update, Doc, DocTree, Backlog, Board, BoardSummary, Card, Cards, Comment, Criteria, HistoryEntry, Issue, IssueConfig, IssueSummary, Layout, Links, Member, SearchResult, Space, Transition } from './types'
 
 export const org = (o: string) => `/v1/orgs/${o}`
 
@@ -16,6 +16,7 @@ export function useSpace(o: MaybeRefOrGetter<string>, key: MaybeRefOrGetter<stri
   return useQuery({
     queryKey: computed(() => ['space', toValue(o), toValue(key)]),
     queryFn: () => get<Space>(`${org(toValue(o))}/spaces/${toValue(key)}`),
+    enabled: computed(() => !!toValue(key)),
   })
 }
 export function useBoards(o: MaybeRefOrGetter<string>, space?: MaybeRefOrGetter<string>) {
@@ -68,6 +69,14 @@ export function useIssueConfig(o: MaybeRefOrGetter<string>, space: MaybeRefOrGet
     staleTime: 300_000,
   })
 }
+/** What work items show: a space's layout, or the organization's template without one. */
+export function useLayout(o: MaybeRefOrGetter<string>, space: MaybeRefOrGetter<string>) {
+  return useQuery({
+    queryKey: computed(() => ['layout', toValue(o), toValue(space)]),
+    queryFn: () => get<Layout>(`${org(toValue(o))}/field-layout${toValue(space) ? `?space=${toValue(space)}` : ''}`),
+    staleTime: 300_000,
+  })
+}
 export function useMembers(o: MaybeRefOrGetter<string>) {
   return useQuery({
     queryKey: computed(() => ['members', toValue(o)]),
@@ -97,5 +106,58 @@ export function useSearch(o: MaybeRefOrGetter<string>, criteria: MaybeRefOrGette
   return useQuery({
     queryKey: computed(() => ['issues', 'search', toValue(o), toValue(criteria), max]),
     queryFn: () => searchAll(toValue(o), toValue(criteria), max),
+  })
+}
+
+export function useDocTree(o: MaybeRefOrGetter<string>, space: MaybeRefOrGetter<string>) {
+  return useQuery({
+    queryKey: computed(() => ['docs', toValue(o), toValue(space)]),
+    queryFn: () => get<DocTree>(`${org(toValue(o))}/spaces/${toValue(space)}/documents`),
+  })
+}
+export function useDoc(o: MaybeRefOrGetter<string>, space: MaybeRefOrGetter<string>, id: MaybeRefOrGetter<string>) {
+  return useQuery({
+    queryKey: computed(() => ['doc', toValue(o), toValue(space), toValue(id)]),
+    queryFn: () => get<Doc>(`${org(toValue(o))}/spaces/${toValue(space)}/documents/${toValue(id)}`),
+    staleTime: Infinity, // the open editor owns it; refetching would fight the cursor
+  })
+}
+
+export function useProjects(o: MaybeRefOrGetter<string>, initiative?: MaybeRefOrGetter<string | undefined>) {
+  return useQuery({
+    queryKey: computed(() => ['projects', toValue(o), toValue(initiative) ?? '']),
+    queryFn: () => get<{ projects: Project[] }>(`${org(toValue(o))}/projects${toValue(initiative) ? `?initiative=${encodeURIComponent(toValue(initiative)!)}` : ''}`).then((r) => r.projects),
+  })
+}
+export function useProject(o: MaybeRefOrGetter<string>, id: MaybeRefOrGetter<string>) {
+  return useQuery({
+    queryKey: computed(() => ['project', toValue(o), toValue(id)]),
+    queryFn: () => get<Project>(`${org(toValue(o))}/projects/${toValue(id)}`),
+  })
+}
+export const fetchItems = (o: string, id: string) => get<{ items: ProjectItem[] }>(`${org(o)}/projects/${id}/items`).then((r) => r.items)
+export function useProjectItems(o: MaybeRefOrGetter<string>, id: MaybeRefOrGetter<string | null>) {
+  return useQuery({
+    queryKey: computed(() => ['project-items', toValue(o), toValue(id)]),
+    enabled: computed(() => !!toValue(id)),
+    queryFn: () => fetchItems(toValue(o), toValue(id)!),
+  })
+}
+export function useUpdates(o: MaybeRefOrGetter<string>, kind: 'projects' | 'initiatives', id: MaybeRefOrGetter<string>) {
+  return useQuery({
+    queryKey: computed(() => ['updates', toValue(o), kind, toValue(id)]),
+    queryFn: () => get<{ updates: Update[] }>(`${org(toValue(o))}/${kind}/${toValue(id)}/updates`).then((r) => r.updates),
+  })
+}
+export function useInitiatives(o: MaybeRefOrGetter<string>) {
+  return useQuery({
+    queryKey: computed(() => ['initiatives', toValue(o)]),
+    queryFn: () => get<{ initiatives: Initiative[] }>(`${org(toValue(o))}/initiatives`).then((r) => r.initiatives),
+  })
+}
+export function useInitiative(o: MaybeRefOrGetter<string>, id: MaybeRefOrGetter<string>) {
+  return useQuery({
+    queryKey: computed(() => ['initiative', toValue(o), toValue(id)]),
+    queryFn: () => get<Initiative>(`${org(toValue(o))}/initiatives/${toValue(id)}`),
   })
 }
