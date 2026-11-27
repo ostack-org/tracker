@@ -1,12 +1,22 @@
 version: "2"
 sql:
   - engine: postgresql
-    schema: platform/db/migrations
-    queries: [platform/db/tenant.sql, identity/identity.sql, spaces/spaces.sql, issues/issues.sql, issues/config.sql, issues/fields.sql, issues/collab.sql, boards/boards.sql, documents/documents.sql, projects/projects.sql]
+    schema: infrastructure/postgres/migrations
+    queries:
+      - infrastructure/postgres/tenant.sql
+      - infrastructure/postgres/identity/identity.sql
+      - infrastructure/postgres/spaces/spaces.sql
+      - infrastructure/postgres/issues/issues.sql
+      - infrastructure/postgres/issues/config.sql
+      - infrastructure/postgres/issues/fields.sql
+      - infrastructure/postgres/issues/collab.sql
+      - infrastructure/postgres/boards/boards.sql
+      - infrastructure/postgres/documents/documents.sql
+      - infrastructure/postgres/projects/projects.sql
     gen:
       go:
         package: store
-        out: platform/db/store
+        out: infrastructure/postgres/store
         sql_package: pgx/v5
         emit_pointers_for_null_types: true
         emit_json_tags: true

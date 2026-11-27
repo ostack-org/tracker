@@ -7,11 +7,11 @@ It supports **company-managed** (shared schemes) and **team-managed** (space-own
 
 ### Conventions
 - PostgreSQL 15+ with `pgcrypto`, `pg_trgm` and, for semantic search, `vector` (pgvector).
-- The SQL blocks below are the initial migration (`backend/platform/db/migrations/00001_initial.sql`). Later changes are new migrations; keep this document in step.
+- The SQL blocks below are the initial migration (`backend/infrastructure/postgres/migrations/00001_initial.sql`). Later changes are new migrations; keep this document in step.
 - All timestamps are `TIMESTAMPTZ`. Display names are `TEXT`, so imports never truncate.
 - Configurable lists (status, priority, resolution) are tables. Enums are used only for values Syncroom controls.
 - `space_id IS NULL` means org-wide; otherwise the row belongs to that space.
-- **Tenancy:** tenant roots carry `organization_id`. `issues` enforces org/space agreement with a composite FK. Row-Level Security (`backend/platform/db/migrations/00002_row_level_security.sql`) limits reads and writes to the current organization, and triggers reject foreign keys to rows the caller cannot see. References to users require membership in the organization. Polymorphic IDs are still checked by the service.
+- **Tenancy:** tenant roots carry `organization_id`. `issues` enforces org/space agreement with a composite FK. Row-Level Security (`backend/infrastructure/postgres/migrations/00002_row_level_security.sql`) limits reads and writes to the current organization, and triggers reject foreign keys to rows the caller cannot see. References to users require membership in the organization. Polymorphic IDs are still checked by the service.
 - **Agents are actors:** agents and placeholder imports are rows in `users`, so every author, assignee and audit column works for them.
 - Rich text keeps Markdown for agents and search, plus the original source (`*_raw`, with format) for lossless import.
 

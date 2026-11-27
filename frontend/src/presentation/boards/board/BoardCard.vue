@@ -1,0 +1,26 @@
+<script setup lang="ts">
+// A board card: type and key up top with the assignee, then the title, then
+// a row of small outlined chips for the fields the board chose to show.
+import { computed } from 'vue'
+import { isOverdue, type Card, type Field } from '@/domain/issues'
+import { TypeIcon } from '@/presentation/issues'
+import { UiAvatar } from '@/shared/ui'
+import { cardChips, defaultCardFields } from '@/domain/boards/cardChips'
+import CardChips from './CardChips.vue'
+
+const props = withDefaults(defineProps<{ card: Card; showParent?: boolean; fields?: string[]; custom?: Field[] }>(), { fields: undefined, custom: () => [] })
+const chips = computed(() => cardChips(props.card, props.fields ?? defaultCardFields, props.custom, props.showParent))
+</script>
+
+<template>
+  <div class="group cursor-pointer rounded-xl border border-border bg-card px-3 pb-3 pt-2.5 transition hover:border-border-bold hover:bg-card-hover">
+    <div class="mb-1.5 flex items-center gap-1.5">
+      <TypeIcon :type="card.type" />
+      <span class="key truncate text-subtlest" :class="card.status.category === 'done' && 'line-through'">{{ card.key }}</span>
+      <span class="ml-auto" />
+      <UiAvatar :person="card.assignee" :size="20" />
+    </div>
+    <div class="line-clamp-3 break-words text-[13px] font-medium leading-5" :class="card.status.category === 'done' ? 'text-subtle' : 'text-text'">{{ card.title }}</div>
+    <CardChips v-if="chips.length" :card="card" :chips="chips" :overdue="isOverdue(card)" />
+  </div>
+</template>

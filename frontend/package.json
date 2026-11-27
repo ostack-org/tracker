@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc -b && vite build",
+    "build": "vue-tsc -b && node scripts/check-architecture.mjs && vite build",
+    "lint:arch": "node scripts/check-architecture.mjs",
     "typecheck": "vue-tsc -b",
     "preview": "vite preview"
   },

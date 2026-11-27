@@ -15,10 +15,9 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"app/api"
-	"app/identity"
-	"app/platform/blob"
-	"app/platform/config"
-	"app/platform/db"
+	"app/infrastructure/config"
+	"app/infrastructure/files/blob"
+	db "app/infrastructure/postgres"
 )
 
 func main() {
@@ -65,7 +64,7 @@ func serve(ctx context.Context) error {
 		return err
 	}
 	defer authPool.Close()
-	svc, err := identity.New(authPool, cfg.JWTSecret, cfg.AllowRegistration)
+	svc, err := api.NewIdentity(authPool, app, cfg.JWTSecret, cfg.AllowRegistration)
 	if err != nil {
 		return err
 	}

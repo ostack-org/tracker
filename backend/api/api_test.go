@@ -9,9 +9,8 @@ import (
 	"testing"
 
 	"app/api"
-	"app/identity"
-	"app/platform/blob"
-	"app/platform/db/dbtest"
+	"app/infrastructure/files/blob"
+	"app/infrastructure/postgres/dbtest"
 )
 
 type client struct {
@@ -77,7 +76,7 @@ func setup(t *testing.T, open bool) (*client, dbtest.DB) {
 }
 
 func withRegistration(t *testing.T, d dbtest.DB, open bool) *client {
-	s, err := identity.New(d.Auth, bytes.Repeat([]byte("k"), 32), open)
+	s, err := api.NewIdentity(d.Auth, d.App, bytes.Repeat([]byte("k"), 32), open)
 	if err != nil {
 		t.Fatal(err)
 	}

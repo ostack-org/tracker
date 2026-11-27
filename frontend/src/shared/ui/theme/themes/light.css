@@ -1,0 +1,28 @@
+/*
+ * Light theme, and the fallback before a theme is applied. Token names follow
+ * the role, not the colour. Every theme file defines the same set of tokens
+ * (scripts/check-architecture.mjs enforces it).
+ */
+:root, :root[data-theme='light'] {
+  --surface: #ffffff; --sunken: #f7f7f8; --raised: #ffffff; --overlay: #ffffff; --panel: #f7f7f8;
+  --nav: #f7f7f8; --column: #f7f7f8; --card: #ffffff; --card-hover: #fafafa;
+  --hover: #0000000a; --pressed: #00000012; --neutral: #0000000a; --neutral-hover: #00000012;
+  --raised-hover: #fafafa; --group: #efeff1; --input: #ffffff; --input-hover: #fafafa;
+  --text: #0f1011; --subtle: #3c3f45; --subtlest: #6b6f76; --disabled: #00000040;
+  --border: #e6e6e9; --border-input: #d4d5d9; --border-bold: #a0a3a9; --focus: #5e6ad2;
+  --brand: #5e6ad2; --brand-hover: #4f5bc4; --on-brand: #ffffff; --link: #4f5bc4;
+  --brand-2: #8b5cf6;
+  --text-selection: #5e6ad247; --selected: #ededf0; --selected-hover: #e4e4e8; --selected-text: #0f1011;
+  --danger: #d0343f; --danger-bg: #fdecec; --warning: #c27c00; --success: #1f8a52;
+  --todo-bg: #efeff1; --todo-text: #3c3f45; --todo-bold: #efeff1; --todo-bold-text: #0f1011;
+  --prog-bg: #fbf1d0; --prog-text: #855d00; --prog-bold: #f0bf3a; --prog-bold-text: #0f1011;
+  --done-bg: #e0f3e8; --done-text: #1b6e42; --done-bold: #2f9e64; --done-bold-text: #ffffff;
+  --bar-done: #2f9e64; --bar-prog: #e8b52e; --bar-todo: #e6e6e9;
+  --chip: #e6e6e9;
+  --c-blue: #3b7be0; --c-red: #d0343f; --c-green: #2f9e64; --c-purple: #8b5cf6; --c-orange: #d9701c;
+  --c-cyan: #0b8bb5; --c-yellow: #b88400; --c-teal: #0f8a7c; --c-pink: #c43f95; --c-slate: #8b8e95; --on-accent: #ffffff;
+  --shadow-raised: 0 1px 2px #0000000f, 0 0 0 1px #0000000f;
+  --shadow-overlay: 0 12px 32px -8px #00000033, 0 0 0 1px #00000014;
+  --blanket: #00000059;
+  color-scheme: light;
+}

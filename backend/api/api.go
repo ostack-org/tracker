@@ -1,4 +1,5 @@
-// Package api assembles the HTTP API from every bounded context.
+// Package api is the composition root: it connects every context's use cases to
+// their adapters and assembles the HTTP API.
 package api
 
 import (
@@ -8,19 +9,43 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"app/boards"
-	"app/documents"
-	"app/identity"
-	"app/issues"
-	"app/platform/blob"
-	"app/projects"
-	"app/spaces"
+	boardsapp "app/application/boards"
+	documentsapp "app/application/documents"
+	identityapp "app/application/identity"
+	issuesapp "app/application/issues"
+	projectsapp "app/application/projects"
+	spacesapp "app/application/spaces"
+	"app/infrastructure/files"
+	"app/infrastructure/files/blob"
+	boardspg "app/infrastructure/postgres/boards"
+	documentspg "app/infrastructure/postgres/documents"
+	identitypg "app/infrastructure/postgres/identity"
+	issuespg "app/infrastructure/postgres/issues"
+	projectspg "app/infrastructure/postgres/projects"
+	spacespg "app/infrastructure/postgres/spaces"
+	"app/infrastructure/security"
+	boardshttp "app/interfaces/http/boards"
+	documentshttp "app/interfaces/http/documents"
+	identityhttp "app/interfaces/http/identity"
+	issueshttp "app/interfaces/http/issues"
+	projectshttp "app/interfaces/http/projects"
+	spaceshttp "app/interfaces/http/spaces"
 )
 
+// NewIdentity builds the identity use cases. auth is the pool that may read
+// credentials, tenant the one bound by row-level security, and secret signs
+// access tokens.
+func NewIdentity(auth, tenant *pgxpool.Pool, secret []byte, allowRegistration bool) (*identityapp.Service, error) {
+	passwords, err := security.NewPasswords()
+	if err != nil {
+		return nil, err
+	}
+	return identityapp.New(identitypg.New(auth, tenant), passwords, security.JWT{Secret: secret}, security.Secrets{}, allowRegistration), nil
+}
+
 // New builds the router. id serves identity and authenticates every request;
-// app is the tenant pool that the other contexts run on; files holds
-// attachments.
-func New(id *identity.Service, app *pgxpool.Pool, files blob.Dir) http.Handler {
+// app is the tenant pool that the other contexts run on; dir holds attachments.
+func New(id *identityapp.Service, app *pgxpool.Pool, dir blob.Dir) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNoContent) })
 	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
@@ -33,13 +58,13 @@ func New(id *identity.Service, app *pgxpool.Pool, files blob.Dir) http.Handler {
 		w.WriteHeader(http.StatusNoContent)
 	})
 
-	guard := identity.NewHTTP(id, app)
+	guard := identityhttp.NewGuard(id)
 	guard.Routes(mux)
-	spaces.Routes(mux, guard, spaces.New(app))
-	is := issues.New(app, files)
-	issues.Routes(mux, guard, is)
-	boards.Routes(mux, guard, boards.New(app, is))
-	documents.Routes(mux, guard, documents.New(app))
-	projects.Routes(mux, guard, projects.New(app))
+	spaceshttp.Routes(mux, guard, spacesapp.New(spacespg.New(app)))
+	issues := issuesapp.New(issuespg.New(app), files.New(dir))
+	issueshttp.Routes(mux, guard, issues)
+	boardshttp.Routes(mux, guard, boardsapp.New(boardspg.New(app), issues))
+	documentshttp.Routes(mux, guard, documentsapp.New(documentspg.New(app)))
+	projectshttp.Routes(mux, guard, projectsapp.New(projectspg.New(app)))
 	return mux
 }
