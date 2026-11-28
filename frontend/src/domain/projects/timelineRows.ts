@@ -1,5 +1,5 @@
 // The timeline's rows: projects, and under an open one its work items nested as
-// in the space hierarchy.
+// in the space hierarchy. Only projects have dates.
 import { parseDay } from './calendar';
 import type { Project, ProjectItem } from './types';
 
@@ -52,7 +52,6 @@ export function timelineRows(
       for (const i of list) {
         const k = kids.get(i.id) ?? [];
         const o = expanded[i.id] ?? false;
-        const e = pending[i.id] ?? { start: parseDay(i.start_date), end: parseDay(i.due_date) };
         out.push({
           id: i.id,
           kind: 'item',
@@ -61,7 +60,8 @@ export function timelineRows(
           item: i,
           kids: k.length > 0,
           open: o,
-          ...e,
+          start: null,
+          end: null,
         });
         if (o) walk(k, depth + 1);
       }
@@ -85,6 +85,6 @@ export function dragDates(from: { start: number; end: number }, mode: DragMode, 
   if (mode === 'start') return { start: Math.min(from.start + by, from.end), end: from.end };
   return { start: from.start, end: Math.max(from.end + by, from.start) };
 }
-/** How long a bar placed by clicking an undated row is. */
-export const defaultSpan = (row: Row) => (row.kind === 'project' ? 28 : 7);
+/** How long a bar placed by clicking an undated project is. */
+export const defaultSpan = 28;
 export const rowName = (row: Row) => (row.kind === 'project' ? row.project.name : row.item!.key);

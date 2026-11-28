@@ -27,6 +27,7 @@ type Status struct {
 	ID       uuid.UUID `json:"id"`
 	Name     string    `json:"name"`
 	Category string    `json:"category"`
+	Color    *string   `json:"color,omitempty"`
 }
 
 type Column struct {
@@ -80,14 +81,14 @@ func (r Record) StatusSpaces() []uuid.UUID {
 
 // Settings are a board's display choices.
 type Settings struct {
-	// What cards show under the title: priority, due_date, start_date,
+	// What cards show under the title: priority,
 	// parent, labels or custom field ids. Nil means the default set.
 	CardFields []string `json:"card_fields"`
 }
 
 // DefaultCardFields is what cards show unless the board chooses otherwise,
 // besides story points while the organization has that field.
-func DefaultCardFields() []string { return []string{"priority", "due_date", "parent"} }
+func DefaultCardFields() []string { return []string{"priority", "parent"} }
 
 // Chosen checks a choice of card fields. Choosing none is a choice too.
 func (s Settings) Chosen() (Settings, error) {

@@ -37,7 +37,7 @@ const renaming = ref('');
         >The kinds of work items. Level decides what can be a parent of what.</template
       >
       <template v-else-if="kind === 'statuses'"
-        >New statuses join every workflow and land on the boards of
+        >New statuses join the default workflow and land on the boards of
         {{ space() ? 'this space' : 'every space' }}; adjust board columns in each board’s settings.
         A status in use can’t be deleted.</template
       >

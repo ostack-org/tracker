@@ -151,7 +151,7 @@ func (q *Queries) ClearIssueLabels(ctx context.Context, issueID uuid.UUID) error
 }
 
 const createChangeGroup = `-- name: CreateChangeGroup :one
-INSERT INTO issue_change_groups (issue_id, actor_id) VALUES ($1, app_user()) RETURNING id
+INSERT INTO issue_change_groups (issue_id, actor_id, agent) VALUES ($1, app_user(), app_agent()) RETURNING id
 `
 
 func (q *Queries) CreateChangeGroup(ctx context.Context, issueID uuid.UUID) (uuid.UUID, error) {
@@ -163,8 +163,8 @@ func (q *Queries) CreateChangeGroup(ctx context.Context, issueID uuid.UUID) (uui
 
 const createIssue = `-- name: CreateIssue :one
 INSERT INTO issues (organization_id, space_id, issue_number, title, description_md, parent_id, type_id, status_id,
-  priority_id, creator_id, reporter_id, assignee_id, start_date, due_date, rank)
-VALUES (app_org(), $1, $2, $3, $4, $5, $6, $7, $8, app_user(), $9, $10, $11, $12,
+  priority_id, creator_id, reporter_id, assignee_id, rank)
+VALUES (app_org(), $1, $2, $3, $4, $5, $6, $7, $8, app_user(), $9, $10,
   app_next_rank())
 RETURNING id
 `
@@ -180,8 +180,6 @@ type CreateIssueParams struct {
 	PriorityID    *uuid.UUID `json:"priority_id"`
 	ReporterID    *uuid.UUID `json:"reporter_id"`
 	AssigneeID    *uuid.UUID `json:"assignee_id"`
-	StartDate     *time.Time `json:"start_date"`
-	DueDate       *time.Time `json:"due_date"`
 }
 
 func (q *Queries) CreateIssue(ctx context.Context, arg CreateIssueParams) (uuid.UUID, error) {
@@ -196,8 +194,6 @@ func (q *Queries) CreateIssue(ctx context.Context, arg CreateIssueParams) (uuid.
 		arg.PriorityID,
 		arg.ReporterID,
 		arg.AssigneeID,
-		arg.StartDate,
-		arg.DueDate,
 	)
 	var id uuid.UUID
 	err := row.Scan(&id)
@@ -257,12 +253,12 @@ func (q *Queries) FindIssue(ctx context.Context, arg FindIssueParams) (uuid.UUID
 const getIssue = `-- name: GetIssue :one
 SELECT i.id, (s.key || '-' || i.issue_number)::text AS key, s.key AS space_key, i.space_id, i.title, i.description_md,
   i.type_id, t.name AS type_name, t.hierarchy_level,
-  i.status_id, st.name AS status_name, st.category AS status_category,
+  i.status_id, st.name AS status_name, st.category AS status_category, st.color AS status_color,
   i.priority_id, p.name AS priority_name, i.resolution_id, r.name AS resolution_name,
   i.assignee_id, au.display_name AS assignee_name, i.reporter_id, ru.display_name AS reporter_name,
   i.creator_id, cu.display_name AS creator_name,
   i.parent_id, ps.key AS parent_space_key, pi.issue_number AS parent_number, pi.title AS parent_title,
-  i.security_level_id, i.start_date, i.due_date, i.version, i.created_at, i.updated_at, i.resolved_at
+  i.security_level_id, i.version, i.created_at, i.updated_at, i.resolved_at
 FROM issues i
 JOIN spaces s ON s.id = i.space_id
 JOIN issue_types t ON t.id = i.type_id
@@ -290,6 +286,7 @@ type GetIssueRow struct {
 	StatusID        uuid.UUID  `json:"status_id"`
 	StatusName      string     `json:"status_name"`
 	StatusCategory  string     `json:"status_category"`
+	StatusColor     *string    `json:"status_color"`
 	PriorityID      *uuid.UUID `json:"priority_id"`
 	PriorityName    *string    `json:"priority_name"`
 	ResolutionID    *uuid.UUID `json:"resolution_id"`
@@ -305,8 +302,6 @@ type GetIssueRow struct {
 	ParentNumber    *int64     `json:"parent_number"`
 	ParentTitle     *string    `json:"parent_title"`
 	SecurityLevelID *uuid.UUID `json:"security_level_id"`
-	StartDate       *time.Time `json:"start_date"`
-	DueDate         *time.Time `json:"due_date"`
 	Version         int32      `json:"version"`
 	CreatedAt       time.Time  `json:"created_at"`
 	UpdatedAt       time.Time  `json:"updated_at"`
@@ -329,6 +324,7 @@ func (q *Queries) GetIssue(ctx context.Context, id uuid.UUID) (GetIssueRow, erro
 		&i.StatusID,
 		&i.StatusName,
 		&i.StatusCategory,
+		&i.StatusColor,
 		&i.PriorityID,
 		&i.PriorityName,
 		&i.ResolutionID,
@@ -344,8 +340,6 @@ func (q *Queries) GetIssue(ctx context.Context, id uuid.UUID) (GetIssueRow, erro
 		&i.ParentNumber,
 		&i.ParentTitle,
 		&i.SecurityLevelID,
-		&i.StartDate,
-		&i.DueDate,
 		&i.Version,
 		&i.CreatedAt,
 		&i.UpdatedAt,
@@ -397,12 +391,7 @@ func (q *Queries) IssueProject(ctx context.Context, id uuid.UUID) (IssueProjectR
 }
 
 const issueWorkflow = `-- name: IssueWorkflow :one
-SELECT coalesce(
-  (SELECT wi.workflow_id FROM space_schemes ss
-   JOIN workflow_scheme_items wi ON wi.scheme_id = ss.workflow_scheme_id
-   WHERE ss.space_id = $1::uuid AND (wi.issue_type_id = $2::uuid OR wi.issue_type_id IS NULL)
-   ORDER BY wi.issue_type_id NULLS LAST LIMIT 1),
-  (SELECT id FROM workflows WHERE is_default))::uuid AS workflow_id
+SELECT app_issue_workflow($1::uuid, $2::uuid)::uuid AS workflow_id
 `
 
 type IssueWorkflowParams struct {
@@ -410,8 +399,6 @@ type IssueWorkflowParams struct {
 	TypeID  uuid.UUID `json:"type_id"`
 }
 
-// The space's workflow scheme picks a workflow per issue type; without one,
-// the organization's default applies.
 func (q *Queries) IssueWorkflow(ctx context.Context, arg IssueWorkflowParams) (uuid.UUID, error) {
 	row := q.db.QueryRow(ctx, issueWorkflow, arg.SpaceID, arg.TypeID)
 	var workflow_id uuid.UUID
@@ -420,7 +407,7 @@ func (q *Queries) IssueWorkflow(ctx context.Context, arg IssueWorkflowParams) (u
 }
 
 const listChanges = `-- name: ListChanges :many
-SELECT g.id, g.created_at, g.actor_id, u.display_name AS actor_name,
+SELECT g.id, g.created_at, g.actor_id, u.display_name AS actor_name, g.agent,
   c.field_name, c.from_id, c.from_text, c.to_id, c.to_text
 FROM issue_change_groups g
 JOIN issue_change_items c ON c.group_id = g.id
@@ -434,6 +421,7 @@ type ListChangesRow struct {
 	CreatedAt time.Time  `json:"created_at"`
 	ActorID   *uuid.UUID `json:"actor_id"`
 	ActorName *string    `json:"actor_name"`
+	Agent     *string    `json:"agent"`
 	FieldName string     `json:"field_name"`
 	FromID    *string    `json:"from_id"`
 	FromText  *string    `json:"from_text"`
@@ -455,6 +443,7 @@ func (q *Queries) ListChanges(ctx context.Context, issueID uuid.UUID) ([]ListCha
 			&i.CreatedAt,
 			&i.ActorID,
 			&i.ActorName,
+			&i.Agent,
 			&i.FieldName,
 			&i.FromID,
 			&i.FromText,
@@ -472,7 +461,7 @@ func (q *Queries) ListChanges(ctx context.Context, issueID uuid.UUID) ([]ListCha
 }
 
 const listChildren = `-- name: ListChildren :many
-SELECT (s.key || '-' || i.issue_number)::text AS key, i.title, t.name AS type_name, st.name AS status_name, st.category AS status_category
+SELECT (s.key || '-' || i.issue_number)::text AS key, i.title, t.name AS type_name, st.name AS status_name, st.category AS status_category, st.color AS status_color
 FROM issues i JOIN spaces s ON s.id = i.space_id
 JOIN issue_types t ON t.id = i.type_id JOIN issue_statuses st ON st.id = i.status_id
 WHERE i.parent_id = $1 AND i.deleted_at IS NULL
@@ -480,11 +469,12 @@ ORDER BY i.rank, i.created_at
 `
 
 type ListChildrenRow struct {
-	Key            string `json:"key"`
-	Title          string `json:"title"`
-	TypeName       string `json:"type_name"`
-	StatusName     string `json:"status_name"`
-	StatusCategory string `json:"status_category"`
+	Key            string  `json:"key"`
+	Title          string  `json:"title"`
+	TypeName       string  `json:"type_name"`
+	StatusName     string  `json:"status_name"`
+	StatusCategory string  `json:"status_category"`
+	StatusColor    *string `json:"status_color"`
 }
 
 func (q *Queries) ListChildren(ctx context.Context, parentID *uuid.UUID) ([]ListChildrenRow, error) {
@@ -502,6 +492,7 @@ func (q *Queries) ListChildren(ctx context.Context, parentID *uuid.UUID) ([]List
 			&i.TypeName,
 			&i.StatusName,
 			&i.StatusCategory,
+			&i.StatusColor,
 		); err != nil {
 			return nil, err
 		}
@@ -539,7 +530,7 @@ func (q *Queries) ListIssueLabels(ctx context.Context, issueID uuid.UUID) ([]str
 
 const listIssues = `-- name: ListIssues :many
 SELECT (s.key || '-' || i.issue_number)::text AS key, i.title, t.name AS type_name, st.name AS status_name,
-  st.category AS status_category, p.name AS priority_name, i.assignee_id, au.display_name AS assignee_name,
+  st.category AS status_category, st.color AS status_color, p.name AS priority_name, i.assignee_id, au.display_name AS assignee_name,
   i.issue_number, i.updated_at
 FROM issues i
 JOIN spaces s ON s.id = i.space_id
@@ -577,6 +568,7 @@ type ListIssuesRow struct {
 	TypeName       string     `json:"type_name"`
 	StatusName     string     `json:"status_name"`
 	StatusCategory string     `json:"status_category"`
+	StatusColor    *string    `json:"status_color"`
 	PriorityName   *string    `json:"priority_name"`
 	AssigneeID     *uuid.UUID `json:"assignee_id"`
 	AssigneeName   *string    `json:"assignee_name"`
@@ -609,6 +601,7 @@ func (q *Queries) ListIssues(ctx context.Context, arg ListIssuesParams) ([]ListI
 			&i.TypeName,
 			&i.StatusName,
 			&i.StatusCategory,
+			&i.StatusColor,
 			&i.PriorityName,
 			&i.AssigneeID,
 			&i.AssigneeName,
@@ -626,7 +619,7 @@ func (q *Queries) ListIssues(ctx context.Context, arg ListIssuesParams) ([]ListI
 }
 
 const listTransitions = `-- name: ListTransitions :many
-SELECT t.id, t.name, t.to_status_id::uuid AS to_status_id, st.name AS to_status_name, st.category AS to_status_category
+SELECT t.id, t.name, t.to_status_id::uuid AS to_status_id, st.name AS to_status_name, st.category AS to_status_category, st.color AS to_status_color
 FROM workflow_transitions t JOIN issue_statuses st ON st.id = t.to_status_id
 WHERE t.workflow_id = $1 AND t.to_status_id <> $2::uuid
   AND (st.space_id IS NULL OR st.space_id = $3::uuid)
@@ -647,6 +640,7 @@ type ListTransitionsRow struct {
 	ToStatusID       uuid.UUID `json:"to_status_id"`
 	ToStatusName     string    `json:"to_status_name"`
 	ToStatusCategory string    `json:"to_status_category"`
+	ToStatusColor    *string   `json:"to_status_color"`
 }
 
 func (q *Queries) ListTransitions(ctx context.Context, arg ListTransitionsParams) ([]ListTransitionsRow, error) {
@@ -664,6 +658,7 @@ func (q *Queries) ListTransitions(ctx context.Context, arg ListTransitionsParams
 			&i.ToStatusID,
 			&i.ToStatusName,
 			&i.ToStatusCategory,
+			&i.ToStatusColor,
 		); err != nil {
 			return nil, err
 		}
@@ -865,9 +860,9 @@ func (q *Queries) TransitionIssue(ctx context.Context, arg TransitionIssueParams
 
 const updateIssue = `-- name: UpdateIssue :execrows
 UPDATE issues SET title = $2, description_md = $3, parent_id = $4, type_id = $5, priority_id = $6,
-  reporter_id = $7, assignee_id = $8, start_date = $9, due_date = $10,
+  reporter_id = $7, assignee_id = $8,
   version = version + 1, updated_at = now()
-WHERE id = $1 AND version = $11 AND deleted_at IS NULL
+WHERE id = $1 AND version = $9 AND deleted_at IS NULL
 `
 
 type UpdateIssueParams struct {
@@ -879,8 +874,6 @@ type UpdateIssueParams struct {
 	PriorityID      *uuid.UUID `json:"priority_id"`
 	ReporterID      *uuid.UUID `json:"reporter_id"`
 	AssigneeID      *uuid.UUID `json:"assignee_id"`
-	StartDate       *time.Time `json:"start_date"`
-	DueDate         *time.Time `json:"due_date"`
 	ExpectedVersion int32      `json:"expected_version"`
 }
 
@@ -894,8 +887,6 @@ func (q *Queries) UpdateIssue(ctx context.Context, arg UpdateIssueParams) (int64
 		arg.PriorityID,
 		arg.ReporterID,
 		arg.AssigneeID,
-		arg.StartDate,
-		arg.DueDate,
 		arg.ExpectedVersion,
 	)
 	if err != nil {

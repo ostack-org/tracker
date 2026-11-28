@@ -19,6 +19,10 @@ defineProps<{ card: Card; space: string }>();
     <span class="shrink-0 text-xs text-subtle max-sm:hidden"
       >Updated {{ ago(card.updated_at) }}</span
     >
-    <StatusPill :name="card.status.name" :category="card.status.category" />
+    <StatusPill
+      :name="card.status.name"
+      :category="card.status.category"
+      :color="card.status.color"
+    />
   </li>
 </template>

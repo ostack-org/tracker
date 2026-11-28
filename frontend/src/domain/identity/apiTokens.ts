@@ -23,10 +23,23 @@ export const tokenScopes = [
   { value: 'spaces:write', label: 'Change spaces', help: 'Create and edit spaces and boards' },
   { value: 'issues:read', label: 'Read work items', help: 'Required for the MCP server' },
   { value: 'issues:write', label: 'Change work items', help: 'Create, edit, move and comment' },
+  {
+    value: 'memory:read',
+    label: 'Recall memory',
+    help: "Search the team's decisions, lessons and documents",
+  },
+  { value: 'memory:write', label: 'Remember', help: 'Keep, edit and forget memories' },
 ] as const;
 
 /** What an agent needs to track its work; the same as `tm init` asks for. */
-export const agentScopes = ['org:read', 'spaces:read', 'issues:read', 'issues:write'];
+export const agentScopes = [
+  'org:read',
+  'spaces:read',
+  'issues:read',
+  'issues:write',
+  'memory:read',
+  'memory:write',
+];
 
 export const tokenLifetimes = [
   { days: 30, label: '30 days' },

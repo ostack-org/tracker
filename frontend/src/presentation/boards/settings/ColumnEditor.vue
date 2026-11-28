@@ -2,7 +2,7 @@
 // One column: its name, statuses and WIP limits. Edits the draft it is given.
 import { ArrowDown, ArrowUp, GripVertical, Trash2, X } from 'lucide-vue-next';
 import { computed } from 'vue';
-import { StatusPill } from '@/presentation/issues';
+import { StatusColorMenu } from '@/presentation/issues';
 import { UiButton } from '@/shared/ui';
 import type { BoardSettingsModel } from '@/application/boards/useBoardSettings';
 import { swap, type ColumnDraft } from '@/domain/boards/settingsDraft';
@@ -28,7 +28,7 @@ const move = (by: number) => swap(props.model.columns, props.index, props.index 
       /></span>
       <input
         v-model="c.name"
-        class="h-7 min-w-0 flex-1 rounded-md bg-transparent px-1 text-xs font-semibold uppercase tracking-wide text-subtle hover:bg-hover focus:bg-input focus:ring-1 focus:ring-focus"
+        class="h-7 min-w-0 flex-1 rounded-md bg-transparent px-1 text-xs font-semibold uppercase tracking-wide text-subtle hover:bg-hover outline-none focus:bg-input"
         style="outline: none"
         :aria-label="`Column ${index + 1} name`"
       />
@@ -57,10 +57,13 @@ const move = (by: number) => swap(props.model.columns, props.index, props.index 
         :key="id"
         class="group flex items-center gap-1 rounded-md bg-surface px-2 py-1.5"
       >
-        <StatusPill
+        <StatusColorMenu
           v-if="status(id)"
           :name="status(id)!.name"
           :category="status(id)!.category"
+          :color="status(id)!.color"
+          :disabled="!model.canColor(status(id)!)"
+          @pick="(color) => model.recolor(status(id)!, color)"
         /><span v-else class="text-sm text-subtle">Unknown</span>
         <button
           type="button"

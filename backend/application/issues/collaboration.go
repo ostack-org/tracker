@@ -130,6 +130,18 @@ func (s *Service) Comments(ctx context.Context, m identity.Member, key string, l
 	return out, err
 }
 
+// addComment stores a comment, makes its author a watcher and announces it.
+func addComment(ctx context.Context, repo domain.Repository, m identity.Member, a spaces.Access, r domain.Record, c domain.NewComment) (uuid.UUID, error) {
+	id, err := repo.CreateComment(ctx, c)
+	if err != nil {
+		return id, err
+	}
+	if err := repo.Watch(ctx, r.ID, m.UserID, true); err != nil {
+		return id, err
+	}
+	return id, publish(ctx, repo, a, r, "comment.created", map[string]any{"comment": id})
+}
+
 // AddComment needs only View access: viewers may comment, as in Jira. The
 // author starts watching the issue.
 func (s *Service) AddComment(ctx context.Context, m identity.Member, key string, in domain.CommentInput) (domain.Comment, error) {
@@ -151,14 +163,8 @@ func (s *Service) AddComment(ctx context.Context, m identity.Member, key string,
 				return err
 			}
 		}
-		id, err := repo.CreateComment(ctx, c)
+		id, err := addComment(ctx, repo, m, a, r, c)
 		if err != nil {
-			return err
-		}
-		if err := repo.Watch(ctx, r.ID, m.UserID, true); err != nil {
-			return err
-		}
-		if err := publish(ctx, repo, a, r, "comment.created", map[string]any{"comment": id}); err != nil {
 			return err
 		}
 		out = domain.Comment{ID: id, ParentID: in.ParentID, Author: &spaces.Person{ID: m.UserID}, Body: body, Visibility: in.Visibility,
@@ -232,29 +238,6 @@ func (s *Service) DeleteComment(ctx context.Context, m identity.Member, key stri
 		}
 		return publish(ctx, repo, a, r, "comment.deleted", map[string]any{"comment": id})
 	})
-}
-
-// Vote adds or removes the caller's vote. As in Jira, reporters cannot vote
-// for their own issues, nor can anyone vote on resolved ones.
-func (s *Service) Vote(ctx context.Context, m identity.Member, key string, on bool) (domain.Social, error) {
-	var out domain.Social
-	err := s.onIssue(ctx, m, key, spaces.View, true, func(repo domain.Repository, _ spaces.Finder, r domain.Record, _ spaces.Access) error {
-		if on {
-			if r.ReporterID != nil && *r.ReporterID == m.UserID {
-				return apperr.InvalidError("you cannot vote for an issue you reported")
-			}
-			if r.ResolutionID != nil {
-				return apperr.InvalidError("you cannot vote on a resolved issue")
-			}
-		}
-		if err := repo.Vote(ctx, r.ID, on); err != nil {
-			return err
-		}
-		var err error
-		out, err = repo.Social(ctx, r.ID)
-		return err
-	})
-	return out, err
 }
 
 // Watch starts or stops a user watching. Others may be added or removed only

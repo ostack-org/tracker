@@ -41,10 +41,10 @@ export const healths: {
   k: Health;
   label: string;
   color: string;
-  tone: 'done' | 'prog' | 'danger';
+  tone: 'done' | 'yellow' | 'danger';
 }[] = [
   { k: 'on_track', label: 'On track', color: 'var(--c-green)', tone: 'done' },
-  { k: 'at_risk', label: 'At risk', color: 'var(--c-yellow)', tone: 'prog' },
+  { k: 'at_risk', label: 'At risk', color: 'var(--c-yellow)', tone: 'yellow' },
   { k: 'off_track', label: 'Off track', color: 'var(--c-red)', tone: 'danger' },
 ];
 export const healthOf = (h: Health | null | undefined) => healths.find((x) => x.k === h);

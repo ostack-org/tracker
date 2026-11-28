@@ -137,13 +137,13 @@ func TestFieldLayout(t *testing.T) {
 	}
 
 	l := c.do(200, "GET", base+"/field-layout?space=PAY", alice, nil)
-	if k := keys(l); len(k) != 7 || k[0] != "priority" || l["custom"] != false {
+	if k := keys(l); len(k) != 5 || k[0] != "priority" || l["custom"] != false {
 		t.Fatalf("default layout: %v", l)
 	}
 	// The template: org admins only. Unknown keys drop, missing ones follow.
 	c.do(403, "PUT", base+"/field-layout", alice, obj{"items": []obj{}})
-	c.do(200, "PUT", base+"/field-layout", owner, obj{"items": []obj{{"key": "due_date"}, {"key": "nope"}, {"key": "labels", "hidden": true}}})
-	if k := keys(c.do(200, "GET", base+"/field-layout?space=PAY", alice, nil)); k[0] != "due_date" || k[1] != "-labels" || len(k) != 7 {
+	c.do(200, "PUT", base+"/field-layout", owner, obj{"items": []obj{{"key": "parent"}, {"key": "nope"}, {"key": "labels", "hidden": true}}})
+	if k := keys(c.do(200, "GET", base+"/field-layout?space=PAY", alice, nil)); k[0] != "parent" || k[1] != "-labels" || len(k) != 5 {
 		t.Fatalf("template: %v", k)
 	}
 	// A space overrides it, and template fields added later still show up.
@@ -153,11 +153,11 @@ func TestFieldLayout(t *testing.T) {
 	if k := keys(l); k[0] != "reporter" || k[1] != "-priority" || k[len(k)-1] != sp || l["custom"] != true {
 		t.Fatalf("override: %v", k)
 	}
-	if k := keys(c.do(200, "GET", base+"/field-layout", alice, nil)); k[0] != "due_date" {
+	if k := keys(c.do(200, "GET", base+"/field-layout", alice, nil)); k[0] != "parent" {
 		t.Fatalf("template untouched: %v", k)
 	}
 	l = c.do(200, "DELETE", base+"/field-layout?space=PAY", alice, nil)
-	if k := keys(l); k[0] != "due_date" || l["custom"] != false {
+	if k := keys(l); k[0] != "parent" || l["custom"] != false {
 		t.Fatalf("reset: %v", k)
 	}
 }
@@ -200,6 +200,21 @@ func TestStatuses(t *testing.T) {
 
 	c.do(204, "PATCH", base+"/statuses/"+review, alice, obj{"space": "PAY", "name": "Reviewing"})
 	c.do(200, "POST", base+"/issues/"+i+"/transitions", alice, obj{"transition": "Reviewing"})
+
+	// A status takes a colour from the palette, shown wherever it is.
+	c.do(400, "PATCH", base+"/statuses/"+review, alice, obj{"space": "PAY", "color": "#ff0000"})
+	c.do(204, "PATCH", base+"/statuses/"+review, alice, obj{"space": "PAY", "color": "purple"})
+	if st := c.do(200, "GET", base+"/issues/"+i, alice, nil)["status"].(obj); st["color"] != "purple" {
+		t.Fatalf("issue status colour: %v", st)
+	}
+	if st := c.do(200, "GET", board, alice, nil)["columns"].([]any)[1].(obj)["statuses"].([]any)[1].(obj); st["color"] != "purple" {
+		t.Fatalf("board status colour: %v", st)
+	}
+	c.do(204, "PATCH", base+"/statuses/"+review, alice, obj{"space": "PAY", "color": ""})
+	if st := c.do(200, "GET", base+"/issues/"+i, alice, nil)["status"].(obj); st["color"] != nil {
+		t.Fatalf("colour not cleared: %v", st)
+	}
+
 	c.do(409, "DELETE", base+"/statuses/"+review+"?space=PAY", alice, nil) // in use
 	c.do(200, "POST", base+"/issues/"+i+"/transitions", alice, obj{"transition": "To Do"})
 	todo := c.do(200, "GET", base+"/issue-config", owner, nil)["statuses"].([]any)[0].(obj)["id"].(string)

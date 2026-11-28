@@ -72,6 +72,7 @@ const { items, toggle } = model;
         v-else
         :name="row.item!.status.name"
         :category="row.item!.status.category"
+        :color="row.item!.status.color"
         class="max-w-full truncate"
       />
     </div>

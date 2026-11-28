@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// A row's dates: its bar and milestones. An undated row shows where a click
-// would put its bar.
+// A project row's dates: its bar and milestones. An undated project shows where
+// a click would put its bar. Work item rows stay empty.
 import { computed, ref } from 'vue';
 import { parseDay } from '@/domain/projects/calendar';
 import { defaultSpan, isDated, type Row } from '@/domain/projects/timelineRows';
@@ -12,11 +12,13 @@ const props = defineProps<{ row: Row }>();
 const { model, dates, editable } = useTimelineContext();
 const { width, x, px, range } = model;
 const ghost = ref<number | null>(null);
+const isProject = computed(() => props.row.kind === 'project');
+const placeable = computed(() => editable() && isProject.value && !isDated(props.row));
 const milestones = computed(() =>
-  props.row.kind === 'project' ? props.row.project.milestones.filter((m) => m.target_date) : [],
+  isProject.value ? props.row.project.milestones.filter((m) => m.target_date) : [],
 );
 function hover(e: MouseEvent) {
-  if (!editable() || isDated(props.row)) {
+  if (!placeable.value) {
     ghost.value = null;
     return;
   }
@@ -27,7 +29,7 @@ function place() {
   const start = ghost.value;
   if (start === null) return;
   ghost.value = null;
-  dates.save(props.row, start, start + defaultSpan(props.row) - 1);
+  dates.save(props.row, start, start + defaultSpan - 1);
 }
 </script>
 
@@ -35,7 +37,7 @@ function place() {
   <div
     class="relative"
     :style="{ width: `${width}px` }"
-    :class="editable() && !isDated(row) && 'cursor-pointer'"
+    :class="placeable && 'cursor-pointer'"
     @mousemove="hover"
     @mouseleave="ghost = null"
     @click="place"
@@ -44,7 +46,7 @@ function place() {
     <div
       v-else-if="ghost !== null"
       class="pointer-events-none absolute top-2 h-6 rounded-md border border-dashed border-border-bold bg-hover"
-      :style="{ left: `${x(ghost)}px`, width: `${defaultSpan(row) * px}px` }"
+      :style="{ left: `${x(ghost)}px`, width: `${defaultSpan * px}px` }"
     />
     <MilestoneMarker
       v-for="m in milestones"

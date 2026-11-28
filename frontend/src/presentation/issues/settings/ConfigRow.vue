@@ -7,7 +7,7 @@ import { levelNames } from '@/domain/issues/hierarchy';
 import { categoryLabels } from '@/domain/issues/status';
 import type { ConfigKind, IssueType, PriorityDef, StatusDef } from '@/domain/issues/types';
 import PriorityIcon from '../marks/PriorityIcon.vue';
-import StatusPill from '../marks/StatusPill.vue';
+import StatusColorMenu from '../marks/StatusColorMenu.vue';
 import TypeIcon from '../marks/TypeIcon.vue';
 import { useSettings } from './context';
 import ScopeBadge from './ScopeBadge.vue';
@@ -23,6 +23,7 @@ const level = computed(() =>
   'hierarchy_level' in props.row ? props.row.hierarchy_level : undefined,
 );
 const category = computed(() => ('category' in props.row ? props.row.category : undefined));
+const statusColor = computed(() => ('category' in props.row ? props.row.color : null));
 
 const name = ref('');
 // Enter and the blur that follows must save once.
@@ -64,7 +65,14 @@ function remove() {
       @blur="save"
     />
     <template v-else>
-      <StatusPill v-if="kind === 'statuses'" :name="row.name" :category="category" />
+      <StatusColorMenu
+        v-if="kind === 'statuses' && category"
+        :name="row.name"
+        :category="category"
+        :color="statusColor"
+        :disabled="!mine(row)"
+        @pick="(color) => updateRow('statuses', row.id, { color: color ?? '' })"
+      />
       <span v-else class="text-sm text-text">{{ row.name }}</span>
       <span class="flex-1" />
     </template>

@@ -22,3 +22,9 @@ type ConflictError string
 
 func (e ConflictError) Error() string   { return string(e) }
 func (e ConflictError) Is(t error) bool { return t == ErrConflict }
+
+// ForbiddenError is a refusal message safe to show to the caller.
+type ForbiddenError string
+
+func (e ForbiddenError) Error() string   { return string(e) }
+func (e ForbiddenError) Is(t error) bool { return t == ErrForbidden }

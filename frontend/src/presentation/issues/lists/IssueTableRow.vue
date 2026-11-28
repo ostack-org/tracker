@@ -31,14 +31,17 @@ defineProps<{ card: Card }>();
         <ParentChip v-if="card.parent" :parent="card.parent" class="max-w-48 shrink-0" />
       </div>
     </td>
-    <td class="px-3"><StatusPill :name="card.status.name" :category="card.status.category" /></td>
+    <td class="px-3">
+      <StatusPill
+        :name="card.status.name"
+        :category="card.status.category"
+        :color="card.status.color"
+      />
+    </td>
     <td class="px-3">
       <div class="flex items-center gap-2 text-subtle">
         <UiPersonName :person="card.assignee" :size="20" />
       </div>
-    </td>
-    <td class="whitespace-nowrap px-3 text-subtle">
-      {{ card.due_date ? shortDate(card.due_date) : '' }}
     </td>
     <td class="px-3">
       <div v-if="card.priority" class="flex items-center gap-1.5 text-subtle">

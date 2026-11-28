@@ -3,10 +3,13 @@ import { ChevronDown, ChevronRight } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { ago, dateTime, shortDate } from '@/shared/lib/format';
 import StatusSelect from '../marks/StatusSelect.vue';
-import { useDialog, type PlanningSlotProps } from './context';
+import { useDialog, type ItemSlotProps, type PlanningSlotProps } from './context';
 import IssueDetails from './IssueDetails.vue';
 
-defineSlots<{ planning(props: PlanningSlotProps): unknown }>();
+defineSlots<{
+  planning(props: PlanningSlotProps): unknown;
+  agent(props: ItemSlotProps): unknown;
+}>();
 const { work, open } = useDialog();
 const i = computed(() => work.item.value!);
 const canEdit = work.canEdit;
@@ -25,6 +28,7 @@ const fail = (message: string) => {
         :issue-key="i.key"
         :name="i.status.name"
         :category="i.status.category"
+        :color="i.status.color"
         :version="i.version"
         :disabled="!canEdit"
         variant="button"
@@ -44,6 +48,7 @@ const fail = (message: string) => {
       </button>
       <IssueDetails v-if="open.details">
         <template #planning="slot"><slot name="planning" v-bind="slot" /></template>
+        <template #agent="slot"><slot name="agent" v-bind="slot" /></template>
       </IssueDetails>
     </div>
     <div class="mt-2 space-y-0.5 border-t border-border pt-4 text-xs text-subtlest">

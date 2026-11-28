@@ -9,7 +9,6 @@ import (
 	"github.com/google/uuid"
 
 	domain "app/domain/boards"
-	issues "app/domain/issues"
 	spaces "app/domain/spaces"
 	db "app/infrastructure/postgres"
 	"app/infrastructure/postgres/store"
@@ -112,7 +111,7 @@ func (r repository) Columns(ctx context.Context, board uuid.UUID) ([]domain.Colu
 		out[i] = domain.Column{ID: c.ID, Name: c.Name, WipMin: c.WipMin, WipMax: c.WipMax, Statuses: []domain.Status{}}
 		for _, s := range statuses {
 			if s.ColumnID == c.ID {
-				out[i].Statuses = append(out[i].Statuses, domain.Status{ID: s.ID, Name: s.Name, Category: s.Category})
+				out[i].Statuses = append(out[i].Statuses, domain.Status{ID: s.ID, Name: s.Name, Category: s.Category, Color: s.Color})
 			}
 		}
 	}
@@ -123,7 +122,7 @@ func (r repository) Statuses(ctx context.Context, spaceIDs []uuid.UUID) ([]domai
 	rows, err := r.q.BoardStatuses(ctx, spaceIDs)
 	var out []domain.Status
 	for _, s := range rows {
-		out = append(out, domain.Status{ID: s.ID, Name: s.Name, Category: s.Category})
+		out = append(out, domain.Status{ID: s.ID, Name: s.Name, Category: s.Category, Color: s.Color})
 	}
 	return out, err
 }
@@ -176,9 +175,9 @@ func (r repository) Cards(ctx context.Context, q domain.CardQuery) ([]domain.Car
 	out := make([]domain.Card, 0, len(rows))
 	for _, c := range rows {
 		card := domain.Card{ID: c.ID, Key: c.Key, Title: c.Title, Type: c.TypeName, HierarchyLevel: c.HierarchyLevel,
-			Status:   domain.Status{ID: c.StatusID, Name: c.StatusName, Category: c.StatusCategory},
+			Status:   domain.Status{ID: c.StatusID, Name: c.StatusName, Category: c.StatusCategory, Color: c.StatusColor},
 			Priority: c.PriorityName, PriorityColor: c.PriorityColor, Assignee: spaces.PersonOf(c.AssigneeID, c.AssigneeName),
-			SprintID: c.SprintID, StartDate: issues.Date(c.StartDate), DueDate: issues.Date(c.DueDate), Rank: c.Rank,
+			SprintID: c.SprintID, Rank: c.Rank,
 			Version: c.Version, CreatedAt: c.CreatedAt, UpdatedAt: c.UpdatedAt, ResolvedAt: c.ResolvedAt}
 		if c.ParentNumber != nil {
 			card.Parent = &domain.ParentRef{Key: deref(c.ParentSpaceKey) + "-" + strconv.FormatInt(*c.ParentNumber, 10), Title: deref(c.ParentTitle)}

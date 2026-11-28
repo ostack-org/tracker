@@ -1,5 +1,6 @@
 import type { Person } from '@/shared/domain/person';
 import type { Level } from '@/shared/domain/permission';
+import type { PaletteColor } from '@/shared/domain/palette';
 import type { PlanRef, Ref } from '@/shared/domain/reference';
 
 export type Category = 'todo' | 'in_progress' | 'done';
@@ -7,6 +8,8 @@ export interface Status {
   id: string;
   name: string;
   category: Category;
+  /** The status's own colour; without one it shows in its category's. */
+  color?: PaletteColor | null;
 }
 export interface IssueSummary {
   key: string;
@@ -14,6 +17,7 @@ export interface IssueSummary {
   type?: string;
   status?: string;
   status_category?: Category;
+  status_color?: PaletteColor | null;
   priority?: string | null;
   assignee?: Person | null;
   updated_at?: string;
@@ -37,15 +41,11 @@ export interface Issue {
   labels: string[];
   project: PlanRef | null;
   milestone: Ref | null;
-  start_date: string | null;
-  due_date: string | null;
   version: number;
   created_at: string;
   updated_at: string;
   resolved_at: string | null;
   permission: Level;
-  votes: number;
-  voted: boolean;
   watchers: number;
   watching: boolean;
   fields: Record<string, FieldValue>;
@@ -58,8 +58,6 @@ export interface NewIssue {
   parent?: string;
   assignee_id?: string;
   labels?: string[];
-  start_date?: string;
-  due_date?: string;
   fields?: Record<string, FieldValue>;
 }
 
@@ -77,8 +75,6 @@ export interface Card {
   assignee: Person | null;
   parent: { key: string; title: string } | null;
   sprint_id: string | null;
-  start_date: string | null;
-  due_date: string | null;
   rank: string;
   version: number;
   created_at: string;
@@ -121,12 +117,16 @@ export interface Transition {
   id: string;
   name: string;
   to_status: Status;
+  /** The move needs a comment saying why. */
+  comment_required?: boolean;
 }
 
 export interface Comment {
   id: string;
   parent_id?: string;
   author: Person | null;
+  /** The author's coding agent that wrote it, such as claude_code. */
+  agent?: string;
   body: string;
   visibility?: { type: string; value: string };
   created_at: string;
@@ -141,6 +141,7 @@ export interface Link {
   title: string;
   status: string;
   status_category: Category;
+  status_color?: PaletteColor | null;
 }
 export interface RemoteLink {
   id: string;
@@ -170,6 +171,7 @@ export interface StatusDef {
   name: string;
   description: string | null;
   category: Category;
+  color: PaletteColor | null;
   space_specific: boolean;
 }
 export interface PriorityDef {
@@ -201,6 +203,8 @@ export interface Criteria {
 export interface HistoryEntry {
   at: string;
   actor: Person | null;
+  /** The actor's coding agent that made the edit, such as claude_code. */
+  agent?: string;
   changes: { field: string; from?: string; to?: string }[];
 }
 export interface SearchResult {

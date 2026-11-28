@@ -616,9 +616,9 @@ func (q *Queries) ProjectInitiatives(ctx context.Context, ids []uuid.UUID) ([]Pr
 
 const projectItems = `-- name: ProjectItems :many
 SELECT i.id, (s.key || '-' || i.issue_number)::text AS key, s.key AS space_key, i.title,
-  t.name AS type_name, t.hierarchy_level, i.status_id, st.name AS status_name, st.category AS status_category,
+  t.name AS type_name, t.hierarchy_level, i.status_id, st.name AS status_name, st.category AS status_category, st.color AS status_color,
   p.name AS priority_name, i.assignee_id, au.display_name AS assignee_name,
-  i.parent_id, i.milestone_id, i.start_date, i.due_date
+  i.parent_id, i.milestone_id
 FROM issues i
 JOIN spaces s ON s.id = i.space_id
 JOIN issue_types t ON t.id = i.type_id
@@ -639,13 +639,12 @@ type ProjectItemsRow struct {
 	StatusID       uuid.UUID  `json:"status_id"`
 	StatusName     string     `json:"status_name"`
 	StatusCategory string     `json:"status_category"`
+	StatusColor    *string    `json:"status_color"`
 	PriorityName   *string    `json:"priority_name"`
 	AssigneeID     *uuid.UUID `json:"assignee_id"`
 	AssigneeName   *string    `json:"assignee_name"`
 	ParentID       *uuid.UUID `json:"parent_id"`
 	MilestoneID    *uuid.UUID `json:"milestone_id"`
-	StartDate      *time.Time `json:"start_date"`
-	DueDate        *time.Time `json:"due_date"`
 }
 
 func (q *Queries) ProjectItems(ctx context.Context, projectID *uuid.UUID) ([]ProjectItemsRow, error) {
@@ -667,13 +666,12 @@ func (q *Queries) ProjectItems(ctx context.Context, projectID *uuid.UUID) ([]Pro
 			&i.StatusID,
 			&i.StatusName,
 			&i.StatusCategory,
+			&i.StatusColor,
 			&i.PriorityName,
 			&i.AssigneeID,
 			&i.AssigneeName,
 			&i.ParentID,
 			&i.MilestoneID,
-			&i.StartDate,
-			&i.DueDate,
 		); err != nil {
 			return nil, err
 		}

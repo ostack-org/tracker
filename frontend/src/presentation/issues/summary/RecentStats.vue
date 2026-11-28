@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { CalendarClock, CircleCheck, FilePlus2, Pencil } from 'lucide-vue-next';
+import { CircleCheck, FilePlus2, Pencil } from 'lucide-vue-next';
 import { recentActivity } from '@/domain/issues/summary';
 import type { Card } from '@/domain/issues/types';
 
@@ -12,13 +12,12 @@ const stats = computed(() => {
     { icon: CircleCheck, n: n.completed, label: 'completed', hint: 'in the last 7 days' },
     { icon: Pencil, n: n.updated, label: 'updated', hint: 'in the last 7 days' },
     { icon: FilePlus2, n: n.created, label: 'created', hint: 'in the last 7 days' },
-    { icon: CalendarClock, n: n.dueSoon, label: 'due soon', hint: 'in the next 7 days' },
   ];
 });
 </script>
 
 <template>
-  <div class="mb-4 grid grid-cols-4 gap-4 max-lg:grid-cols-2 max-sm:grid-cols-1">
+  <div class="mb-4 grid grid-cols-3 gap-4 max-lg:grid-cols-2 max-sm:grid-cols-1">
     <div
       v-for="s in stats"
       :key="s.label"

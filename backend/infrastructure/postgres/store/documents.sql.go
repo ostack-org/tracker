@@ -97,6 +97,35 @@ func (q *Queries) DeleteDocument(ctx context.Context, arg DeleteDocumentParams) 
 	return result.RowsAffected(), nil
 }
 
+const findDocument = `-- name: FindDocument :one
+SELECT d.id, s.key AS space_key, d.title, d.updated_at, d.updated_by, u.display_name AS updated_by_name
+FROM documents d JOIN spaces s ON s.id = d.space_id LEFT JOIN users u ON u.id = d.updated_by
+WHERE d.id = $1
+`
+
+type FindDocumentRow struct {
+	ID            uuid.UUID  `json:"id"`
+	SpaceKey      string     `json:"space_key"`
+	Title         string     `json:"title"`
+	UpdatedAt     time.Time  `json:"updated_at"`
+	UpdatedBy     *uuid.UUID `json:"updated_by"`
+	UpdatedByName *string    `json:"updated_by_name"`
+}
+
+func (q *Queries) FindDocument(ctx context.Context, id uuid.UUID) (FindDocumentRow, error) {
+	row := q.db.QueryRow(ctx, findDocument, id)
+	var i FindDocumentRow
+	err := row.Scan(
+		&i.ID,
+		&i.SpaceKey,
+		&i.Title,
+		&i.UpdatedAt,
+		&i.UpdatedBy,
+		&i.UpdatedByName,
+	)
+	return i, err
+}
+
 const getDocument = `-- name: GetDocument :one
 SELECT d.id, d.space_id, d.group_id, d.title, d.body_md, d.position, d.version, d.created_at, d.updated_at,
        d.created_by, c.display_name AS created_by_name, d.updated_by, u.display_name AS updated_by_name
@@ -209,6 +238,67 @@ func (q *Queries) ListDocuments(ctx context.Context, spaceID uuid.UUID) ([]ListD
 			&i.UpdatedAt,
 			&i.UpdatedBy,
 			&i.UpdatedByName,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const searchDocuments = `-- name: SearchDocuments :many
+WITH q AS (SELECT app_recall_query($1::text) AS tsq)
+SELECT d.id, s.key AS space_key, d.title, d.updated_at, d.updated_by, u.display_name AS updated_by_name,
+  ts_headline('english', d.body_md, q.tsq,
+    'StartSel="", StopSel="", MaxWords=40, MinWords=15, MaxFragments=2, FragmentDelimiter=" … "')::text AS excerpt,
+  (ts_rank(d.tsv, q.tsq) + word_similarity($1::text, d.title))::float8 AS score
+FROM documents d CROSS JOIN q JOIN spaces s ON s.id = d.space_id LEFT JOIN users u ON u.id = d.updated_by
+WHERE (d.tsv @@ q.tsq OR $1::text <% d.title)
+  AND ($2::uuid IS NULL OR d.space_id = $2)
+ORDER BY score DESC, d.updated_at DESC
+LIMIT $3
+`
+
+type SearchDocumentsParams struct {
+	Query string     `json:"query"`
+	Space *uuid.UUID `json:"space"`
+	Lim   int32      `json:"lim"`
+}
+
+type SearchDocumentsRow struct {
+	ID            uuid.UUID  `json:"id"`
+	SpaceKey      string     `json:"space_key"`
+	Title         string     `json:"title"`
+	UpdatedAt     time.Time  `json:"updated_at"`
+	UpdatedBy     *uuid.UUID `json:"updated_by"`
+	UpdatedByName *string    `json:"updated_by_name"`
+	Excerpt       string     `json:"excerpt"`
+	Score         float64    `json:"score"`
+}
+
+// Full text over title and body (any of the question's words, ranked by how
+// many it shares), trigrams over the title for near spellings.
+func (q *Queries) SearchDocuments(ctx context.Context, arg SearchDocumentsParams) ([]SearchDocumentsRow, error) {
+	rows, err := q.db.Query(ctx, searchDocuments, arg.Query, arg.Space, arg.Lim)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []SearchDocumentsRow
+	for rows.Next() {
+		var i SearchDocumentsRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.SpaceKey,
+			&i.Title,
+			&i.UpdatedAt,
+			&i.UpdatedBy,
+			&i.UpdatedByName,
+			&i.Excerpt,
+			&i.Score,
 		); err != nil {
 			return nil, err
 		}

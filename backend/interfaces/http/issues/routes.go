@@ -30,6 +30,13 @@ func Routes(mux *http.ServeMux, guard *identityhttp.Guard, svc *application.Serv
 		mux.Handle("PATCH "+org+path+"/{id}", scoped("spaces:write", crud[1]))
 		mux.Handle("DELETE "+org+path+"/{id}", scoped("spaces:write", crud[2]))
 	}
+	wf := crud(svc.CreateWorkflow, svc.SaveWorkflow, svc.DeleteWorkflow)
+	mux.Handle("GET "+org+"/workflows", scoped("issues:read", h.workflows))
+	mux.Handle("POST "+org+"/workflows", scoped("spaces:write", wf[0]))
+	mux.Handle("PUT "+org+"/workflows/{id}", scoped("spaces:write", wf[1]))
+	mux.Handle("DELETE "+org+"/workflows/{id}", scoped("spaces:write", wf[2]))
+	mux.Handle("POST "+org+"/workflows/{id}/default", scoped("spaces:write", h.setDefaultWorkflow))
+	mux.Handle("PUT "+org+"/spaces/{key}/workflow-scheme", scoped("spaces:write", h.setWorkflowScheme))
 	mux.Handle("GET "+org+"/field-layout", scoped("issues:read", h.layout))
 	mux.Handle("PUT "+org+"/field-layout", scoped("spaces:write", h.setLayout))
 	mux.Handle("DELETE "+org+"/field-layout", scoped("spaces:write", h.resetLayout))
@@ -57,8 +64,6 @@ func Routes(mux *http.ServeMux, guard *identityhttp.Guard, svc *application.Serv
 	mux.Handle("PATCH "+issue+"/comments/{id}", scoped("issues:write", h.updateComment))
 	mux.Handle("DELETE "+issue+"/comments/{id}", scoped("issues:write", h.deleteComment))
 
-	mux.Handle("PUT "+issue+"/vote", scoped("issues:write", h.vote(true)))
-	mux.Handle("DELETE "+issue+"/vote", scoped("issues:write", h.vote(false)))
 	mux.Handle("GET "+issue+"/watchers", scoped("issues:read", h.watchers))
 	mux.Handle("PUT "+issue+"/watchers", scoped("issues:write", h.watch(true)))
 	mux.Handle("DELETE "+issue+"/watchers", scoped("issues:write", h.watch(false)))

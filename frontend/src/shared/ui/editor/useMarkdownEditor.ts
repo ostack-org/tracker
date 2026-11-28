@@ -16,6 +16,10 @@ interface Events {
   change: (value: string) => void;
   focus: () => void;
   blur: () => void;
+  /** Ctrl+Enter (or Cmd+Enter), as when posting a comment. */
+  submit: () => void;
+  /** Escape. */
+  cancel: () => void;
 }
 
 export function useMarkdownEditor(props: Options, on: Events) {
@@ -37,8 +41,12 @@ export function useMarkdownEditor(props: Options, on: Events) {
     editorProps: {
       attributes: { class: 'rich-text', 'aria-multiline': 'true', role: 'textbox' },
       handleKeyDown: (_view, e) => {
-        // Esc and Ctrl+Enter just leave the editor; leaving is what saves.
-        if (e.key === 'Escape' || (e.key === 'Enter' && (e.metaKey || e.ctrlKey))) {
+        // Esc and Ctrl+Enter leave the editor, where leaving is what saves; a
+        // form that saves on its own hears them as submit and cancel.
+        const submit = e.key === 'Enter' && (e.metaKey || e.ctrlKey);
+        if (submit || e.key === 'Escape') {
+          if (submit) on.submit();
+          else on.cancel();
           editor.value?.commands.blur();
           return true;
         }

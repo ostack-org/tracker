@@ -51,9 +51,16 @@ func (g *Guard) principal(next PrincipalHandler) http.Handler {
 		if err != nil {
 			return err
 		}
+		if !p.IsSession() {
+			p.Agent = identity.Agent(r.Header.Get(AgentHeader))
+		}
 		return next(w, r, p)
 	})
 }
+
+// AgentHeader names the coding agent that uses an API token, so what it does
+// is shown as that agent's work on the token owner's behalf.
+const AgentHeader = "X-Agent"
 
 func (g *Guard) session(next PrincipalHandler) http.Handler {
 	return g.principal(func(w http.ResponseWriter, r *http.Request, p identity.Principal) error {

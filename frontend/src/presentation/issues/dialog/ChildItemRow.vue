@@ -39,6 +39,7 @@ const fail = (message: string) => {
         :issue-key="child.key"
         :name="child.status ?? ''"
         :category="child.status_category"
+        :color="child.status_color"
         :disabled="!canEdit"
         @error="fail"
         @changed="work.refresh()"

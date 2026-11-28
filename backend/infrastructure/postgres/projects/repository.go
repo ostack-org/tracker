@@ -97,9 +97,9 @@ func (r repository) Items(ctx context.Context, project uuid.UUID) ([]domain.Item
 	for _, i := range rows {
 		out = append(out, domain.Item{
 			ID: i.ID, Key: i.Key, Space: i.SpaceKey, Title: i.Title, Type: i.TypeName, HierarchyLevel: i.HierarchyLevel,
-			Status:   issues.Status{ID: i.StatusID, Name: i.StatusName, Category: i.StatusCategory},
+			Status:   issues.Status{ID: i.StatusID, Name: i.StatusName, Category: i.StatusCategory, Color: i.StatusColor},
 			Priority: i.PriorityName, Assignee: spaces.PersonOf(i.AssigneeID, i.AssigneeName),
-			ParentID: i.ParentID, MilestoneID: i.MilestoneID, StartDate: issues.Date(i.StartDate), DueDate: issues.Date(i.DueDate),
+			ParentID: i.ParentID, MilestoneID: i.MilestoneID,
 		})
 	}
 	return out, err

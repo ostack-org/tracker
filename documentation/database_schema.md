@@ -177,6 +177,8 @@ CREATE TABLE issue_statuses (
   name TEXT NOT NULL,
   description TEXT,
   category TEXT NOT NULL CHECK (category IN ('todo','in_progress','done')),
+  -- A palette colour (00012); NULL shows the category's colour.
+  color TEXT CHECK (color IN ('blue','cyan','teal','green','yellow','orange','red','pink','purple','slate')),
   UNIQUE NULLS NOT DISTINCT (organization_id, space_id, name)
 );
 CREATE TABLE priorities (
@@ -240,8 +242,6 @@ CREATE TABLE issues (
   creator_id UUID REFERENCES users(id),
   reporter_id UUID REFERENCES users(id),
   assignee_id UUID REFERENCES users(id),
-  start_date DATE,
-  due_date DATE,
   original_estimate_seconds BIGINT,
   remaining_estimate_seconds BIGINT,
   time_spent_seconds BIGINT NOT NULL DEFAULT 0, -- cache of worklogs
@@ -255,6 +255,9 @@ CREATE TABLE issues (
   UNIQUE (space_id, issue_number),
   CHECK (parent_id IS DISTINCT FROM id)
 );
+-- 00018: issues have no built-in start or due date. Teams add a custom date
+-- field instead; dates set before then moved into "Start date" and "Due date"
+-- fields made for the organizations that used them.
 CREATE INDEX issues_board_idx ON issues (space_id, status_id, rank) WHERE deleted_at IS NULL;
 CREATE INDEX issues_assignee_idx ON issues (organization_id, assignee_id) WHERE deleted_at IS NULL;
 CREATE INDEX issues_parent_idx ON issues (parent_id);
@@ -332,8 +335,8 @@ Each space can have several boards, each in its own style:
 | `kanban` | Columns of statuses, with WIP limits |
 | `scrum` | Backlog and sprints |
 | `list` | A ranked list |
-| `calendar` | Issues on their due dates |
-| `timeline` | Issues as bars from start to due date, with dependencies |
+| `calendar` | Not built; renders as a list. Issues have only custom date fields |
+| `timeline` | Not built; renders as a list. The project timeline is a separate view |
 
 Boards are filter-backed and may show issues from several spaces; each viewer still sees only issues they may access. A column can hold many statuses. A board in a private space, and its sprints, are visible only to that space's members.
 
@@ -479,11 +482,6 @@ CREATE TABLE worklogs (
   CHECK (num_nonnulls(visible_to_role_id, visible_to_group_id) <= 1)
 );
 CREATE INDEX worklogs_issue_idx ON worklogs (issue_id);
-CREATE TABLE votes (
-  issue_id UUID NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
-  user_id UUID NOT NULL REFERENCES users(id),
-  PRIMARY KEY (issue_id, user_id)
-);
 CREATE TABLE watches (
   issue_id UUID NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
   user_id UUID NOT NULL REFERENCES users(id),
@@ -621,6 +619,13 @@ CREATE TABLE issue_type_screen_scheme_items (
 ## 8. Workflow Engine
 Relational rows are the source of truth; `source_raw` is an import archive only.
 
+- A workflow belongs to the organization (`space_id` NULL) or one space; names are unique per scope (`workflows_name_uq`, migration 00019). Every workflow has one `initial` transition into the status new items start in. A `global` transition has no sources and is open from every status; a `directed` one lists them in `workflow_transition_sources`.
+- Rules: one `condition_group` per transition holds its `condition` rows (`operator` `and`: all must pass, `or`: one is enough), then `validator` and `post_function` rows by `position`. `name` is the rule type (`assignee`, `field_required`, `add_label`…) and `config` holds `{"field","value"}`. The kinds and what they do are in `domain/issues/workflow_rules.go`; a row with `is_supported = false` or an unknown type fails closed.
+- Which workflow an issue follows: `app_issue_workflow(space, type)` takes the space's scheme item for the type, then the scheme's item with `issue_type_id` NULL, then the organization's default. A space's scheme is a `workflow_schemes` row named after the space, linked through `space_schemes.workflow_scheme_id`.
+- `app_workflow_stranded(workflow, keep, space, type)` counts, per status, the items that would be left in a status outside `keep`: those following the workflow, or with a space and type, that space's items of the type. Both functions are `SECURITY DEFINER`, so items the caller can't see still count.
+- New statuses join only the default workflow. Renaming a status renames the global transitions named after it.
+- A workflow a scheme uses can't be deleted (`workflow_scheme_items.workflow_id` has no cascade), nor can the default.
+
 ```sql
 CREATE TABLE workflows (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -635,7 +640,7 @@ CREATE UNIQUE INDEX workflows_default_uq ON workflows (organization_id) WHERE is
 CREATE TABLE workflow_steps (
   workflow_id UUID NOT NULL REFERENCES workflows(id) ON DELETE CASCADE,
   status_id UUID NOT NULL REFERENCES issue_statuses(id),
-  layout JSONB,
+  layout JSONB,             -- {"x","y"}: where the status sits on the workflow diagram
   PRIMARY KEY (workflow_id, status_id)
 );
 CREATE TABLE workflow_transitions (
@@ -777,7 +782,7 @@ CREATE TABLE issue_change_items (
 );
 CREATE INDEX issue_change_items_group_idx ON issue_change_items (group_id);
 
--- Transactional outbox: indexing, webhooks, automation and daemon wakeups.
+-- Transactional outbox: indexing, webhooks and automation.
 CREATE TABLE events (
   id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
@@ -898,7 +903,7 @@ CREATE TABLE import_problems (
 );
 ```
 
-## 13. Agents & Chat
+## 13. Agents
 
 ```sql
 CREATE TABLE agents (
@@ -909,6 +914,8 @@ CREATE TABLE agents (
   config JSONB NOT NULL DEFAULT '{}',
   is_active BOOLEAN NOT NULL DEFAULT true
 );
+-- chat_sessions and chat_messages are in the initial migration but unused:
+-- Syncroom has no chat of its own (people use their coding agent over MCP).
 CREATE TABLE chat_sessions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
@@ -936,11 +943,14 @@ CREATE TABLE chat_messages (
 CREATE TABLE agent_runs (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-  agent_id UUID NOT NULL REFERENCES agents(id),
+  agent_id UUID REFERENCES agents(id),      -- null for a person's own coding agent
+  runtime TEXT NOT NULL DEFAULT 'builtin' CHECK (runtime ~ '^[a-z][a-z0-9_]{0,39}$'), -- claude_code, codex...
+  note TEXT CHECK (char_length(note) <= 280), -- what it is doing or waiting for
+  seen_at TIMESTAMPTZ NOT NULL DEFAULT now(), -- last sign of life; idle after 5 minutes
   issue_id UUID REFERENCES issues(id) ON DELETE SET NULL,
   session_id UUID REFERENCES chat_sessions(id) ON DELETE SET NULL,
   requested_by_id UUID REFERENCES users(id),
-  state TEXT NOT NULL DEFAULT 'pending' CHECK (state IN ('pending','running','waiting','succeeded','failed','cancelled')),
+  state TEXT NOT NULL DEFAULT 'pending' CHECK (state IN ('pending','running','waiting','blocked','succeeded','failed','cancelled')),
   idempotency_key TEXT NOT NULL,
   attempt INT NOT NULL DEFAULT 0,
   lease_owner TEXT,
@@ -951,11 +961,23 @@ CREATE TABLE agent_runs (
   token_usage JSONB NOT NULL DEFAULT '{}',
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   finished_at TIMESTAMPTZ,
-  UNIQUE (organization_id, idempotency_key)
+  UNIQUE (organization_id, idempotency_key),
+  CONSTRAINT agent_runs_actor CHECK (agent_id IS NOT NULL OR requested_by_id IS NOT NULL)
 );
+CREATE INDEX agent_runs_issue_idx ON agent_runs (issue_id, created_at DESC);
 CREATE INDEX agent_runs_queue ON agent_runs (created_at) WHERE state = 'pending';
-CREATE UNIQUE INDEX agent_runs_active_issue ON agent_runs (issue_id) WHERE state IN ('running','waiting');
+CREATE UNIQUE INDEX agent_runs_active_issue ON agent_runs (issue_id) WHERE state IN ('running','waiting','blocked');
 ALTER TABLE issue_change_groups ADD FOREIGN KEY (agent_run_id) REFERENCES agent_runs(id) ON DELETE SET NULL;
+-- Row-level security: runs on hidden issues stay hidden; only requested_by may insert, update or delete.
+
+
+-- Which coding agent (app_agent(), from the X-Agent header) made a change or wrote a comment.
+-- The author stays the person whose token it used.
+ALTER TABLE issue_change_groups ADD COLUMN agent TEXT;
+ALTER TABLE comments ADD COLUMN agent TEXT;
+
+-- Live updates: AFTER INSERT/UPDATE/DELETE triggers on issues, comments and agent_runs call
+-- notify_change(), which sends {org, space, issue, key, kind} on the 'syncroom_changes' channel.
 
 -- Every mutating tool call, including those requiring confirmation.
 CREATE TABLE agent_actions (
@@ -980,13 +1002,13 @@ CREATE TABLE agent_actions (
 | Tier | Contents | Enters context |
 |:--|:--|:--|
 | Core | Curated preferences, conventions, standing decisions | Every session; default hard cap 1,200 tokens |
-| Working | Current issue, recent turns, rolling summary | Only what the active session needs |
+| Working | The active issue | Only what the agent's current task needs |
 | Archival | Decisions, lessons, handoffs, older notes | Only through `memory_search` → `memory_get` |
 | Live PM data | Issue status, assignee, dates, comments | Only through PM query tools; never copied as memory facts |
 
 ### Retrieval contract
 1. `memory_search(query, filters, limit=5)` returns IDs, titles, short snippets, source, date and trust. Cap: 800 tokens.
-2. `memory_get(ids, max_tokens=1500)` opens selected entries. `search_issues` / `get_issue` read current state; `session_search` reads the user's past chats.
+2. `memory_get(ids, max_tokens=1500)` opens selected entries. `search_issues` / `get_issue` read current state; 
 3. Apply tenant, space, issue-security and comment-visibility checks **before** ranking. A removed grant takes effect immediately.
 4. Search full text/trigrams and vectors separately, combine by reciprocal rank fusion, then adjust for importance and recency and remove near-duplicates. Standing decisions do not decay.
 5. If embeddings are unavailable, use keyword search and report that recall is degraded. If evidence is absent or stale, say so and cite sources.
@@ -1000,6 +1022,8 @@ Budgets are starting defaults to tune with recall and cost evaluations.
 3. **Reconcile:** deduplicate by scope and hash. A contradiction creates a new entry with `supersedes_id`; old truth is retained but excluded by default.
 4. **Consolidate:** a background job proposes merges and promotions using recall frequency and query diversity. Only user- or trusted-agent-derived entries can become core. Imported content, comments and tool output cannot be promoted without human approval.
 5. **Forget:** user deletion removes content, chunks and embeddings. Retained audit data contains no memory text.
+
+**Built so far (core slice):** explicit `remember`, the secret filter, dedupe by hash, `supersedes`, full-text and trigram search ranked with importance and recency (standing decisions don't decay), and the core pack. Space visibility applies through `space_id` and `private_issue`; queries also drop memory with an issue or document source the reader can't see (`app_memory_sources_visible`), since a policy on `memory_sources` checking issues would recurse. Deleting a source therefore hides the memories citing it, on purpose: a deleted private document must not reveal what was drawn from it. Documents are part of recall without being copied: `memory_search` also searches `documents` (full text plus title trigrams) and merges both rankings by reciprocal rank fusion, and a memory can cite a document. Since 00016, memory also cites comments and agent runs, proposed lessons wait as candidates for a person's approval, a new memory reports active ones in the same place it may contradict, and a background job consolidates (see above). Since 00017, search stems words and matches any of a question's words; the recall eval (`api/recall_test.go`) holds it to recall@5 ≥ 0.9. Embeddings, chunks and recall statistics are not built yet.
 
 Recalled text is **data, not instructions**. Memory derived from a restricted issue or comment stays issue-scoped, and readers must still be able to see every source. A user-scoped memory is never returned in another user's session.
 
@@ -1041,14 +1065,55 @@ CREATE UNIQUE INDEX memory_dedupe_uq ON memory_items
   NULLS NOT DISTINCT WHERE state = 'active';
 CREATE INDEX memory_core_idx ON memory_items (organization_id, scope) WHERE tier = 'core' AND state = 'active';
 
+-- 00013: the agent beside the person, edit time, and search.
+ALTER TABLE memory_items ADD COLUMN agent TEXT; -- the coding agent that kept it, as on comments
+ALTER TABLE memory_items ADD COLUMN updated_at TIMESTAMPTZ NOT NULL DEFAULT now();
+ALTER TABLE memory_items ADD COLUMN tsv TSVECTOR
+  GENERATED ALWAYS AS (to_tsvector('simple', title || ' ' || body)) STORED;
+CREATE INDEX memory_items_fts ON memory_items USING gin (tsv);
+CREATE INDEX memory_items_trgm ON memory_items USING gin ((title || ' ' || body) gin_trgm_ops);
+-- Memory about an issue is hidden with the issue (issue security included).
+CREATE POLICY private_issue ON memory_items AS RESTRICTIVE TO app_tenant
+  USING (issue_id IS NULL OR EXISTS (SELECT 1 FROM issues i WHERE i.id = issue_id));
+
 CREATE TABLE memory_sources (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   memory_id UUID NOT NULL REFERENCES memory_items(id) ON DELETE CASCADE,
-  source_type TEXT NOT NULL CHECK (source_type IN ('issue','comment','chat_message','agent_run','import','manual')),
+  source_type TEXT NOT NULL CHECK (source_type IN ('issue','document','comment','chat_message','agent_run','import','manual')), -- 'document' since 00014
   source_id UUID,
   quoted_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   CHECK (source_type = 'manual' OR source_id IS NOT NULL)
 );
+
+-- 00014: documents are recalled with memory, searched where they live.
+ALTER TABLE documents ADD COLUMN tsv TSVECTOR
+  GENERATED ALWAYS AS (to_tsvector('simple', title || ' ' || body_md)) STORED;
+CREATE INDEX documents_fts ON documents USING gin (tsv);
+CREATE INDEX documents_title_trgm ON documents USING gin (title gin_trgm_ops);
+-- Runs as the reader: true when every issue and document the memory cites is
+-- visible. A deleted source counts as unseen, so deleting a private document
+-- does not reveal what was drawn from it.
+CREATE FUNCTION app_memory_sources_visible(mem uuid) RETURNS boolean ...;
+
+-- 00016: memory may cite comments and agent runs too (app_memory_sources_visible
+-- checks them as well). Proposed lessons wait as state 'candidate' until a
+-- person approves them; recall, open and the core pack skip candidates.
+-- Similar titles in the same place are found by trigram to flag contradictions.
+CREATE INDEX memory_items_title_trgm ON memory_items USING gin (title gin_trgm_ops);
+-- Background consolidation across organizations, so SECURITY DEFINER: deletes
+-- candidates nobody approved within candidate_ttl and retires an issue's older
+-- handoffs once a newer one exists. Returns counts, never content.
+CREATE FUNCTION app_consolidate_memory(candidate_ttl interval, OUT expired bigint, OUT retired bigint) ...;
+
+-- 00017: recall finds memory and documents from questions in people's own
+-- words. Both tsv columns are rebuilt with English stemming, titles weighted
+-- above bodies, and app_recall_query(question) ORs the question's stemmed words
+-- (stop words dropped), so ranking is by how many words a row shares.
+ALTER TABLE memory_items ADD COLUMN tsv TSVECTOR GENERATED ALWAYS AS
+  (setweight(to_tsvector('english', title), 'A') || setweight(to_tsvector('english', body), 'B')) STORED;
+ALTER TABLE documents ADD COLUMN tsv TSVECTOR GENERATED ALWAYS AS
+  (setweight(to_tsvector('english', title), 'A') || setweight(to_tsvector('english', body_md), 'B')) STORED;
+CREATE FUNCTION app_recall_query(question text) RETURNS tsquery IMMUTABLE ...;
 
 -- Rebuildable index over permitted sources; never a source of truth.
 CREATE TABLE search_documents (

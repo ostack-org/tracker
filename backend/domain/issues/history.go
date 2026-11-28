@@ -49,6 +49,7 @@ type HistoryItem struct {
 type HistoryEntry struct {
 	At      time.Time      `json:"at"`
 	Actor   *spaces.Person `json:"actor"`
+	Agent   string         `json:"agent,omitempty"` // the actor's coding agent that made the edit
 	Changes []HistoryItem  `json:"changes"`
 }
 
@@ -57,6 +58,7 @@ type HistoryRow struct {
 	Group uuid.UUID
 	At    time.Time
 	Actor *spaces.Person
+	Agent string
 	HistoryItem
 }
 
@@ -66,7 +68,7 @@ func History(rows []HistoryRow) []HistoryEntry {
 	var last uuid.UUID
 	for _, r := range rows {
 		if r.Group != last || len(out) == 0 {
-			out = append(out, HistoryEntry{At: r.At, Actor: r.Actor})
+			out = append(out, HistoryEntry{At: r.At, Actor: r.Actor, Agent: r.Agent})
 			last = r.Group
 		}
 		e := &out[len(out)-1]

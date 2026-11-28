@@ -24,7 +24,7 @@ watch(
 <template>
   <form
     v-if="adding"
-    class="flex h-10 items-center gap-2 bg-input pl-3 pr-2 shadow-[inset_0_0_0_1px_var(--focus)]"
+    class="flex h-10 items-center gap-2 bg-input pl-3 pr-2"
     :class="{ 'border-t border-border': divided }"
     @submit.prevent="submit"
   >
@@ -36,7 +36,6 @@ watch(
       placeholder="What needs to be done?"
       :aria-label="`New ${kind.noun} summary`"
       class="h-full min-w-0 flex-1 bg-transparent text-sm text-text outline-none placeholder:text-subtlest"
-      style="outline: none"
       @keydown.esc.stop.prevent="cancel"
       @blur="leave"
     />

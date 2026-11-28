@@ -11,7 +11,7 @@ import { fieldPayload, type FieldDraft } from '@/domain/issues/fieldDraft';
 import { defaultScale } from '@/domain/issues/scales';
 import type { ConfigKind, LayoutItem } from '@/domain/issues/types';
 import { configApi } from '@/infrastructure/api/issues/configApi';
-import { workConfigChanged } from './events';
+import { announceWorkConfigChange } from './events';
 import { useIssueConfig, useLayout } from './queries';
 
 export type WorkSettings = ReturnType<typeof useWorkSettings>;
@@ -36,11 +36,7 @@ export function useWorkSettings(org: () => string, space: () => string | undefin
     error.value = '';
     try {
       await change();
-      const refreshed = Promise.all(
-        ['issue-config', 'layout', 'issue'].map((k) => qc.invalidateQueries({ queryKey: [k] })),
-      );
-      workConfigChanged.publish(qc);
-      await refreshed;
+      await announceWorkConfigChange(qc);
       return true;
     } catch (e) {
       error.value = errorMessage(e, 'Something went wrong.');
@@ -56,6 +52,7 @@ export function useWorkSettings(org: () => string, space: () => string | undefin
     canWrite,
     mine,
     error,
+    act,
     saveLayout: (items: LayoutItem[]) => act(() => configApi.saveLayout(org(), space(), items)),
     resetLayout: () => act(() => configApi.resetLayout(org(), space())),
     saveField(draft: FieldDraft) {

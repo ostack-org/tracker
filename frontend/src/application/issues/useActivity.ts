@@ -1,5 +1,5 @@
-import { computed, ref } from 'vue';
-import { mergeActivity, type ActivityTab } from '@/domain/issues/activity';
+import { computed, ref, watch } from 'vue';
+import { latestAgent, mergeActivity, type ActivityTab } from '@/domain/issues/activity';
 import { issueApi } from '@/infrastructure/api/issues/issueApi';
 import { useHistory } from './queries';
 import type { WorkItemContext } from './useWorkItem';
@@ -22,5 +22,13 @@ export function useActivity(work: WorkItemContext) {
   const entries = computed(() =>
     mergeActivity(tab.value, work.queries.comments.data.value ?? [], history.data.value ?? []),
   );
-  return { tab, body, writing, add, remove, submit, entries };
+  /** The agent whose tab shows, once one has worked on the item. */
+  const agent = computed(() =>
+    latestAgent(work.queries.comments.data.value ?? [], history.data.value ?? []),
+  );
+  // The agent's tab shows only with something in it; without, back to comments.
+  watch(agent, (a) => {
+    if (!a && tab.value === 'agent') tab.value = 'comments';
+  });
+  return { tab, body, writing, add, remove, submit, entries, agent };
 }

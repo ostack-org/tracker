@@ -5,19 +5,12 @@ import { priorityOrder } from './priority';
 import type { Card, Category } from './types';
 
 export function recentActivity(cards: Card[], now: number) {
-  const weekAgo = now - 7 * DAY_MS,
-    weekAhead = now + 7 * DAY_MS;
+  const weekAgo = now - 7 * DAY_MS;
   const since = (d: string | null) => !!d && new Date(d).getTime() >= weekAgo;
-  const dueSoon = (c: Card) =>
-    !!c.due_date &&
-    c.status.category !== 'done' &&
-    new Date(c.due_date).getTime() <= weekAhead &&
-    new Date(c.due_date).getTime() >= now - DAY_MS;
   return {
     completed: cards.filter((c) => c.status.category === 'done' && since(c.resolved_at)).length,
     updated: cards.filter((c) => since(c.updated_at)).length,
     created: cards.filter((c) => since(c.created_at)).length,
-    dueSoon: cards.filter(dueSoon).length,
   };
 }
 

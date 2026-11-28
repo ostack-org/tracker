@@ -4,7 +4,7 @@ import "slices"
 
 // LayoutKeys are the built-in fields a layout can order or hide. Title,
 // description, status and assignee are always shown.
-var LayoutKeys = []string{"priority", "parent", "labels", "start_date", "due_date", "reporter"}
+var LayoutKeys = []string{"priority", "parent", "labels", "reporter"}
 
 type LayoutItem struct {
 	Key    string `json:"key"` // a LayoutKeys entry or a custom field id

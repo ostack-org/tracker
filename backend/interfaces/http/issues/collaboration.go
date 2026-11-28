@@ -148,16 +148,6 @@ func (h handlers) deleteComment(w http.ResponseWriter, r *http.Request, m identi
 	return httpx.NoContent(w)
 }
 
-func (h handlers) vote(on bool) identityhttp.MemberHandler {
-	return func(w http.ResponseWriter, r *http.Request, m identity.Member) error {
-		out, err := h.svc.Vote(r.Context(), m, r.PathValue("issue"), on)
-		if err != nil {
-			return err
-		}
-		return httpx.Write(w, http.StatusOK, out)
-	}
-}
-
 func (h handlers) watchers(w http.ResponseWriter, r *http.Request, m identity.Member) error {
 	out, err := h.svc.Watchers(r.Context(), m, r.PathValue("issue"))
 	if err != nil {

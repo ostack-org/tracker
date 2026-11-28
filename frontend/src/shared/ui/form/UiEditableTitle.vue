@@ -26,7 +26,7 @@ function restore(e: Event) {
     :readonly="readonly"
     :aria-label="label"
     :maxlength="maxlength"
-    class="resize-none rounded-md border-2 border-transparent bg-transparent text-text outline-none field-sizing-content hover:bg-hover focus:border-focus focus:bg-input"
+    class="resize-none rounded-md border-2 border-transparent bg-transparent text-text outline-none field-sizing-content hover:bg-hover focus:bg-input"
     :class="
       size === 'page'
         ? '-mx-1 min-w-0 flex-1 px-1 text-xl font-semibold leading-7'

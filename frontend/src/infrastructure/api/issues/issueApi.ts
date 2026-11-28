@@ -21,8 +21,13 @@ export const issueApi = {
   remove: (org: string, key: string) => del(item(org, key)),
   transitions: (org: string, key: string) =>
     get<{ transitions: Transition[] }>(`${item(org, key)}/transitions`).then((r) => r.transitions),
-  transition: (org: string, key: string, transition: string, version: number | undefined) =>
-    post(`${item(org, key)}/transitions`, { transition, version }),
+  transition: (
+    org: string,
+    key: string,
+    transition: string,
+    version: number | undefined,
+    comment?: string,
+  ) => post(`${item(org, key)}/transitions`, { transition, version, comment }),
   comments: (org: string, key: string) =>
     get<{ comments: Comment[] }>(`${item(org, key)}/comments`).then((r) => r.comments),
   addComment: (org: string, key: string, body: string) =>
@@ -32,8 +37,6 @@ export const issueApi = {
   addLink: (org: string, key: string, type: string, issue: string) =>
     post(`${item(org, key)}/links`, { type, issue }),
   removeLink: (org: string, key: string, id: string) => del(`${item(org, key)}/links/${id}`),
-  setVote: (org: string, key: string, on: boolean) =>
-    on ? put(`${item(org, key)}/vote`) : del(`${item(org, key)}/vote`),
   setWatching: (org: string, key: string, on: boolean) =>
     on ? put(`${item(org, key)}/watchers`) : del(`${item(org, key)}/watchers`),
   history: (org: string, key: string) =>

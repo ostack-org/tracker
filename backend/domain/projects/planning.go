@@ -93,8 +93,6 @@ type Item struct {
 	Assignee       *spaces.Person `json:"assignee"`
 	ParentID       *uuid.UUID     `json:"parent_id"`
 	MilestoneID    *uuid.UUID     `json:"milestone_id"`
-	StartDate      *string        `json:"start_date"`
-	DueDate        *string        `json:"due_date"`
 }
 
 type Initiative struct {

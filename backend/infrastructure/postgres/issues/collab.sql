@@ -1,4 +1,4 @@
--- Links, comments, votes, watches, attachments and moves. RLS hides rows on
+-- Links, comments, watches, attachments and moves. RLS hides rows on
 -- issues the caller cannot see.
 
 -- name: ListLinkTypes :many
@@ -23,7 +23,7 @@ DELETE FROM issue_links WHERE id = $1;
 -- name: ListLinks :many
 SELECT l.id, (l.source_issue_id = sqlc.arg(issue_id))::bool AS outward, t.name AS type_name,
   CASE WHEN l.source_issue_id = sqlc.arg(issue_id) THEN t.outward ELSE t.inward END::text AS phrase,
-  (s.key || '-' || o.issue_number)::text AS key, o.title, st.name AS status_name, st.category AS status_category
+  (s.key || '-' || o.issue_number)::text AS key, o.title, st.name AS status_name, st.category AS status_category, st.color AS status_color
 FROM issue_links l
 JOIN link_types t ON t.id = l.link_type_id
 JOIN issues o ON o.id = CASE WHEN l.source_issue_id = sqlc.arg(issue_id) THEN l.destination_issue_id ELSE l.source_issue_id END
@@ -44,12 +44,12 @@ SELECT id, global_id, title, url, relationship FROM remote_links WHERE issue_id 
 DELETE FROM remote_links WHERE id = $1 AND issue_id = $2;
 
 -- name: CreateComment :one
-INSERT INTO comments (issue_id, parent_id, author_id, body_md, visible_to_role_id, visible_to_group_id)
-VALUES ($1, $2, app_user(), $3, $4, $5) RETURNING id;
+INSERT INTO comments (issue_id, parent_id, author_id, body_md, visible_to_role_id, visible_to_group_id, agent)
+VALUES ($1, $2, app_user(), $3, $4, $5, app_agent()) RETURNING id;
 
 -- name: ListComments :many
 SELECT c.id, c.parent_id, c.author_id, u.display_name AS author_name, c.body_md, c.created_at, c.updated_at,
-  r.name AS role_name, g.name AS group_name
+  c.agent, r.name AS role_name, g.name AS group_name
 FROM comments c
 LEFT JOIN users u ON u.id = c.author_id
 LEFT JOIN space_roles r ON r.id = c.visible_to_role_id
@@ -70,12 +70,6 @@ UPDATE comments SET deleted_at = now() WHERE id = $1 AND deleted_at IS NULL;
 -- name: ResolveGroup :one
 SELECT id FROM groups WHERE id::text = sqlc.arg(ref)::text OR lower(name) = lower(sqlc.arg(ref)::text) LIMIT 1;
 
--- name: AddVote :exec
-INSERT INTO votes (issue_id, user_id) VALUES ($1, app_user()) ON CONFLICT DO NOTHING;
-
--- name: RemoveVote :exec
-DELETE FROM votes WHERE issue_id = $1 AND user_id = app_user();
-
 -- name: AddWatch :exec
 INSERT INTO watches (issue_id, user_id) VALUES ($1, $2) ON CONFLICT DO NOTHING;
 
@@ -83,9 +77,7 @@ INSERT INTO watches (issue_id, user_id) VALUES ($1, $2) ON CONFLICT DO NOTHING;
 DELETE FROM watches WHERE issue_id = $1 AND user_id = $2;
 
 -- name: IssueSocial :one
-SELECT (SELECT count(*) FROM votes v WHERE v.issue_id = $1) AS votes,
-  EXISTS (SELECT 1 FROM votes v WHERE v.issue_id = $1 AND v.user_id = app_user()) AS voted,
-  (SELECT count(*) FROM watches w WHERE w.issue_id = $1) AS watchers,
+SELECT (SELECT count(*) FROM watches w WHERE w.issue_id = $1) AS watchers,
   EXISTS (SELECT 1 FROM watches w WHERE w.issue_id = $1 AND w.user_id = app_user()) AS watching;
 
 -- name: ListWatchers :many

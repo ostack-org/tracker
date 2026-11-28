@@ -78,6 +78,19 @@ export async function api<T = unknown>(
   return (r.status === 204 ? undefined : await r.json()) as T;
 }
 
+/** A raw GET with the bearer token, refreshed once on 401, for streamed bodies. */
+export async function authorizedGet(path: string, signal: AbortSignal): Promise<Response> {
+  const send = () =>
+    fetch(path, {
+      headers: tokens ? { Authorization: `Bearer ${tokens.access_token}` } : {},
+      signal,
+    });
+  let r = await send();
+  if (r.status === 401 && tokens && (await refresh())) r = await send();
+  if (!r.ok) throw new ApiError(r.status, r.statusText);
+  return r;
+}
+
 export const get = <T>(path: string) => api<T>('GET', path);
 export const post = <T = unknown>(path: string, body?: unknown) => api<T>('POST', path, body ?? {});
 export const patch = <T = unknown>(path: string, body: unknown) => api<T>('PATCH', path, body);

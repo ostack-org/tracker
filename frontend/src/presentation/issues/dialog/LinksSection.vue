@@ -47,7 +47,7 @@ const remote = computed(() => links.links.data.value?.remote_links ?? []);
               >{{ l.key }}</span
             >
             <span class="flex-1 truncate text-text">{{ l.title }}</span>
-            <StatusPill :name="l.status" :category="l.status_category" />
+            <StatusPill :name="l.status" :category="l.status_category" :color="l.status_color" />
             <UiButton
               v-if="canEdit"
               variant="subtle"

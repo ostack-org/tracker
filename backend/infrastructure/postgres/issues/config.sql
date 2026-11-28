@@ -7,7 +7,7 @@ WHERE space_id IS NULL OR space_id = sqlc.narg(space_id)
 ORDER BY hierarchy_level DESC, space_id NULLS FIRST, name;
 
 -- name: ListStatuses :many
-SELECT id, space_id, name, description, category FROM issue_statuses
+SELECT id, space_id, name, description, category, color FROM issue_statuses
 WHERE space_id IS NULL OR space_id = sqlc.narg(space_id)
 ORDER BY CASE category WHEN 'todo' THEN 0 WHEN 'in_progress' THEN 1 ELSE 2 END, name;
 

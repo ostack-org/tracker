@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { type Card } from '@/domain/issues';
 import { ParentChip, PriorityIcon } from '@/presentation/issues';
-import { dayMonth } from '@/shared/lib/format';
 import type { Chip } from '@/domain/boards/cardChips';
 
-defineProps<{ card: Card; chips: Chip[]; overdue: boolean }>();
+defineProps<{ card: Card; chips: Chip[] }>();
 </script>
 
 <template>
@@ -12,12 +11,6 @@ defineProps<{ card: Card; chips: Chip[]; overdue: boolean }>();
     <template v-for="ch in chips" :key="ch.key">
       <span v-if="ch.kind === 'priority'" class="chip"
         ><PriorityIcon :priority="card.priority" :size="12" />{{ card.priority }}</span
-      >
-      <span
-        v-else-if="ch.kind === 'due'"
-        class="chip"
-        :class="overdue && 'border-transparent! bg-danger-bg text-danger!'"
-        >{{ dayMonth(card.due_date) }}</span
       >
       <ParentChip v-else-if="ch.kind === 'parent'" :parent="card.parent!" class="max-w-full" />
       <span v-for="l in ch.labels" v-else-if="ch.kind === 'labels'" :key="l" class="chip">{{

@@ -26,6 +26,8 @@ type Issues interface {
 	// Save writes the draft if the issue is still at its version.
 	Save(context.Context, Draft) (bool, error)
 	Transition(ctx context.Context, issue, status uuid.UUID, resolution *uuid.UUID, version int32) (bool, error)
+	// Assign sets the assignee as part of a change that already took a version.
+	Assign(ctx context.Context, issue uuid.UUID, user *uuid.UUID) error
 	Delete(ctx context.Context, issue uuid.UUID) error
 	// Move places the issue in another space; its old key becomes an alias.
 	Move(ctx context.Context, issue, space uuid.UUID, number int64, status uuid.UUID, parent *uuid.UUID) error
@@ -59,8 +61,36 @@ type IdempotencyClaim struct {
 type Workflows interface {
 	Workflow(ctx context.Context, space, issueType uuid.UUID) (uuid.UUID, error)
 	InitialStatus(ctx context.Context, workflow uuid.UUID) (uuid.UUID, error)
+	// Transitions are the moves out of a status, with their rules, to the
+	// statuses that apply in the space.
 	Transitions(ctx context.Context, workflow, from, space uuid.UUID) ([]Transition, error)
 	HasStatus(ctx context.Context, workflow, status uuid.UUID) (bool, error)
+}
+
+// WorkflowDefinitions stores workflows and the scheme that picks them in a
+// space.
+type WorkflowDefinitions interface {
+	// Workflows are the organization's workflows and, with a space, its own.
+	Workflows(ctx context.Context, space *uuid.UUID) ([]Workflow, error)
+	// WorkflowDefinition is one workflow and the space owning it, or apperr.ErrNotFound.
+	WorkflowDefinition(ctx context.Context, id uuid.UUID) (Workflow, *uuid.UUID, error)
+	// CreateWorkflow returns apperr.ErrConflict for a name already taken, as
+	// does SaveWorkflow.
+	CreateWorkflow(ctx context.Context, space *uuid.UUID, d WorkflowDraft) (uuid.UUID, error)
+	// SaveWorkflow replaces the definition if the workflow is still at version.
+	// Transitions keep their ids when given.
+	SaveWorkflow(ctx context.Context, id uuid.UUID, version int32, d WorkflowDraft) (bool, error)
+	// DeleteWorkflow refuses the default and returns apperr.ErrInUse while a space uses it.
+	DeleteWorkflow(ctx context.Context, id uuid.UUID) (bool, error)
+	DefaultWorkflow(ctx context.Context) (uuid.UUID, error)
+	// SetDefaultWorkflow makes an organization-wide workflow the default.
+	SetDefaultWorkflow(ctx context.Context, id uuid.UUID) (bool, error)
+	// Stranded counts the issues following the workflow in statuses outside keep.
+	Stranded(ctx context.Context, workflow uuid.UUID, keep []uuid.UUID) ([]Stranded, error)
+	// StrandedInSpace counts a space's issues of a type in statuses outside keep.
+	StrandedInSpace(ctx context.Context, space, issueType uuid.UUID, keep []uuid.UUID) ([]Stranded, error)
+	Scheme(ctx context.Context, space uuid.UUID) (WorkflowScheme, error)
+	SetScheme(ctx context.Context, space uuid.UUID, name string, s WorkflowScheme) error
 }
 
 // Placement is the project and milestone an issue is in.
@@ -106,10 +136,12 @@ type Statuses interface {
 	// CreateStatus returns apperr.ErrConflict for a name already taken, as do
 	// UpdateStatus, CreateField and UpdateField.
 	CreateStatus(ctx context.Context, space *uuid.UUID, name string, description *string, category string) (uuid.UUID, error)
-	// OfferStatus makes a new status reachable from any other and places it on
-	// the boards that can show it.
+	// OfferStatus adds a new status to the default workflow, reachable from
+	// any other, and places it on the boards that can show it.
 	OfferStatus(ctx context.Context, space *uuid.UUID, id uuid.UUID, name, category string) error
-	UpdateStatus(ctx context.Context, space *uuid.UUID, id uuid.UUID, name, category, description *string) (bool, error)
+	UpdateStatus(ctx context.Context, space *uuid.UUID, id uuid.UUID, ch StatusChange) (bool, error)
+	// RenameStatusTransitions renames the open transitions named after the
+	// status. Call it before renaming the status.
 	RenameStatusTransitions(ctx context.Context, id uuid.UUID, name string) error
 	StatusInUse(ctx context.Context, id uuid.UUID) (bool, error)
 	IsInitialStatus(ctx context.Context, id uuid.UUID) (bool, error)
@@ -139,7 +171,14 @@ type Fields interface {
 	DeleteLayout(ctx context.Context, space *uuid.UUID) error
 }
 
-// Collaboration stores links, comments, votes, watches and attachments.
+// CommentFinder finds a visible comment's issue and author, for contexts that
+// cite comments.
+type CommentFinder interface {
+	// Comment is a visible comment, or apperr.ErrNotFound.
+	Comment(ctx context.Context, id uuid.UUID) (Authored, error)
+}
+
+// Collaboration stores links, comments, watches and attachments.
 type Collaboration interface {
 	LinkTypes(context.Context) ([]LinkType, error)
 	ResolveLinkType(ctx context.Context, ref string) (LinkType, error)
@@ -152,7 +191,7 @@ type Collaboration interface {
 	DeleteRemoteLink(ctx context.Context, issue, link uuid.UUID) (bool, error)
 
 	Comments(ctx context.Context, issue uuid.UUID, limit, offset int32) ([]Comment, error)
-	Comment(ctx context.Context, id uuid.UUID) (Authored, error)
+	CommentFinder
 	Role(ctx context.Context, space uuid.UUID, name string) (uuid.UUID, error)
 	Group(ctx context.Context, ref string) (uuid.UUID, error)
 	// CanRestrict reports whether the caller may limit a comment to the role or group.
@@ -162,7 +201,6 @@ type Collaboration interface {
 	DeleteComment(ctx context.Context, id uuid.UUID) error
 
 	Social(ctx context.Context, issue uuid.UUID) (Social, error)
-	Vote(ctx context.Context, issue uuid.UUID, on bool) error
 	Watch(ctx context.Context, issue, user uuid.UUID, on bool) error
 	Watchers(ctx context.Context, issue uuid.UUID) ([]spaces.Person, error)
 
@@ -185,6 +223,7 @@ type Files interface {
 type Repository interface {
 	Issues
 	Workflows
+	WorkflowDefinitions
 	Projects
 	Types
 	Statuses

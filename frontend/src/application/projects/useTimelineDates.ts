@@ -1,7 +1,6 @@
-// Changing a bar's dates, shown at once while the save is in flight.
+// Changing a project bar's dates, shown at once while the save is in flight.
 import { useQueryClient } from '@tanstack/vue-query';
 import { ref } from 'vue';
-import { updateIssue } from '@/application/issues';
 import { errorMessage } from '@/shared/domain/errors';
 import { formatDay } from '@/domain/projects/calendar';
 import type { Dates, Row } from '@/domain/projects/timelineRows';
@@ -23,19 +22,11 @@ export function useTimelineDates(org: () => string) {
     preview(row.id, { start, end });
     error.value = '';
     try {
-      if (row.kind === 'project') {
-        await projectApi.update(org(), 'projects', row.project.id, {
-          start_date: formatDay(start),
-          target_date: formatDay(end),
-        });
-        await invalidate(['projects', org()], ['project', org()], ['initiative', org()]);
-      } else {
-        await updateIssue(org(), row.item!.key, {
-          start_date: formatDay(start),
-          due_date: formatDay(end),
-        });
-        await invalidate(['project-items', org(), row.project.id], ['issue', org(), row.item!.key]);
-      }
+      await projectApi.update(org(), 'projects', row.project.id, {
+        start_date: formatDay(start),
+        target_date: formatDay(end),
+      });
+      await invalidate(['projects', org()], ['project', org()], ['initiative', org()]);
     } catch (e) {
       error.value = errorMessage(e, 'Could not change the dates.');
     } finally {

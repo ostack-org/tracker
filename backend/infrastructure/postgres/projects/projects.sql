@@ -117,9 +117,9 @@ DELETE FROM updates WHERE id = $1;
 
 -- name: ProjectItems :many
 SELECT i.id, (s.key || '-' || i.issue_number)::text AS key, s.key AS space_key, i.title,
-  t.name AS type_name, t.hierarchy_level, i.status_id, st.name AS status_name, st.category AS status_category,
+  t.name AS type_name, t.hierarchy_level, i.status_id, st.name AS status_name, st.category AS status_category, st.color AS status_color,
   p.name AS priority_name, i.assignee_id, au.display_name AS assignee_name,
-  i.parent_id, i.milestone_id, i.start_date, i.due_date
+  i.parent_id, i.milestone_id
 FROM issues i
 JOIN spaces s ON s.id = i.space_id
 JOIN issue_types t ON t.id = i.type_id

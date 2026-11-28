@@ -27,14 +27,13 @@ func (r repository) Record(ctx context.Context, id uuid.UUID) (domain.Record, er
 	return domain.Record{
 		ID: i.ID, Key: i.Key, SpaceID: i.SpaceID, SpaceKey: i.SpaceKey, Title: i.Title, Description: i.DescriptionMd,
 		TypeID: i.TypeID, TypeName: i.TypeName, HierarchyLevel: i.HierarchyLevel,
-		StatusID: i.StatusID, StatusName: i.StatusName, StatusCategory: i.StatusCategory,
+		StatusID: i.StatusID, StatusName: i.StatusName, StatusCategory: i.StatusCategory, StatusColor: i.StatusColor,
 		PriorityID: i.PriorityID, PriorityName: i.PriorityName,
 		ResolutionID: i.ResolutionID, ResolutionName: i.ResolutionName,
 		AssigneeID: i.AssigneeID, AssigneeName: i.AssigneeName,
 		ReporterID: i.ReporterID, ReporterName: i.ReporterName,
 		CreatorID: i.CreatorID, CreatorName: i.CreatorName,
 		ParentID: i.ParentID, ParentSpaceKey: i.ParentSpaceKey, ParentNumber: i.ParentNumber, ParentTitle: i.ParentTitle,
-		StartDate: i.StartDate, DueDate: i.DueDate,
 		Version: i.Version, CreatedAt: i.CreatedAt, UpdatedAt: i.UpdatedAt, ResolvedAt: i.ResolvedAt,
 	}, nil
 }
@@ -47,7 +46,7 @@ func (r repository) List(ctx context.Context, f domain.ListQuery) ([]domain.List
 	var out []domain.Listed
 	for _, i := range rows {
 		out = append(out, domain.Listed{Number: i.IssueNumber, Summary: domain.Summary{
-			Key: i.Key, Title: i.Title, Type: i.TypeName, Status: i.StatusName, StatusCategory: i.StatusCategory,
+			Key: i.Key, Title: i.Title, Type: i.TypeName, Status: i.StatusName, StatusCategory: i.StatusCategory, StatusColor: i.StatusColor,
 			Priority: i.PriorityName, Assignee: spaces.PersonOf(i.AssigneeID, i.AssigneeName), UpdatedAt: &i.UpdatedAt}})
 	}
 	return out, err
@@ -57,7 +56,7 @@ func (r repository) Children(ctx context.Context, issue uuid.UUID) ([]domain.Sum
 	rows, err := r.q.ListChildren(ctx, &issue)
 	var out []domain.Summary
 	for _, k := range rows {
-		out = append(out, domain.Summary{Key: k.Key, Title: k.Title, Type: k.TypeName, Status: k.StatusName, StatusCategory: k.StatusCategory})
+		out = append(out, domain.Summary{Key: k.Key, Title: k.Title, Type: k.TypeName, Status: k.StatusName, StatusCategory: k.StatusCategory, StatusColor: k.StatusColor})
 	}
 	return out, err
 }
@@ -75,7 +74,7 @@ func (r repository) Create(ctx context.Context, d domain.Draft) (uuid.UUID, erro
 	return r.q.CreateIssue(ctx, store.CreateIssueParams{
 		SpaceID: d.SpaceID, IssueNumber: d.Number, Title: d.Title, DescriptionMd: d.Description, ParentID: d.ParentID,
 		TypeID: d.TypeID, StatusID: d.StatusID, PriorityID: d.PriorityID, ReporterID: d.ReporterID,
-		AssigneeID: d.AssigneeID, StartDate: d.StartDate, DueDate: d.DueDate,
+		AssigneeID: d.AssigneeID,
 	})
 }
 
@@ -83,7 +82,6 @@ func (r repository) Save(ctx context.Context, d domain.Draft) (bool, error) {
 	n, err := r.q.UpdateIssue(ctx, store.UpdateIssueParams{
 		ID: d.ID, ExpectedVersion: d.Version, Title: d.Title, DescriptionMd: d.Description, ParentID: d.ParentID,
 		TypeID: d.TypeID, PriorityID: d.PriorityID, ReporterID: d.ReporterID, AssigneeID: d.AssigneeID,
-		StartDate: d.StartDate, DueDate: d.DueDate,
 	})
 	return n > 0, err
 }
@@ -157,7 +155,7 @@ func (r repository) History(ctx context.Context, issue uuid.UUID) ([]domain.Hist
 	rows, err := r.q.ListChanges(ctx, issue)
 	var out []domain.HistoryRow
 	for _, c := range rows {
-		out = append(out, domain.HistoryRow{Group: c.ID, At: c.CreatedAt, Actor: spaces.PersonOf(c.ActorID, c.ActorName),
+		out = append(out, domain.HistoryRow{Group: c.ID, At: c.CreatedAt, Actor: spaces.PersonOf(c.ActorID, c.ActorName), Agent: deref(c.Agent),
 			HistoryItem: domain.HistoryItem{Field: c.FieldName, From: deref(c.FromText), To: deref(c.ToText),
 				FromID: deref(c.FromID), ToID: deref(c.ToID)}})
 	}
@@ -179,31 +177,6 @@ func (r repository) ClaimIdempotencyKey(ctx context.Context, key, requestHash st
 
 func (r repository) SetIdempotencyResource(ctx context.Context, key string, issue uuid.UUID) error {
 	return r.q.SetIdempotencyResource(ctx, store.SetIdempotencyResourceParams{Key: key, ResourceID: &issue})
-}
-
-// --- workflows ---
-
-func (r repository) Workflow(ctx context.Context, space, issueType uuid.UUID) (uuid.UUID, error) {
-	return r.q.IssueWorkflow(ctx, store.IssueWorkflowParams{SpaceID: space, TypeID: issueType})
-}
-
-func (r repository) InitialStatus(ctx context.Context, workflow uuid.UUID) (uuid.UUID, error) {
-	id, err := r.q.InitialStatus(ctx, workflow)
-	return id, db.MapError(err)
-}
-
-func (r repository) Transitions(ctx context.Context, workflow, from, space uuid.UUID) ([]domain.Transition, error) {
-	rows, err := r.q.ListTransitions(ctx, store.ListTransitionsParams{WorkflowID: workflow, StatusID: from, SpaceID: space})
-	out := []domain.Transition{}
-	for _, t := range rows {
-		out = append(out, domain.Transition{ID: t.ID, Name: t.Name,
-			ToStatus: domain.Status{ID: t.ToStatusID, Name: t.ToStatusName, Category: t.ToStatusCategory}})
-	}
-	return out, err
-}
-
-func (r repository) HasStatus(ctx context.Context, workflow, status uuid.UUID) (bool, error) {
-	return r.q.StatusInWorkflow(ctx, store.StatusInWorkflowParams{WorkflowID: workflow, StatusID: status})
 }
 
 // --- projects ---

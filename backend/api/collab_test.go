@@ -78,12 +78,8 @@ func TestCollaboration(t *testing.T) {
 		t.Fatal("deleted comment still listed")
 	}
 
-	// Reporters cannot vote for their own issues; commenting made carol watch.
-	c.do(400, "PUT", issue(a)+"/vote", alice, nil)
-	if v := c.do(200, "PUT", issue(a)+"/vote", bob, nil); v["votes"].(float64) != 1 || v["voted"] != true {
-		t.Fatalf("vote: %v", v)
-	}
-	if got := c.do(200, "GET", issue(a), carol, nil); got["watchers"].(float64) != 3 || got["watching"] != true || got["votes"].(float64) != 1 {
+	// Commenting made carol watch.
+	if got := c.do(200, "GET", issue(a), carol, nil); got["watchers"].(float64) != 3 || got["watching"] != true {
 		t.Fatalf("social: %v", got)
 	}
 	c.do(403, "PUT", issue(a)+"/watchers?user="+carolID, bob, nil)

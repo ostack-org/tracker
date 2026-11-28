@@ -26,7 +26,7 @@ func hookCmd() *cobra.Command {
 		Short: "Handle a coding-agent hook event (reads the event JSON on stdin)",
 		Long: `Records which files an agent edits under the active task (set with
 ` + "`tm start KEY`" + `) and posts them as one comment when the agent stops.
-At session start it tells the agent which task is active.
+At session start it gives the agent the team's core memory and the active task.
 
 Claude Code (.claude/settings.json):
 
@@ -70,20 +70,28 @@ func handleHook(ctx context.Context, r io.Reader, w io.Writer) error {
 	}
 	switch ev.Event {
 	case "SessionStart":
-		if c.Active == "" {
-			return nil
-		}
+		// SessionStart output is added to the agent's context: core memory,
+		// then the active task.
 		cl, err := newClient(c)
 		if err != nil {
 			return err
 		}
 		ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 		defer cancel()
+		if core, err := cl.core(ctx, c.Space); err == nil {
+			if _, err := fmt.Fprint(w, coreText(core)); err != nil {
+				return err
+			}
+		} else if !noMemoryAccess(err) {
+			fmt.Fprintln(os.Stderr, "tm hook: core memory:", err)
+		}
+		if c.Active == "" {
+			return nil
+		}
 		is, err := cl.issue(ctx, c.Active)
 		if err != nil {
 			return err
 		}
-		// SessionStart output is added to the agent's context.
 		_, err = fmt.Fprintf(w, "Active task: %s %s [%s]. Comment progress on it with the tasks tools; move it to Done when finished.\n", is.Key, is.Title, is.Status.Name)
 		return err
 	case "PostToolUse":

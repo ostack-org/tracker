@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // A Gantt timeline of projects. Expanding a project loads its work items and
 // nests them as in the space hierarchy: epics, then stories and tasks, then
-// sub-tasks. Drag a bar to move it, drag an edge to change one date, click
-// an empty row to give it dates.
+// sub-tasks. Only projects have dates: drag a bar to move it, drag an edge to
+// change one date, click an empty project row to give it dates.
 import { onMounted, ref, watch } from 'vue';
 import { useIssueLink } from '@/shared/composables/useIssueLink';
 import { useRouter } from 'vue-router';

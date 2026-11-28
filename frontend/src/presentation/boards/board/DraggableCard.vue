@@ -17,6 +17,11 @@ const { drag } = board;
     @dragend="drag.end"
     @click="board.open(card.key)"
   >
-    <BoardCard :card="card" :show-parent="showParent" v-bind="board.cardProps()" />
+    <BoardCard
+      :card="card"
+      :show-parent="showParent"
+      :agent-run="board.agentRun(card.key)"
+      v-bind="board.cardProps()"
+    />
   </div>
 </template>

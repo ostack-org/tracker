@@ -21,6 +21,7 @@ type Link struct {
 	Title          string    `json:"title"`
 	Status         string    `json:"status"`
 	StatusCategory string    `json:"status_category"`
+	StatusColor    *string   `json:"status_color,omitempty"`
 }
 
 type RemoteLink struct {
@@ -82,6 +83,7 @@ type Comment struct {
 	ID         uuid.UUID      `json:"id"`
 	ParentID   *uuid.UUID     `json:"parent_id,omitempty"`
 	Author     *spaces.Person `json:"author"`
+	Agent      string         `json:"agent,omitempty"` // the author's coding agent that wrote it
 	Body       string         `json:"body"`
 	Visibility *Visibility    `json:"visibility,omitempty"`
 	CreatedAt  time.Time      `json:"created_at"`

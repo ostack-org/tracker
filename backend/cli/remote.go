@@ -22,7 +22,7 @@ func RemoteHandler(api http.Handler) http.Handler {
 		token, _ := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
 		cl := &Client{base: "http://in-process", org: r.PathValue("org"), token: token,
 			http: &http.Client{Transport: handlerTransport{api}}}
-		return NewServer(cl, r.URL.Query().Get("space"))
+		return newServer(cl, r.URL.Query().Get("space"), agentFromUserAgent(r.Header.Get("User-Agent")))
 	}, &mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true})
 }
 

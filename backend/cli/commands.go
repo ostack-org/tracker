@@ -125,7 +125,7 @@ Pass --token to use an existing API token instead.`,
 				}
 				err := cl.do(ctx, "POST", "org/tokens", map[string]any{
 					"name":   "tm on " + host,
-					"scopes": []string{"org:read", "spaces:read", "issues:read", "issues:write"}, "expires_in_days": 365,
+					"scopes": AgentScopes, "expires_in_days": 365,
 				}, &t)
 				if err != nil {
 					return fmt.Errorf("create API token: %w", err)
@@ -231,7 +231,7 @@ func taskCmd() *cobra.Command {
 				keys = append(keys, sub.Key)
 			}
 			if start {
-				if _, err := cl.transitionTo(ctx, is.Key, "in_progress"); err != nil {
+				if _, err := cl.transitionTo(ctx, is.Key, "in_progress", ""); err != nil {
 					return err
 				}
 				c.Active = is.Key
@@ -408,17 +408,19 @@ func showCmd() *cobra.Command {
 }
 
 func transitionCmd() *cobra.Command {
-	return &cobra.Command{
-		Use:     `transition KEY "Status"`,
-		Short:   "Move an issue to another status",
-		Example: `  tm transition PAY-1 "In Progress"`,
-		Args:    cobra.ExactArgs(2),
+	var note string
+	cmd := &cobra.Command{
+		Use:   `transition KEY "Status"`,
+		Short: "Move an issue to another status",
+		Example: `  tm transition PAY-1 "In Progress"
+  tm transition PAY-1 Done -m "Shipped behind the flag"`,
+		Args: cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			_, cl, err := session()
 			if err != nil {
 				return err
 			}
-			is, err := cl.transition(cmd.Context(), args[0], args[1])
+			is, err := cl.transition(cmd.Context(), args[0], args[1], note)
 			if err != nil {
 				return err
 			}
@@ -426,6 +428,8 @@ func transitionCmd() *cobra.Command {
 			return nil
 		},
 	}
+	cmd.Flags().StringVarP(&note, "comment", "m", "", "add this comment with the move")
+	return cmd
 }
 
 func startCmd() *cobra.Command {
@@ -452,7 +456,7 @@ func startCmd() *cobra.Command {
 					return err
 				}
 			}
-			if is, err = cl.transitionTo(ctx, is.Key, "in_progress"); err != nil {
+			if is, err = cl.transitionTo(ctx, is.Key, "in_progress", ""); err != nil {
 				return err
 			}
 			c.Active = is.Key
@@ -484,15 +488,10 @@ func doneCmd() *cobra.Command {
 			if key == "" {
 				return errors.New("no active task; pass a key")
 			}
-			if note != "" {
-				if err := cl.comment(ctx, key, note); err != nil {
-					return err
-				}
-			}
 			if err := flushTracked(ctx, cl, key); err != nil {
 				return err
 			}
-			is, err := cl.transitionTo(ctx, key, "done")
+			is, err := cl.transitionTo(ctx, key, "done", note)
 			if err != nil {
 				return err
 			}
@@ -506,7 +505,7 @@ func doneCmd() *cobra.Command {
 			return nil
 		},
 	}
-	cmd.Flags().StringVarP(&note, "comment", "m", "", "add this comment first")
+	cmd.Flags().StringVarP(&note, "comment", "m", "", "add this comment with the move")
 	return cmd
 }
 

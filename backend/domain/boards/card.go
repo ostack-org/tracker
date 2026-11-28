@@ -21,8 +21,6 @@ type Card struct {
 	Assignee       *spaces.Person `json:"assignee"`
 	Parent         *ParentRef     `json:"parent"`
 	SprintID       *uuid.UUID     `json:"sprint_id"`
-	StartDate      *string        `json:"start_date"`
-	DueDate        *string        `json:"due_date"`
 	Rank           string         `json:"rank"`
 	Version        int32          `json:"version"`
 	CreatedAt      time.Time      `json:"created_at"`

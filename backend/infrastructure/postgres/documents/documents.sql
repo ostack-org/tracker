@@ -41,3 +41,22 @@ DELETE FROM doc_groups WHERE id = $1 AND space_id = $2;
 
 -- name: SetDocumentsTab :exec
 UPDATE spaces SET documents_tab = $2 WHERE id = $1;
+
+-- name: FindDocument :one
+SELECT d.id, s.key AS space_key, d.title, d.updated_at, d.updated_by, u.display_name AS updated_by_name
+FROM documents d JOIN spaces s ON s.id = d.space_id LEFT JOIN users u ON u.id = d.updated_by
+WHERE d.id = $1;
+
+-- name: SearchDocuments :many
+-- Full text over title and body (any of the question's words, ranked by how
+-- many it shares), trigrams over the title for near spellings.
+WITH q AS (SELECT app_recall_query(@query::text) AS tsq)
+SELECT d.id, s.key AS space_key, d.title, d.updated_at, d.updated_by, u.display_name AS updated_by_name,
+  ts_headline('english', d.body_md, q.tsq,
+    'StartSel="", StopSel="", MaxWords=40, MinWords=15, MaxFragments=2, FragmentDelimiter=" … "')::text AS excerpt,
+  (ts_rank(d.tsv, q.tsq) + word_similarity(@query::text, d.title))::float8 AS score
+FROM documents d CROSS JOIN q JOIN spaces s ON s.id = d.space_id LEFT JOIN users u ON u.id = d.updated_by
+WHERE (d.tsv @@ q.tsq OR @query::text <% d.title)
+  AND (sqlc.narg(space)::uuid IS NULL OR d.space_id = sqlc.narg(space))
+ORDER BY score DESC, d.updated_at DESC
+LIMIT @lim;

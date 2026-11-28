@@ -18,13 +18,12 @@ func view(ctx context.Context, repo domain.Repository, id uuid.UUID, l spaces.Le
 	}
 	out := domain.Issue{
 		ID: r.ID, Key: r.Key, Space: r.SpaceKey, Title: r.Title, Description: r.Description,
-		Type:      domain.Type{ID: r.TypeID, Name: r.TypeName, HierarchyLevel: r.HierarchyLevel},
-		Status:    domain.Status{ID: r.StatusID, Name: r.StatusName, Category: r.StatusCategory},
-		Assignee:  spaces.PersonOf(r.AssigneeID, r.AssigneeName),
-		Reporter:  spaces.PersonOf(r.ReporterID, r.ReporterName),
-		Creator:   spaces.PersonOf(r.CreatorID, r.CreatorName),
-		StartDate: domain.Date(r.StartDate), DueDate: domain.Date(r.DueDate),
-		Version: r.Version, CreatedAt: r.CreatedAt, UpdatedAt: r.UpdatedAt, ResolvedAt: r.ResolvedAt,
+		Type:     domain.Type{ID: r.TypeID, Name: r.TypeName, HierarchyLevel: r.HierarchyLevel},
+		Status:   domain.Status{ID: r.StatusID, Name: r.StatusName, Category: r.StatusCategory, Color: r.StatusColor},
+		Assignee: spaces.PersonOf(r.AssigneeID, r.AssigneeName),
+		Reporter: spaces.PersonOf(r.ReporterID, r.ReporterName),
+		Creator:  spaces.PersonOf(r.CreatorID, r.CreatorName),
+		Version:  r.Version, CreatedAt: r.CreatedAt, UpdatedAt: r.UpdatedAt, ResolvedAt: r.ResolvedAt,
 		Permission: l, Children: []domain.Summary{}, Labels: []string{},
 	}
 	if r.PriorityID != nil {

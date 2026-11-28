@@ -11,12 +11,12 @@ LIMIT 1;
 -- name: GetIssue :one
 SELECT i.id, (s.key || '-' || i.issue_number)::text AS key, s.key AS space_key, i.space_id, i.title, i.description_md,
   i.type_id, t.name AS type_name, t.hierarchy_level,
-  i.status_id, st.name AS status_name, st.category AS status_category,
+  i.status_id, st.name AS status_name, st.category AS status_category, st.color AS status_color,
   i.priority_id, p.name AS priority_name, i.resolution_id, r.name AS resolution_name,
   i.assignee_id, au.display_name AS assignee_name, i.reporter_id, ru.display_name AS reporter_name,
   i.creator_id, cu.display_name AS creator_name,
   i.parent_id, ps.key AS parent_space_key, pi.issue_number AS parent_number, pi.title AS parent_title,
-  i.security_level_id, i.start_date, i.due_date, i.version, i.created_at, i.updated_at, i.resolved_at
+  i.security_level_id, i.version, i.created_at, i.updated_at, i.resolved_at
 FROM issues i
 JOIN spaces s ON s.id = i.space_id
 JOIN issue_types t ON t.id = i.type_id
@@ -31,7 +31,7 @@ LEFT JOIN spaces ps ON ps.id = pi.space_id
 WHERE i.id = $1 AND i.deleted_at IS NULL;
 
 -- name: ListChildren :many
-SELECT (s.key || '-' || i.issue_number)::text AS key, i.title, t.name AS type_name, st.name AS status_name, st.category AS status_category
+SELECT (s.key || '-' || i.issue_number)::text AS key, i.title, t.name AS type_name, st.name AS status_name, st.category AS status_category, st.color AS status_color
 FROM issues i JOIN spaces s ON s.id = i.space_id
 JOIN issue_types t ON t.id = i.type_id JOIN issue_statuses st ON st.id = i.status_id
 WHERE i.parent_id = $1 AND i.deleted_at IS NULL
@@ -42,7 +42,7 @@ SELECT l.name FROM issue_labels il JOIN labels l ON l.id = il.label_id WHERE il.
 
 -- name: ListIssues :many
 SELECT (s.key || '-' || i.issue_number)::text AS key, i.title, t.name AS type_name, st.name AS status_name,
-  st.category AS status_category, p.name AS priority_name, i.assignee_id, au.display_name AS assignee_name,
+  st.category AS status_category, st.color AS status_color, p.name AS priority_name, i.assignee_id, au.display_name AS assignee_name,
   i.issue_number, i.updated_at
 FROM issues i
 JOIN spaces s ON s.id = i.space_id
@@ -76,21 +76,14 @@ ORDER BY space_id NULLS LAST LIMIT 1;
 -- name: ResolveResolution :one
 SELECT id FROM resolutions WHERE id::text = sqlc.arg(ref)::text OR lower(name) = lower(sqlc.arg(ref)::text) LIMIT 1;
 
--- The space's workflow scheme picks a workflow per issue type; without one,
--- the organization's default applies.
 -- name: IssueWorkflow :one
-SELECT coalesce(
-  (SELECT wi.workflow_id FROM space_schemes ss
-   JOIN workflow_scheme_items wi ON wi.scheme_id = ss.workflow_scheme_id
-   WHERE ss.space_id = sqlc.arg(space_id)::uuid AND (wi.issue_type_id = sqlc.arg(type_id)::uuid OR wi.issue_type_id IS NULL)
-   ORDER BY wi.issue_type_id NULLS LAST LIMIT 1),
-  (SELECT id FROM workflows WHERE is_default))::uuid AS workflow_id;
+SELECT app_issue_workflow(sqlc.arg(space_id)::uuid, sqlc.arg(type_id)::uuid)::uuid AS workflow_id;
 
 -- name: InitialStatus :one
 SELECT to_status_id::uuid FROM workflow_transitions WHERE workflow_id = $1 AND kind = 'initial';
 
 -- name: ListTransitions :many
-SELECT t.id, t.name, t.to_status_id::uuid AS to_status_id, st.name AS to_status_name, st.category AS to_status_category
+SELECT t.id, t.name, t.to_status_id::uuid AS to_status_id, st.name AS to_status_name, st.category AS to_status_category, st.color AS to_status_color
 FROM workflow_transitions t JOIN issue_statuses st ON st.id = t.to_status_id
 WHERE t.workflow_id = sqlc.arg(workflow_id) AND t.to_status_id <> sqlc.arg(status_id)::uuid
   AND (st.space_id IS NULL OR st.space_id = sqlc.arg(space_id)::uuid)
@@ -100,14 +93,14 @@ ORDER BY CASE st.category WHEN 'todo' THEN 0 WHEN 'in_progress' THEN 1 ELSE 2 EN
 
 -- name: CreateIssue :one
 INSERT INTO issues (organization_id, space_id, issue_number, title, description_md, parent_id, type_id, status_id,
-  priority_id, creator_id, reporter_id, assignee_id, start_date, due_date, rank)
-VALUES (app_org(), $1, $2, $3, $4, $5, $6, $7, $8, app_user(), $9, $10, $11, $12,
+  priority_id, creator_id, reporter_id, assignee_id, rank)
+VALUES (app_org(), $1, $2, $3, $4, $5, $6, $7, $8, app_user(), $9, $10,
   app_next_rank())
 RETURNING id;
 
 -- name: UpdateIssue :execrows
 UPDATE issues SET title = $2, description_md = $3, parent_id = $4, type_id = $5, priority_id = $6,
-  reporter_id = $7, assignee_id = $8, start_date = $9, due_date = $10,
+  reporter_id = $7, assignee_id = $8,
   version = version + 1, updated_at = now()
 WHERE id = $1 AND version = sqlc.arg(expected_version) AND deleted_at IS NULL;
 
@@ -139,14 +132,14 @@ DELETE FROM issue_labels WHERE issue_id = $1;
 INSERT INTO issue_labels (issue_id, label_id) VALUES ($1, $2) ON CONFLICT DO NOTHING;
 
 -- name: CreateChangeGroup :one
-INSERT INTO issue_change_groups (issue_id, actor_id) VALUES ($1, app_user()) RETURNING id;
+INSERT INTO issue_change_groups (issue_id, actor_id, agent) VALUES ($1, app_user(), app_agent()) RETURNING id;
 
 -- name: AddChangeItem :exec
 INSERT INTO issue_change_items (group_id, position, field_name, from_id, from_text, to_id, to_text)
 VALUES ($1, $2, $3, $4, $5, $6, $7);
 
 -- name: ListChanges :many
-SELECT g.id, g.created_at, g.actor_id, u.display_name AS actor_name,
+SELECT g.id, g.created_at, g.actor_id, u.display_name AS actor_name, g.agent,
   c.field_name, c.from_id, c.from_text, c.to_id, c.to_text
 FROM issue_change_groups g
 JOIN issue_change_items c ON c.group_id = g.id

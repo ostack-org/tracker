@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { UiAvatar, UiButton } from '@/shared/ui';
+import { RichText, UiAvatar, UiButton } from '@/shared/ui';
 import type { useActivity } from '@/application/issues/useActivity';
 import { useDialog } from './context';
 
@@ -18,15 +18,14 @@ function cancel() {
   <form class="mb-6 flex gap-3" @submit.prevent="submit">
     <UiAvatar :person="work.session.person" :size="32" />
     <div class="min-w-0 flex-1">
-      <textarea
+      <RichText
         v-if="writing"
         v-model="body"
-        class="input min-h-24 field-sizing-content"
-        placeholder="Add a comment…"
+        variant="field"
         autofocus
-        @keydown.meta.enter="submit"
-        @keydown.ctrl.enter="submit"
-        @keydown.esc.prevent="writing = false"
+        placeholder="Add a comment… Type **bold**, - list, `code` or ``` for a block"
+        @submit="submit"
+        @cancel="writing = false"
       />
       <button v-else type="button" class="input text-left text-subtlest" @click="writing = true">
         Add a comment…

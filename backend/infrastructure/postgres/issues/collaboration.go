@@ -33,7 +33,7 @@ func (r repository) Links(ctx context.Context, issue uuid.UUID) (domain.Links, e
 	}
 	for _, l := range rows {
 		out.Links = append(out.Links, domain.Link{ID: l.ID, Type: l.TypeName, Phrase: l.Phrase, Key: l.Key, Title: l.Title,
-			Status: l.StatusName, StatusCategory: l.StatusCategory})
+			Status: l.StatusName, StatusCategory: l.StatusCategory, StatusColor: l.StatusColor})
 	}
 	remote, err := r.q.ListRemoteLinks(ctx, issue)
 	for _, l := range remote {
@@ -79,7 +79,7 @@ func (r repository) Comments(ctx context.Context, issue uuid.UUID, limit, offset
 		case c.GroupName != nil:
 			v = &domain.Visibility{Type: "group", Value: *c.GroupName}
 		}
-		out = append(out, domain.Comment{ID: c.ID, ParentID: c.ParentID, Author: spaces.PersonOf(c.AuthorID, c.AuthorName),
+		out = append(out, domain.Comment{ID: c.ID, ParentID: c.ParentID, Author: spaces.PersonOf(c.AuthorID, c.AuthorName), Agent: deref(c.Agent),
 			Body: c.BodyMd, Visibility: v, CreatedAt: c.CreatedAt, UpdatedAt: c.UpdatedAt})
 	}
 	return out, err
@@ -121,14 +121,7 @@ func (r repository) DeleteComment(ctx context.Context, id uuid.UUID) error {
 
 func (r repository) Social(ctx context.Context, issue uuid.UUID) (domain.Social, error) {
 	s, err := r.q.IssueSocial(ctx, issue)
-	return domain.Social{Votes: s.Votes, Voted: s.Voted, Watchers: s.Watchers, Watching: s.Watching}, err
-}
-
-func (r repository) Vote(ctx context.Context, issue uuid.UUID, on bool) error {
-	if on {
-		return r.q.AddVote(ctx, issue)
-	}
-	return r.q.RemoveVote(ctx, issue)
+	return domain.Social{Watchers: s.Watchers, Watching: s.Watching}, err
 }
 
 func (r repository) Watch(ctx context.Context, issue, user uuid.UUID, on bool) error {

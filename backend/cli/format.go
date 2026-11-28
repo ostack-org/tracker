@@ -71,9 +71,6 @@ func issueText(ctx context.Context, cl *Client, key string, comments int, full .
 	if len(is.Labels) > 0 {
 		fmt.Fprintf(&b, "Labels: %s\n", strings.Join(is.Labels, ", "))
 	}
-	if is.DueDate != nil {
-		fmt.Fprintf(&b, "Due: %s\n", *is.DueDate)
-	}
 	if is.Parent != nil {
 		fmt.Fprintf(&b, "Parent: %s %s\n", is.Parent.Key, is.Parent.Title)
 	}

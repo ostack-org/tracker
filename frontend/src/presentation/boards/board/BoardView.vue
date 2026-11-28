@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { IssueTable } from '@/presentation/issues';
 import { UiButton, UiErrorBanner } from '@/shared/ui';
 import { useIssueLink } from '@/shared/composables/useIssueLink';
+import { useAgentRuns } from '@/application/agents';
 import { useBoardCards } from '@/application/boards/useBoardCards';
 import { useSprintCompletion } from '@/application/boards/useSprintCompletion';
 import { groupColumns, hasColumns, type GroupBy } from '@/domain/boards/columns';
@@ -23,6 +24,7 @@ const model = useBoardCards(
 );
 const { board, cards, canEdit, canAdmin, all, filter, visible, sprint, error } = model;
 const { openIssue } = useIssueLink();
+const agents = useAgentRuns(() => props.org);
 const settingsOpen = ref(false),
   newIssue = ref(false);
 
@@ -60,6 +62,7 @@ provideBoard({
     if (d) model.move(d.key, column, shown, d.index);
   },
   open: openIssue,
+  agentRun: (key) => agents.runOf(key),
 });
 </script>
 

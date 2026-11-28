@@ -6,8 +6,6 @@ export const layoutKeys = {
   priority: 'Priority',
   parent: 'Parent',
   labels: 'Labels',
-  start_date: 'Start date',
-  due_date: 'Due date',
   reporter: 'Reporter',
 } as const;
 export const fieldTypeNames: Record<FieldType, string> = {
@@ -24,7 +22,7 @@ export const isChoice = (type: FieldType) => type === 'select' || type === 'mult
 /** A number field with options is a scale: pick a step, store its number. */
 export const isScale = (field: Field) => field.type === 'number' && field.options.length > 0;
 
-const fallbackDetails = ['parent', 'labels', 'priority', 'start_date', 'due_date', 'reporter'];
+const fallbackDetails = ['parent', 'labels', 'priority', 'reporter'];
 /** The details a work item shows, in the layout's order, minus hidden ones. */
 export function visibleDetails(
   layout: Layout | undefined,

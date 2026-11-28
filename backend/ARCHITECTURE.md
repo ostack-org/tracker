@@ -18,7 +18,7 @@ cli/                 command line and MCP server (stdio and remote), a client of
 cmd/                 entry points
 ```
 
-The contexts are identity, spaces, issues, boards, documents and projects. A context has a package of the same name in each layer, so imports say which layer they mean: `issues "app/domain/issues"` or `issuespg "app/infrastructure/postgres/issues"`. Inside a context's own packages the others are imported as `domain` and `application`.
+The contexts are identity, spaces, issues, boards, documents, projects, agents and memory. A context has a package of the same name in each layer, so imports say which layer they mean: `issues "app/domain/issues"` or `issuespg "app/infrastructure/postgres/issues"`. Inside a context's own packages the others are imported as `domain` and `application`.
 
 A request goes `interfaces/http` → `application` → `domain`, and the application reaches the database through ports that `infrastructure` implements.
 
@@ -37,7 +37,7 @@ A request goes `interfaces/http` → `application` → `domain`, and the applica
 
 The technical packages (`config`, `files/blob`, the root of `postgres` with `store` and `dbtest`, and `httpx`) import only `shared/` and each other.
 
-Contexts must not depend on each other in a cycle. The order, lowest first: identity, spaces, issues, then boards, documents and projects.
+Contexts must not depend on each other in a cycle. The order, lowest first: identity, spaces, issues, then boards, documents, projects and agents, then memory.
 
 ## Conventions
 
@@ -45,7 +45,12 @@ Contexts must not depend on each other in a cycle. The order, lowest first: iden
 - A use case runs in one transaction through its context's `Store` port, which scopes it to the member's organization and user. Row-level security applies inside it.
 - A context that needs another's data inside a transaction asks for a narrow port (such as `spaces.Finder`), which its postgres adapter fills with the owning context's repository. A change that must follow the owner's rules goes through the owner's use cases, as a card move goes through the issues workflow.
 - Rules that need no database belong in `domain/`.
+- Workflows: a transition's rules (conditions, validators, actions) are a registry in `domain/issues` (`ruleKinds`); a new kind is a new entry. Conditions failing hide a transition and refuse it with `apperr.ForbiddenError` naming who may take it; validators report every problem at once; actions change the item in the same history entry. Saving a workflow or a space's scheme is refused while it would strand work items in statuses it lacks.
+- Work items have no built-in dates; projects, initiatives, milestones and sprints do. A team that wants dates on work items adds a custom date field.
 - Errors callers may see come from `shared/apperr`. Repositories turn database errors into them; use cases decide what a missing row means.
+- A person's coding agent acts with that person's token and names itself in the `X-Agent` header. The guard puts it on the `Principal`, `db.InTenantAs` sets it as `app.agent`, and history and comments record it beside the person. The agents context keeps the agent's run on an issue (working, waiting, done and so on).
+- Memory is what people and their agents remember: decisions, conventions, lessons. It never holds issue state, which always comes from the issues context. Visibility follows its space and issue through row-level security; queries also hide memory citing an issue or document the reader can't see. Recall also searches documents through the `documents.Finder` port, merging both rankings; documents are never copied into memory. Rules for who may add, promote and forget it, the secret filter and the recall budgets are in `domain/memory`. Agents can't add or promote core memory, so text an agent read can't reach every session. Memory proposed through `POST …/memory/proposals` waits as a candidate: recall, open and the core pack skip them until a member who may change that memory approves them, and whoever may approve one may reject it. A new memory reports active ones in the same place with a similar title as possible conflicts. Search stems English words and matches any word of the question (`app_recall_query`); `api/recall_test.go` holds recall@5 at 0.9 or better. The server runs `memory.Housekeeper` hourly, which expires unapproved candidates and retires an issue's older handoffs.
+- Live updates: triggers on issues, comments and agent runs `pg_notify` the `syncroom_changes` channel. `postgres.Listen` feeds a `shared/live.Hub`, and `GET /v1/orgs/{org}/live` streams the changes in visible spaces as server-sent events. They name the issue only; clients refetch through the API.
 - SQL lives beside its adapter. After changing it, run `make generate`; the generated `infrastructure/postgres/store` is shared by all adapters.
 
 ## Adding a context

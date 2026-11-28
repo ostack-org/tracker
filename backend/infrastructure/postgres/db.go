@@ -58,9 +58,15 @@ func CheckRestricted(ctx context.Context, pool *pgxpool.Pool) error {
 
 // InTenant runs fn in a transaction scoped to one organization and user.
 func InTenant(ctx context.Context, pool *pgxpool.Pool, org, user uuid.UUID, fn func(pgx.Tx, *store.Queries) error) error {
+	return InTenantAs(ctx, pool, org, user, "", fn)
+}
+
+// InTenantAs is InTenant for a user's coding agent: changes and comments made in
+// the transaction record the agent (app_agent()) beside the user.
+func InTenantAs(ctx context.Context, pool *pgxpool.Pool, org, user uuid.UUID, agent string, fn func(pgx.Tx, *store.Queries) error) error {
 	return pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {
 		q := store.New(tx)
-		if err := q.SetTenant(ctx, store.SetTenantParams{OrganizationID: org.String(), UserID: user.String()}); err != nil {
+		if err := q.SetTenant(ctx, store.SetTenantParams{OrganizationID: org.String(), UserID: user.String(), Agent: agent}); err != nil {
 			return err
 		}
 		return fn(tx, q)

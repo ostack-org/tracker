@@ -11,8 +11,8 @@ import (
 	"app/shared/apperr"
 )
 
-// CreateStatus adds a status reachable from any other, and places it on the
-// boards that can show it.
+// CreateStatus adds a status to the default workflow, reachable from any
+// other, and places it on the boards that can show it.
 func (s *Service) CreateStatus(ctx context.Context, m identity.Member, in domain.StatusInput) (uuid.UUID, error) {
 	name, err := domain.CleanName(in.Name, true)
 	if err != nil {
@@ -43,12 +43,17 @@ func (s *Service) UpdateStatus(ctx context.Context, m identity.Member, id uuid.U
 	if err := domain.CheckCategory(in.Category); err != nil {
 		return err
 	}
+	if err := domain.CheckStatusColor(in.Color); err != nil {
+		return err
+	}
 	return s.configure(ctx, m, in.Space, func(repo domain.Repository, sp *uuid.UUID) error {
-		err := found(repo.UpdateStatus(ctx, sp, id, name, in.Category, in.Description))
-		if err != nil || name == nil {
-			return taken(err, "a status")
+		if name != nil {
+			if err := repo.RenameStatusTransitions(ctx, id, *name); err != nil {
+				return err
+			}
 		}
-		return repo.RenameStatusTransitions(ctx, id, *name)
+		return taken(found(repo.UpdateStatus(ctx, sp, id, domain.StatusChange{
+			Name: name, Category: in.Category, Description: in.Description, Color: in.Color})), "a status")
 	})
 }
 

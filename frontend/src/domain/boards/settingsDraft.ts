@@ -52,7 +52,7 @@ export const columnsPayload = (columns: ColumnDraft[]) =>
 
 /** What a card can be asked to show. */
 export const cardFieldOptions = (custom: Field[]) => [
-  ...(['priority', 'due_date', 'start_date', 'parent', 'labels'] as const).map((k) => ({
+  ...(['priority', 'parent', 'labels'] as const).map((k) => ({
     key: k as string,
     name: layoutKeys[k] as string,
   })),

@@ -46,7 +46,6 @@ export function useWorkItem(org: () => string, key: () => string) {
   const save = (of: string, changes: object) => saveIssue(qc, org(), of, changes);
   const update = command((changes: Record<string, unknown>) => save(key(), changes));
 
-  const vote = command(() => issueApi.setVote(org(), key(), !item.value?.voted));
   const watch = command(() => issueApi.setWatching(org(), key(), !item.value?.watching));
 
   return {
@@ -64,7 +63,6 @@ export function useWorkItem(org: () => string, key: () => string) {
     command,
     save,
     update,
-    vote,
     watch,
   };
 }

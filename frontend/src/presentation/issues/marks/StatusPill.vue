@@ -1,12 +1,13 @@
 <script setup lang="ts">
-// A status pill: a dot and the name, toned by category.
+// A status pill: a dot and the name, in the status's colour or its category's.
 import { UiLozenge } from '@/shared/ui';
-import { categoryTone } from '@/domain/issues/status';
+import type { PaletteColor } from '@/shared/domain/palette';
+import { statusTone } from '@/domain/issues/status';
 import type { Category } from '@/domain/issues/types';
 
-defineProps<{ name: string; category?: Category | string }>();
+defineProps<{ name: string; category?: Category | string; color?: PaletteColor | null }>();
 </script>
 
 <template>
-  <UiLozenge :tone="categoryTone(category)" dot>{{ name }}</UiLozenge>
+  <UiLozenge :tone="statusTone(category, color)" dot>{{ name }}</UiLozenge>
 </template>

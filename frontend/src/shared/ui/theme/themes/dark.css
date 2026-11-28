@@ -42,16 +42,16 @@
   --todo-text: #b4b7bd;
   --todo-bold: #26272b;
   --todo-bold-text: #f7f8f8;
-  --prog-bg: #f2c94c1f;
-  --prog-text: #f2c94c;
-  --prog-bold: #f2c94c;
+  --prog-bg: #6f9cf524;
+  --prog-text: #8fb3f8;
+  --prog-bold: #6f9cf5;
   --prog-bold-text: #0e0f10;
   --done-bg: #4cb7821f;
   --done-text: #5fcf95;
   --done-bold: #4cb782;
   --done-bold-text: #0e0f10;
   --bar-done: #4cb782;
-  --bar-prog: #f2c94c;
+  --bar-prog: #6f9cf5;
   --bar-todo: #26272b;
   --chip: #26272b;
   --c-blue: #6f9cf5;
@@ -64,6 +64,9 @@
   --c-teal: #4fc7b5;
   --c-pink: #e97fc5;
   --c-slate: #5b5f67;
+  /* Text on a solid palette colour. */
+  --on-palette: #0e0f10;
+  --agent: var(--brand-2);
   --on-accent: #0e0f10;
   --shadow-raised: 0 0 0 1px #ffffff0d, 0 1px 2px #00000099;
   --shadow-overlay: 0 0 0 1px #ffffff14, 0 16px 40px -8px #000000cc;

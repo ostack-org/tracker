@@ -1,8 +1,9 @@
 // Editing a board: its name, columns and card fields.
 import { useQueryClient } from '@tanstack/vue-query';
 import { computed, reactive, ref } from 'vue';
-import { useIssueConfig, useLayout } from '@/application/issues';
+import { useIssueConfig, useLayout, useStatusColors } from '@/application/issues';
 import { errorMessage } from '@/shared/domain/errors';
+import type { PaletteColor } from '@/shared/domain/palette';
 import { hasColumns } from '@/domain/boards/columns';
 import {
   cardFieldOptions,
@@ -11,6 +12,7 @@ import {
   newColumn,
 } from '@/domain/boards/settingsDraft';
 import type { Board } from '@/domain/boards/types';
+import type { StatusDef } from '@/domain/issues';
 import { boardApi } from '@/infrastructure/api/boards/boardApi';
 
 export type SettingsTab = 'general' | 'columns' | 'cards';
@@ -38,6 +40,14 @@ export function useBoardSettings(
     statuses.value.filter((s) => !columns.value.some((c) => c.statuses.includes(s.id))),
   );
   const cardOptions = computed(() => cardFieldOptions(layout.data.value?.fields ?? []));
+  // A status's colour belongs to the status, not the board: it changes at
+  // once and shows everywhere, apart from the board's Save.
+  const colors = useStatusColors(org, () => board().space);
+  const canColor = (s: StatusDef) => colors.canColor(s);
+  async function recolor(s: StatusDef, color: PaletteColor | null) {
+    await colors.setColor(s, color);
+    if (colors.error.value) error.value = colors.error.value;
+  }
   let seq = board().columns.length;
   const addColumn = () => {
     columns.value.push(newColumn(seq++));
@@ -92,6 +102,8 @@ export function useBoardSettings(
     statuses,
     unmapped,
     cardOptions,
+    canColor,
+    recolor,
     addColumn,
     save,
     remove,

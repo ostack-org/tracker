@@ -3,7 +3,6 @@ package issues
 import (
 	"encoding/json"
 	"strconv"
-	"time"
 
 	"github.com/google/uuid"
 
@@ -25,8 +24,6 @@ type NewIssue struct {
 	Project     *string                    `json:"project"`     // id or name; default: the parent's
 	Milestone   *string                    `json:"milestone"`   // id or name, in the project
 	Labels      []string                   `json:"labels"`
-	StartDate   *string                    `json:"start_date"`
-	DueDate     *string                    `json:"due_date"`
 	Fields      map[string]json.RawMessage `json:"fields"` // custom field id or name to value
 }
 
@@ -43,8 +40,6 @@ type Changes struct {
 	Project     patch.Opt[string]          `json:"project"`   // id or name; moves the descendants that followed it
 	Milestone   patch.Opt[string]          `json:"milestone"` // id or name, in the (new) project
 	Labels      patch.Opt[[]string]        `json:"labels"`
-	StartDate   patch.Opt[string]          `json:"start_date"`
-	DueDate     patch.Opt[string]          `json:"due_date"`
 	Fields      map[string]json.RawMessage `json:"fields"` // custom field id or name to value; null clears
 }
 
@@ -62,8 +57,6 @@ type Draft struct {
 	PriorityID  *uuid.UUID
 	ReporterID  *uuid.UUID
 	AssigneeID  *uuid.UUID
-	StartDate   *time.Time
-	DueDate     *time.Time
 	Version     int32
 }
 
@@ -71,7 +64,7 @@ type Draft struct {
 func (r Record) Draft() Draft {
 	return Draft{ID: r.ID, SpaceID: r.SpaceID, Version: r.Version, Title: r.Title, Description: r.Description,
 		ParentID: r.ParentID, TypeID: r.TypeID, StatusID: r.StatusID, PriorityID: r.PriorityID, ReporterID: r.ReporterID,
-		AssigneeID: r.AssigneeID, StartDate: r.StartDate, DueDate: r.DueDate}
+		AssigneeID: r.AssigneeID}
 }
 
 // ListFilter narrows a space's issue list.
@@ -128,6 +121,7 @@ type TransitionRequest struct {
 	Version    *int32  `json:"version"`
 	Transition string  `json:"transition"` // id, name, or the target status name
 	Resolution *string `json:"resolution"` // for done statuses; default Done
+	Comment    *string `json:"comment"`    // added with the move; some transitions require one
 }
 
 // MoveRequest moves an issue to another space.

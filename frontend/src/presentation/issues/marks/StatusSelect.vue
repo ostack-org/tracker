@@ -6,9 +6,11 @@ import { ChevronDown } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { softTone, UiMenuItem, UiPopover, UiStatusButton } from '@/shared/ui';
 import { useTransitions } from '@/application/issues/useTransitions';
-import { categoryTone } from '@/domain/issues/status';
+import type { PaletteColor } from '@/shared/domain/palette';
+import { statusTone } from '@/domain/issues/status';
 import type { Category } from '@/domain/issues/types';
 import StatusPill from './StatusPill.vue';
+import TransitionComment from './TransitionComment.vue';
 
 const props = withDefaults(
   defineProps<{
@@ -16,6 +18,7 @@ const props = withDefaults(
     issueKey: string;
     name: string;
     category: Category | string | undefined;
+    color?: PaletteColor | null;
     version?: number;
     disabled?: boolean;
     variant?: 'button' | 'lozenge';
@@ -23,11 +26,11 @@ const props = withDefaults(
   { variant: 'lozenge' },
 );
 const emit = defineEmits<{ error: [message: string]; changed: [] }>();
-const { transitions, move, load } = useTransitions(
+const { transitions, move, load, asking, take, answer } = useTransitions(
   { org: () => props.org, key: () => props.issueKey, version: () => props.version },
   { error: (m) => emit('error', m), changed: () => emit('changed') },
 );
-const tone = computed(() => categoryTone(props.category));
+const tone = computed(() => statusTone(props.category, props.color));
 </script>
 
 <template>
@@ -63,7 +66,7 @@ const tone = computed(() => categoryTone(props.category));
         class="justify-between"
         @click="
           close();
-          move.mutate(t);
+          take(t);
         "
       >
         <span class="truncate">{{ t.name }}</span>
@@ -71,9 +74,11 @@ const tone = computed(() => categoryTone(props.category));
           v-if="t.name !== t.to_status.name"
           :name="t.to_status.name"
           :category="t.to_status.category"
+          :color="t.to_status.color"
         />
       </UiMenuItem>
     </template>
   </UiPopover>
-  <StatusPill v-else :name="name" :category="category" />
+  <StatusPill v-else :name="name" :category="category" :color="color" />
+  <TransitionComment v-if="asking" :transition="asking" @submit="answer" @close="asking = null" />
 </template>

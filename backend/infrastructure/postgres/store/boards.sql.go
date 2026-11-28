@@ -14,9 +14,9 @@ import (
 
 const boardCards = `-- name: BoardCards :many
 SELECT i.id, (s.key || '-' || i.issue_number)::text AS key, i.title, i.space_id,
-  t.name AS type_name, t.hierarchy_level, i.status_id, st.name AS status_name, st.category AS status_category,
+  t.name AS type_name, t.hierarchy_level, i.status_id, st.name AS status_name, st.category AS status_category, st.color AS status_color,
   p.name AS priority_name, p.color AS priority_color, i.assignee_id, au.display_name AS assignee_name,
-  i.rank::text AS rank, i.start_date, i.due_date, i.created_at, i.updated_at, i.resolved_at, i.version,
+  i.rank::text AS rank, i.created_at, i.updated_at, i.resolved_at, i.version,
   ps.key AS parent_space_key, pi.issue_number AS parent_number, pi.title AS parent_title,
   sp.id AS sprint_id
 FROM issues i
@@ -81,13 +81,12 @@ type BoardCardsRow struct {
 	StatusID       uuid.UUID  `json:"status_id"`
 	StatusName     string     `json:"status_name"`
 	StatusCategory string     `json:"status_category"`
+	StatusColor    *string    `json:"status_color"`
 	PriorityName   *string    `json:"priority_name"`
 	PriorityColor  *string    `json:"priority_color"`
 	AssigneeID     *uuid.UUID `json:"assignee_id"`
 	AssigneeName   *string    `json:"assignee_name"`
 	Rank           string     `json:"rank"`
-	StartDate      *time.Time `json:"start_date"`
-	DueDate        *time.Time `json:"due_date"`
 	CreatedAt      time.Time  `json:"created_at"`
 	UpdatedAt      time.Time  `json:"updated_at"`
 	ResolvedAt     *time.Time `json:"resolved_at"`
@@ -137,13 +136,12 @@ func (q *Queries) BoardCards(ctx context.Context, arg BoardCardsParams) ([]Board
 			&i.StatusID,
 			&i.StatusName,
 			&i.StatusCategory,
+			&i.StatusColor,
 			&i.PriorityName,
 			&i.PriorityColor,
 			&i.AssigneeID,
 			&i.AssigneeName,
 			&i.Rank,
-			&i.StartDate,
-			&i.DueDate,
 			&i.CreatedAt,
 			&i.UpdatedAt,
 			&i.ResolvedAt,
@@ -164,7 +162,7 @@ func (q *Queries) BoardCards(ctx context.Context, arg BoardCardsParams) ([]Board
 }
 
 const boardStatuses = `-- name: BoardStatuses :many
-SELECT id, name, category FROM issue_statuses
+SELECT id, name, category, color FROM issue_statuses
 WHERE space_id IS NULL OR space_id = ANY($1::uuid[])
 ORDER BY CASE category WHEN 'todo' THEN 0 WHEN 'in_progress' THEN 1 ELSE 2 END, name
 `
@@ -173,6 +171,7 @@ type BoardStatusesRow struct {
 	ID       uuid.UUID `json:"id"`
 	Name     string    `json:"name"`
 	Category string    `json:"category"`
+	Color    *string   `json:"color"`
 }
 
 // Statuses a board over these spaces may show: the organization's and the
@@ -186,7 +185,12 @@ func (q *Queries) BoardStatuses(ctx context.Context, spaceIds []uuid.UUID) ([]Bo
 	var items []BoardStatusesRow
 	for rows.Next() {
 		var i BoardStatusesRow
-		if err := rows.Scan(&i.ID, &i.Name, &i.Category); err != nil {
+		if err := rows.Scan(
+			&i.ID,
+			&i.Name,
+			&i.Category,
+			&i.Color,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -519,7 +523,7 @@ func (q *Queries) ListBoards(ctx context.Context, spaceID *uuid.UUID) ([]ListBoa
 }
 
 const listColumnStatuses = `-- name: ListColumnStatuses :many
-SELECT m.column_id, st.id, st.name, st.category
+SELECT m.column_id, st.id, st.name, st.category, st.color
 FROM board_column_statuses m JOIN issue_statuses st ON st.id = m.status_id
 WHERE m.board_id = $1
 ORDER BY CASE st.category WHEN 'todo' THEN 0 WHEN 'in_progress' THEN 1 ELSE 2 END, st.name
@@ -530,6 +534,7 @@ type ListColumnStatusesRow struct {
 	ID       uuid.UUID `json:"id"`
 	Name     string    `json:"name"`
 	Category string    `json:"category"`
+	Color    *string   `json:"color"`
 }
 
 func (q *Queries) ListColumnStatuses(ctx context.Context, boardID uuid.UUID) ([]ListColumnStatusesRow, error) {
@@ -546,6 +551,7 @@ func (q *Queries) ListColumnStatuses(ctx context.Context, boardID uuid.UUID) ([]
 			&i.ID,
 			&i.Name,
 			&i.Category,
+			&i.Color,
 		); err != nil {
 			return nil, err
 		}

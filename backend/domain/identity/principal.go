@@ -20,6 +20,7 @@ type Principal struct {
 	SessionID uuid.UUID // zero for API tokens
 	TokenOrg  string    // subdomain an API token is bound to
 	Scopes    []string
+	Agent     string // runtime of the coding agent using an API token, such as claude_code; empty for people
 }
 
 func (p Principal) IsSession() bool { return p.SessionID != uuid.Nil }

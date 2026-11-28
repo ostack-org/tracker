@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Box, CircleUser, Target } from 'lucide-vue-next';
+import { Box, Brain, CircleUser, Target } from 'lucide-vue-next';
 import SideNavLink from './SideNavLink.vue';
 import SideNavSpaces from './SideNavSpaces.vue';
 
@@ -15,6 +15,7 @@ const emit = defineEmits<{ newSpace: [] }>();
     <SideNavLink :to="`/${org}`" exact><CircleUser :size="18" /> For you</SideNavLink>
     <SideNavLink :to="`/${org}/projects`"><Box :size="18" /> Projects</SideNavLink>
     <SideNavLink :to="`/${org}/initiatives`"><Target :size="18" /> Initiatives</SideNavLink>
+    <SideNavLink :to="`/${org}/memory`"><Brain :size="18" /> Memory</SideNavLink>
     <SideNavSpaces :org="org" @new-space="emit('newSpace')" />
   </nav>
 </template>

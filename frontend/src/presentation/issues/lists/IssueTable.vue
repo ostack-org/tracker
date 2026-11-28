@@ -16,7 +16,6 @@ const columns: { id: SortColumn; label: string; cls: string }[] = [
   { id: 'title', label: 'Summary', cls: 'min-w-72' },
   { id: 'status', label: 'Status', cls: 'w-36' },
   { id: 'assignee', label: 'Assignee', cls: 'w-48' },
-  { id: 'due', label: 'Due date', cls: 'w-28' },
   { id: 'priority', label: 'Priority', cls: 'w-28' },
   { id: 'updated', label: 'Updated', cls: 'w-32' },
 ];

@@ -46,7 +46,13 @@ function dropOn(i: number) {
     <div v-if="model.unmapped.length" class="mt-2 rounded-lg bg-sunken p-3">
       <p class="mb-2 text-xs font-medium text-subtlest">Unmapped statuses</p>
       <div class="flex flex-wrap gap-1.5">
-        <StatusPill v-for="s in model.unmapped" :key="s.id" :name="s.name" :category="s.category" />
+        <StatusPill
+          v-for="s in model.unmapped"
+          :key="s.id"
+          :name="s.name"
+          :category="s.category"
+          :color="s.color"
+        />
       </div>
     </div>
   </div>

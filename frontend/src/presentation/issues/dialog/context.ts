@@ -19,6 +19,11 @@ const key: InjectionKey<DialogContext> = Symbol('work-item-dialog');
 export const provideDialog = (context: DialogContext) => provide(key, context);
 export const useDialog = () => inject(key)!;
 
+/** What the `agent` slot in the details gets. */
+export interface ItemSlotProps {
+  issueKey: string;
+}
+
 /** What a context adding its own properties to the dialog is given. */
 export interface PlanningSlotProps {
   issue: Issue;

@@ -21,7 +21,7 @@ All further development must strictly follow Domain-Driven Design and SOLID. Thi
 
 ### Domain-Driven Design
 
-- Every change belongs to a bounded context: identity, spaces, issues, boards, documents or projects. Backend and frontend use the same names. Add a new context only after agreeing on it.
+- Every change belongs to a bounded context: identity, spaces, issues, boards, documents, projects, agents or memory. Backend and frontend use the same names. Add a new context only after agreeing on it.
 - Business rules and invariants live in `domain/`, expressed in the domain's own terms (space, issue, sprint, rank). Handlers, repositories and components hold none.
 - `domain/` is pure: no I/O, database, HTTP or framework code.
 - The domain declares repository interfaces (ports); `infrastructure/` implements them.

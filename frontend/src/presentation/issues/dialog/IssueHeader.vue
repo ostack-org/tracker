@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Breadcrumb and actions.
-import { Ellipsis, Eye, Link2, Share2, ThumbsUp, Trash2, X } from 'lucide-vue-next';
+import { Ellipsis, Eye, Link2, Share2, Trash2, X } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { UiButton, UiMenuItem, UiPopover } from '@/shared/ui';
 import { useCopyLink } from '@/shared/composables/useClipboard';
@@ -46,15 +46,6 @@ function confirmDelete() {
         @click="work.watch.mutate()"
       >
         <Eye :size="16" /> {{ i.watchers }}
-      </UiButton>
-      <UiButton
-        variant="subtle"
-        class="px-2"
-        :selected="i.voted"
-        :title="i.voted ? 'Remove vote' : 'Vote for this'"
-        @click="work.vote.mutate()"
-      >
-        <ThumbsUp :size="16" /> {{ i.votes }}
       </UiButton>
       <UiButton
         variant="subtle"

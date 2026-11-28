@@ -61,7 +61,7 @@ function nav(e: KeyboardEvent) {
         <TypeIcon :type="c.type" />
         <span class="min-w-0 flex-1 truncate">{{ c.title }}</span>
         <span class="key shrink-0 text-subtlest">{{ c.key }}</span>
-        <StatusPill :name="c.status.name" :category="c.status.category" />
+        <StatusPill :name="c.status.name" :category="c.status.category" :color="c.status.color" />
       </UiMenuItem>
       <p v-if="!results.length" class="px-3 py-2 text-subtlest">No matching work items</p>
     </div>

@@ -27,14 +27,6 @@ func (s *Service) Create(ctx context.Context, m identity.Member, spaceKey, idemK
 	if err != nil {
 		return out, false, err
 	}
-	start, err := domain.ParseDate(in.StartDate, "start_date")
-	if err != nil {
-		return out, false, err
-	}
-	due, err := domain.ParseDate(in.DueDate, "due_date")
-	if err != nil {
-		return out, false, err
-	}
 	if in.ReporterID == nil {
 		in.ReporterID = &m.UserID
 	}
@@ -115,7 +107,7 @@ func (s *Service) Create(ctx context.Context, m identity.Member, spaceKey, idemK
 		}
 		id, err := repo.Create(ctx, domain.Draft{SpaceID: a.ID, Number: number, Title: in.Title,
 			Description: domain.Blank(deref(in.Description)), ParentID: parentID, TypeID: typ.ID, StatusID: status,
-			PriorityID: priority, ReporterID: in.ReporterID, AssigneeID: in.AssigneeID, StartDate: start, DueDate: due})
+			PriorityID: priority, ReporterID: in.ReporterID, AssigneeID: in.AssigneeID})
 		if err != nil {
 			return err
 		}

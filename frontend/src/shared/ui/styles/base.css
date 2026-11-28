@@ -19,6 +19,15 @@ body {
   outline: 2px solid var(--focus);
   outline-offset: 1px;
 }
+/* Fields show focus with their caret and background, never an outline. */
+:is(
+  input:not([type='checkbox'], [type='radio']),
+  textarea,
+  select,
+  [contenteditable='true']
+):focus-visible {
+  outline: none;
+}
 /* Selected text: a brand tint strong enough to read on any surface. */
 ::selection {
   background: var(--text-selection);

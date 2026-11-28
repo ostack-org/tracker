@@ -64,14 +64,7 @@ export function useTimeline(
     });
   }
 
-  const range = computed(() =>
-    timelineRange(
-      zoom.value,
-      today,
-      projects(),
-      Object.values(items.value).flatMap((list) => list ?? []),
-    ),
-  );
+  const range = computed(() => timelineRange(zoom.value, today, projects()));
   const width = computed(() => range.value.days * px.value);
   /** Where a day starts, in pixels from the left of the range. */
   const x = (day: number) => (day - range.value.start) * px.value;

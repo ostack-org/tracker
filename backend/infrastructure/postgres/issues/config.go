@@ -51,7 +51,7 @@ func (r repository) Statuses(ctx context.Context, space *uuid.UUID) ([]domain.Co
 	rows, err := r.q.ListStatuses(ctx, space)
 	out := []domain.ConfigStatus{}
 	for _, t := range rows {
-		out = append(out, domain.ConfigStatus{ID: t.ID, Name: t.Name, Description: t.Description, Category: t.Category, Space: t.SpaceID != nil})
+		out = append(out, domain.ConfigStatus{ID: t.ID, Name: t.Name, Description: t.Description, Category: t.Category, Color: t.Color, Space: t.SpaceID != nil})
 	}
 	return out, err
 }
@@ -122,13 +122,14 @@ func (r repository) OfferStatus(ctx context.Context, space *uuid.UUID, id uuid.U
 	return r.q.AddStatusToBoards(ctx, store.AddStatusToBoardsParams{StatusID: id, SpaceID: space, Category: category})
 }
 
-func (r repository) UpdateStatus(ctx context.Context, space *uuid.UUID, id uuid.UUID, name, category, description *string) (bool, error) {
-	n, err := r.q.UpdateStatus(ctx, store.UpdateStatusParams{ID: id, SpaceID: space, Name: name, Category: category, Description: description})
+func (r repository) UpdateStatus(ctx context.Context, space *uuid.UUID, id uuid.UUID, ch domain.StatusChange) (bool, error) {
+	n, err := r.q.UpdateStatus(ctx, store.UpdateStatusParams{ID: id, SpaceID: space, Name: ch.Name, Category: ch.Category,
+		Description: ch.Description, Color: ch.Color})
 	return n > 0, db.MapError(err)
 }
 
 func (r repository) RenameStatusTransitions(ctx context.Context, id uuid.UUID, name string) error {
-	return r.q.RenameStatusTransitions(ctx, store.RenameStatusTransitionsParams{Name: name, StatusID: &id})
+	return r.q.RenameStatusTransitions(ctx, store.RenameStatusTransitionsParams{Name: name, StatusID: id})
 }
 
 func (r repository) StatusInUse(ctx context.Context, id uuid.UUID) (bool, error) {

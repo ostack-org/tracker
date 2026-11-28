@@ -80,7 +80,7 @@ func withRegistration(t *testing.T, d dbtest.DB, open bool) *client {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return &client{t: t, h: api.New(s, d.App, blob.Dir(t.TempDir()))}
+	return &client{t: t, h: api.New(t.Context(), s, d.App, blob.Dir(t.TempDir()))}
 }
 
 func TestSessions(t *testing.T) {

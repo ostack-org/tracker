@@ -66,7 +66,7 @@ func TestIssues(t *testing.T) {
 
 	c.do(400, "POST", issues, alice, obj{"title": " "})
 	c.do(400, "POST", issues, alice, obj{"title": "x", "type": "Nope"})
-	c.do(400, "POST", issues, alice, obj{"title": "x", "due_date": "tomorrow"})
+	c.do(400, "POST", issues, alice, obj{"title": "x", "due_date": "2026-12-01"})
 	c.do(400, "POST", issues, alice, obj{"title": "x", "labels": []string{"two words"}})
 	c.do(400, "POST", issues, alice, obj{"title": "x", "type": "Sub-task"})
 	c.do(400, "POST", issues, alice, obj{"title": "x", "assignee_id": carolID}) // carol cannot see PAY
@@ -78,8 +78,8 @@ func TestIssues(t *testing.T) {
 		t.Fatalf("epic: %v", epic)
 	}
 	story := c.do(201, "POST", issues, bob, obj{"title": "Card form", "type": "story", "parent": "pay-1",
-		"assignee_id": bobID, "labels": []string{"ui", "ui", "api"}, "due_date": "2026-12-01", "priority": "High"})
-	if story["key"] != "PAY-2" || story["parent"].(obj)["key"] != "PAY-1" || story["due_date"] != "2026-12-01" ||
+		"assignee_id": bobID, "labels": []string{"ui", "ui", "api"}, "priority": "High"})
+	if story["key"] != "PAY-2" || story["parent"].(obj)["key"] != "PAY-1" ||
 		fmt.Sprint(story["labels"]) != "[api ui]" || story["assignee"].(obj)["id"] != bobID {
 		t.Fatalf("story: %v", story)
 	}
@@ -103,8 +103,8 @@ func TestIssues(t *testing.T) {
 	// Updates with optimistic locking.
 	c.do(409, "PATCH", base+"/issues/PAY-2", bob, obj{"version": 0, "title": "Old"})
 	up := c.do(200, "PATCH", base+"/issues/PAY-2", bob, obj{"version": 1, "title": "Card entry", "assignee_id": nil,
-		"due_date": nil, "labels": []string{"ui"}, "description": "Use the **new** form"})
-	if up["version"].(float64) != 2 || up["assignee"] != nil || up["due_date"] != nil || up["title"] != "Card entry" {
+		"labels": []string{"ui"}, "description": "Use the **new** form"})
+	if up["version"].(float64) != 2 || up["assignee"] != nil || up["title"] != "Card entry" {
 		t.Fatalf("update: %v", up)
 	}
 	c.do(409, "PATCH", base+"/issues/PAY-2", bob, obj{"version": 1, "title": "Stale"})
@@ -136,7 +136,7 @@ func TestIssues(t *testing.T) {
 	if len(hist) != 4 {
 		t.Fatalf("history: %v", hist)
 	}
-	if ch := hist[0].(obj)["changes"].([]any); len(ch) != 5 {
+	if ch := hist[0].(obj)["changes"].([]any); len(ch) != 4 {
 		t.Fatalf("first change: %v", ch)
 	}
 

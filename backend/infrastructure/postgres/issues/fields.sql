@@ -65,22 +65,27 @@ SELECT id, space_id, name, category FROM issue_statuses WHERE id = $1;
 
 -- name: UpdateStatus :execrows
 UPDATE issue_statuses SET name = coalesce(sqlc.narg(name), name), category = coalesce(sqlc.narg(category), category),
+  color = CASE WHEN sqlc.narg(color)::text IS NULL THEN color ELSE nullif(sqlc.narg(color)::text, '') END,
   description = CASE WHEN sqlc.narg(description)::text IS NULL THEN description ELSE nullif(sqlc.narg(description)::text, '') END
 WHERE id = sqlc.arg(id) AND space_id IS NOT DISTINCT FROM sqlc.narg(space_id);
 
 -- name: DeleteStatus :execrows
 DELETE FROM issue_statuses WHERE id = $1 AND space_id IS NOT DISTINCT FROM sqlc.narg(space_id);
 
--- New statuses join every workflow, reachable from any status, like the rest
--- of the simple workflow.
+-- New statuses join the default workflow, reachable from any status. Other
+-- workflows take them when someone adds them.
 -- name: AddStatusSteps :exec
-INSERT INTO workflow_steps (workflow_id, status_id) SELECT id, $1 FROM workflows ON CONFLICT DO NOTHING;
+INSERT INTO workflow_steps (workflow_id, status_id) SELECT id, $1 FROM workflows WHERE is_default ON CONFLICT DO NOTHING;
 
 -- name: AddStatusTransitions :exec
-INSERT INTO workflow_transitions (workflow_id, name, kind, to_status_id) SELECT id, $2, 'global', $1 FROM workflows;
+INSERT INTO workflow_transitions (workflow_id, name, kind, to_status_id) SELECT id, $2, 'global', $1 FROM workflows WHERE is_default;
 
+-- Renaming a status renames the open transitions named after it. Run it
+-- before the status itself is renamed.
 -- name: RenameStatusTransitions :exec
-UPDATE workflow_transitions SET name = sqlc.arg(name) WHERE to_status_id = sqlc.arg(status_id) AND kind = 'global';
+UPDATE workflow_transitions t SET name = sqlc.arg(name)
+FROM issue_statuses st
+WHERE st.id = sqlc.arg(status_id) AND t.to_status_id = st.id AND t.kind = 'global' AND lower(t.name) = lower(st.name);
 
 -- name: IsInitialStatus :one
 SELECT EXISTS (SELECT 1 FROM workflow_transitions WHERE to_status_id = $1 AND kind = 'initial')::bool;

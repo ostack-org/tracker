@@ -38,8 +38,6 @@ const blank = () => ({
   parent: '',
   assignee: null as string | null,
   labels: '',
-  start: '',
-  due: '',
   fields: {} as Record<string, FieldValue>,
 });
 
@@ -119,8 +117,6 @@ export function useCreateWorkItem(
         parent: f.parent || undefined,
         assignee_id: f.assignee ?? undefined,
         labels: splitLabels(f.labels),
-        start_date: f.start || undefined,
-        due_date: f.due || undefined,
         fields: Object.keys(f.fields).length ? f.fields : undefined,
       });
       const sprint = placement.targetSprint();

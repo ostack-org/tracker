@@ -28,6 +28,7 @@ type Record struct {
 	StatusID       uuid.UUID
 	StatusName     string
 	StatusCategory string
+	StatusColor    *string
 	PriorityID     *uuid.UUID
 	PriorityName   *string
 	ResolutionID   *uuid.UUID
@@ -42,8 +43,6 @@ type Record struct {
 	ParentSpaceKey *string
 	ParentNumber   *int64
 	ParentTitle    *string
-	StartDate      *time.Time
-	DueDate        *time.Time
 	Version        int32
 	CreatedAt      time.Time
 	UpdatedAt      time.Time

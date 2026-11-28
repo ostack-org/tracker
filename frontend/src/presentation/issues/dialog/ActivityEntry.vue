@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { UiAvatar, UiLozenge } from '@/shared/ui';
+import { RichText, UiAgentMark, UiAvatar, UiLozenge } from '@/shared/ui';
+import { agentKind } from '@/shared/domain/agents';
 import { ago, dateTime } from '@/shared/lib/format';
 import { changedFieldName, type Activity } from '@/domain/issues/activity';
 
@@ -9,14 +10,23 @@ const emit = defineEmits<{ remove: [id: string] }>();
 const who = computed(() =>
   props.entry.kind === 'comment' ? props.entry.c.author : props.entry.h.actor,
 );
+// Work a person's coding agent did shows as the agent's, on their behalf.
+const agent = computed(() => {
+  const id = props.entry.kind === 'comment' ? props.entry.c.agent : props.entry.h.agent;
+  return id ? agentKind(id) : null;
+});
 </script>
 
 <template>
   <div class="group mb-5 flex gap-3">
-    <UiAvatar :person="who" :size="32" />
+    <span v-if="agent" class="flex size-8 shrink-0 items-center justify-center"
+      ><UiAgentMark :agent="agent.id" :size="22"
+    /></span>
+    <UiAvatar v-else :person="who" :size="32" />
     <div class="min-w-0 flex-1">
       <div class="mb-1 flex flex-wrap items-baseline gap-x-2 text-sm">
-        <span class="font-semibold text-text">{{ who?.display_name ?? 'Automation' }}</span>
+        <span v-if="agent" class="font-semibold text-text">{{ agent.name }}</span>
+        <span v-else class="font-semibold text-text">{{ who?.display_name ?? 'Automation' }}</span>
         <span v-if="entry.kind === 'history'" class="text-subtle">
           <template v-if="entry.h.changes.length === 1"
             >changed the
@@ -30,7 +40,8 @@ const who = computed(() =>
         }}</UiLozenge>
       </div>
       <template v-if="entry.kind === 'comment'">
-        <div class="whitespace-pre-wrap break-words text-text">{{ entry.c.body }}</div>
+        <!-- Markdown, as people and agents write it, rendered like the description. -->
+        <RichText :model-value="entry.c.body" :editable="false" class="py-0!" />
         <button
           v-if="own"
           type="button"

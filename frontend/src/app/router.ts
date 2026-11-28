@@ -5,6 +5,7 @@ import { spaceDocumentRoutes } from '@/presentation/documents/routes';
 import { isSignedIn } from '@/application/identity';
 import { identityOrgRoutes, identityRoutes } from '@/presentation/identity/routes';
 import { issueRoutes, spaceIssueRoutes } from '@/presentation/issues/routes';
+import { memoryRoutes } from '@/presentation/memory/routes';
 import { projectRoutes } from '@/presentation/projects/routes';
 import { spaceRoutes } from '@/presentation/spaces/routes';
 
@@ -20,6 +21,7 @@ export const router = createRouter({
         ...issueRoutes,
         ...spaceRoutes,
         ...projectRoutes,
+        ...memoryRoutes,
         ...identityOrgRoutes,
         {
           path: 'spaces/:space',

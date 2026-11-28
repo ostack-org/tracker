@@ -37,7 +37,7 @@ type AgentAction struct {
 type AgentRun struct {
 	ID             uuid.UUID  `json:"id"`
 	OrganizationID uuid.UUID  `json:"organization_id"`
-	AgentID        uuid.UUID  `json:"agent_id"`
+	AgentID        *uuid.UUID `json:"agent_id"`
 	IssueID        *uuid.UUID `json:"issue_id"`
 	SessionID      *uuid.UUID `json:"session_id"`
 	RequestedByID  *uuid.UUID `json:"requested_by_id"`
@@ -52,6 +52,9 @@ type AgentRun struct {
 	TokenUsage     []byte     `json:"token_usage"`
 	CreatedAt      time.Time  `json:"created_at"`
 	FinishedAt     *time.Time `json:"finished_at"`
+	Runtime        string     `json:"runtime"`
+	Note           *string    `json:"note"`
+	SeenAt         time.Time  `json:"seen_at"`
 }
 
 type ApiToken struct {
@@ -167,6 +170,7 @@ type Comment struct {
 	CreatedAt        time.Time  `json:"created_at"`
 	UpdatedAt        time.Time  `json:"updated_at"`
 	DeletedAt        *time.Time `json:"deleted_at"`
+	Agent            *string    `json:"agent"`
 }
 
 type Dashboard struct {
@@ -199,18 +203,19 @@ type DocGroup struct {
 }
 
 type Document struct {
-	ID             uuid.UUID  `json:"id"`
-	OrganizationID uuid.UUID  `json:"organization_id"`
-	SpaceID        uuid.UUID  `json:"space_id"`
-	GroupID        *uuid.UUID `json:"group_id"`
-	Title          string     `json:"title"`
-	BodyMd         string     `json:"body_md"`
-	Position       float64    `json:"position"`
-	Version        int32      `json:"version"`
-	CreatedBy      *uuid.UUID `json:"created_by"`
-	UpdatedBy      *uuid.UUID `json:"updated_by"`
-	CreatedAt      time.Time  `json:"created_at"`
-	UpdatedAt      time.Time  `json:"updated_at"`
+	ID             uuid.UUID   `json:"id"`
+	OrganizationID uuid.UUID   `json:"organization_id"`
+	SpaceID        uuid.UUID   `json:"space_id"`
+	GroupID        *uuid.UUID  `json:"group_id"`
+	Title          string      `json:"title"`
+	BodyMd         string      `json:"body_md"`
+	Position       float64     `json:"position"`
+	Version        int32       `json:"version"`
+	CreatedBy      *uuid.UUID  `json:"created_by"`
+	UpdatedBy      *uuid.UUID  `json:"updated_by"`
+	CreatedAt      time.Time   `json:"created_at"`
+	UpdatedAt      time.Time   `json:"updated_at"`
+	Tsv            interface{} `json:"tsv"`
 }
 
 type Event struct {
@@ -405,8 +410,6 @@ type Issue struct {
 	CreatorID                *uuid.UUID     `json:"creator_id"`
 	ReporterID               *uuid.UUID     `json:"reporter_id"`
 	AssigneeID               *uuid.UUID     `json:"assignee_id"`
-	StartDate                *time.Time     `json:"start_date"`
-	DueDate                  *time.Time     `json:"due_date"`
 	OriginalEstimateSeconds  *int64         `json:"original_estimate_seconds"`
 	RemainingEstimateSeconds *int64         `json:"remaining_estimate_seconds"`
 	TimeSpentSeconds         int64          `json:"time_spent_seconds"`
@@ -426,6 +429,7 @@ type IssueChangeGroup struct {
 	ActorID    *uuid.UUID `json:"actor_id"`
 	AgentRunID *uuid.UUID `json:"agent_run_id"`
 	CreatedAt  time.Time  `json:"created_at"`
+	Agent      *string    `json:"agent"`
 }
 
 type IssueChangeItem struct {
@@ -488,6 +492,7 @@ type IssueStatus struct {
 	Name           string     `json:"name"`
 	Description    *string    `json:"description"`
 	Category       string     `json:"category"`
+	Color          *string    `json:"color"`
 }
 
 type IssueType struct {
@@ -555,29 +560,32 @@ type Membership struct {
 }
 
 type MemoryItem struct {
-	ID             uuid.UUID  `json:"id"`
-	OrganizationID uuid.UUID  `json:"organization_id"`
-	Scope          string     `json:"scope"`
-	SpaceID        *uuid.UUID `json:"space_id"`
-	IssueID        *uuid.UUID `json:"issue_id"`
-	UserID         *uuid.UUID `json:"user_id"`
-	AgentID        *uuid.UUID `json:"agent_id"`
-	Tier           string     `json:"tier"`
-	Kind           string     `json:"kind"`
-	Title          string     `json:"title"`
-	Body           string     `json:"body"`
-	TokenCount     int32      `json:"token_count"`
-	Importance     float32    `json:"importance"`
-	Trust          string     `json:"trust"`
-	State          string     `json:"state"`
-	ContentHash    []byte     `json:"content_hash"`
-	SupersedesID   *uuid.UUID `json:"supersedes_id"`
-	ValidFrom      time.Time  `json:"valid_from"`
-	ValidUntil     *time.Time `json:"valid_until"`
-	Decays         bool       `json:"decays"`
-	CreatedByID    *uuid.UUID `json:"created_by_id"`
-	ApprovedByID   *uuid.UUID `json:"approved_by_id"`
-	CreatedAt      time.Time  `json:"created_at"`
+	ID             uuid.UUID   `json:"id"`
+	OrganizationID uuid.UUID   `json:"organization_id"`
+	Scope          string      `json:"scope"`
+	SpaceID        *uuid.UUID  `json:"space_id"`
+	IssueID        *uuid.UUID  `json:"issue_id"`
+	UserID         *uuid.UUID  `json:"user_id"`
+	AgentID        *uuid.UUID  `json:"agent_id"`
+	Tier           string      `json:"tier"`
+	Kind           string      `json:"kind"`
+	Title          string      `json:"title"`
+	Body           string      `json:"body"`
+	TokenCount     int32       `json:"token_count"`
+	Importance     float32     `json:"importance"`
+	Trust          string      `json:"trust"`
+	State          string      `json:"state"`
+	ContentHash    []byte      `json:"content_hash"`
+	SupersedesID   *uuid.UUID  `json:"supersedes_id"`
+	ValidFrom      time.Time   `json:"valid_from"`
+	ValidUntil     *time.Time  `json:"valid_until"`
+	Decays         bool        `json:"decays"`
+	CreatedByID    *uuid.UUID  `json:"created_by_id"`
+	ApprovedByID   *uuid.UUID  `json:"approved_by_id"`
+	CreatedAt      time.Time   `json:"created_at"`
+	Agent          *string     `json:"agent"`
+	UpdatedAt      time.Time   `json:"updated_at"`
+	Tsv            interface{} `json:"tsv"`
 }
 
 type MemoryRecall struct {
@@ -929,11 +937,6 @@ type User struct {
 	IsPlatformAdmin bool       `json:"is_platform_admin"`
 	CreatedAt       time.Time  `json:"created_at"`
 	DeletedAt       *time.Time `json:"deleted_at"`
-}
-
-type Vote struct {
-	IssueID uuid.UUID `json:"issue_id"`
-	UserID  uuid.UUID `json:"user_id"`
 }
 
 type Watch struct {

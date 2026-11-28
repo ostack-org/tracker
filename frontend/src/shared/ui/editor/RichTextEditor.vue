@@ -15,11 +15,19 @@ const props = withDefaults(
   }>(),
   { editable: true, placeholder: '', variant: 'inline' },
 );
-const emit = defineEmits<{ 'update:modelValue': [value: string]; focus: []; blur: [] }>();
+const emit = defineEmits<{
+  'update:modelValue': [value: string];
+  focus: [];
+  blur: [];
+  submit: [];
+  cancel: [];
+}>();
 const editor = useMarkdownEditor(props, {
   change: (v) => emit('update:modelValue', v),
   focus: () => emit('focus'),
   blur: () => emit('blur'),
+  submit: () => emit('submit'),
+  cancel: () => emit('cancel'),
 });
 defineExpose({ focus: () => editor.value?.commands.focus('start') });
 </script>
@@ -38,7 +46,7 @@ defineExpose({ focus: () => editor.value?.commands.focus('start') });
     <EditorContent
       v-else
       :editor="editor"
-      class="max-h-[60vh] cursor-text overflow-y-auto rounded-md border transition-colors focus-within:border-focus focus-within:bg-input focus-within:ring-1 focus-within:ring-focus [&_.rich-text]:px-2 [&_.rich-text]:py-1.5"
+      class="max-h-[60vh] cursor-text overflow-y-auto rounded-md border transition-colors focus-within:bg-input [&_.rich-text]:px-2 [&_.rich-text]:py-1.5"
       :class="
         variant === 'field'
           ? '[&_.rich-text]:min-h-[6.875rem] border-border-input bg-input hover:bg-[var(--input-hover)]'

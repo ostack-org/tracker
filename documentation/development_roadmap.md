@@ -2,7 +2,7 @@
 
 This plan outlines the development phases required to build a full-featured, agentic-first enterprise task manager. **Syncroom is Agentic-First**: the CLI and MCP server are the primary interfaces, while the Web UI is a secondary "Human Verification Layer."
 
-**Delivery order:** Phases 0-3 form the MVP: foundation, issues, CLI/MCP, then memory and chat. The daemon follows once agent actions are bounded and audited. Jira import follows the features it must populate, but its ID mapping is in the first migration. CI and tests start in Phase 0; the final phase covers production hardening.
+**Delivery order:** Phases 0-3 form the MVP: foundation, issues, CLI/MCP, then team memory. There is no chat in Syncroom: people talk to their own coding agent (Claude Code and the like), which reaches Syncroom over MCP. Jira import follows the features it must populate, but its ID mapping is in the first migration. CI and tests start in Phase 0; the final phase covers production hardening.
 
 Schema and memory design: [database_schema.md](database_schema.md).
 
@@ -55,7 +55,7 @@ Schema and memory design: [database_schema.md](database_schema.md).
   - [x] Remote Links (stored by URL; GitHub/Bitbucket sync comes with integrations).
 - [x] **Social Features**
   - [x] Comments (Markdown stored; rendering in the frontend).
-  - [x] Voting and Watching.
+  - [x] Watching.
   - [x] Attachments (local filesystem, content-addressed; S3 later).
 
 ---
@@ -70,6 +70,8 @@ Schema and memory design: [database_schema.md](database_schema.md).
   - [x] **Resources:** `board://{id}`, `issue://{key}`.
   - [x] **Prompt Templates:** `workflow` builds the agent's system prompt from the organization's spaces, types and statuses.
   - [x] Remote MCP over HTTP for hosted agents (`POST /v1/orgs/{org}/mcp`, stateless Streamable HTTP, API token as bearer).
+  - [x] **Agent presence:** `start_task` and `set_status` show the agent's run on the issue's board card and in its details (working, waiting, blocked, done...), idle after 5 minutes without a tool call. History and comments show the agent with its logo.
+  - [x] **Live updates:** Postgres LISTEN/NOTIFY feeds a server-sent event stream (`GET /v1/orgs/{org}/live`); open pages refresh as agents and people change issues.
 - [x] **Headless CLI (`tm`)**
   - [x] Build a Go binary using `cobra`.
   - [x] `tm init` (sign in, pick the organization, save a scoped API token).
@@ -82,51 +84,38 @@ Schema and memory design: [database_schema.md](database_schema.md).
 
 ---
 
-## Phase 3: Memory & Chat
-**Goal:** Chat with the PM tool, with useful recall across sessions and a small, bounded prompt.
+## Phase 3: Team Memory
+**Goal:** Coding agents working through MCP recall the team's decisions and lessons across sessions and people, with a small, bounded prompt. Current status always comes from the live PM tools, never from memory.
 
-- [ ] **Chat**
-  - [ ] `syncroom chat`: ask about spaces, plan work, and create or update issues in natural language.
-  - [ ] Provider adapter and tool loop shared by CLI, web and later Slack/Discord.
-  - [ ] Read current status through live PM tools, never from memory.
-  - [ ] Cite issue keys and memory sources; confirm bulk, destructive or external actions.
-  - [ ] Save transcripts; compact old turns into a rolling summary.
-- [ ] **Memory tools**
-  - [ ] `memory_search`, `memory_get`, `remember`, `forget`, `session_search`.
-  - [ ] Show, edit and delete what Syncroom remembers.
-- [ ] **Context builder**
-  - [ ] Start with core memory (1,200-token cap), active issue and recent turns.
-  - [ ] Search returns at most 5 snippets / 800 tokens; open selected entries only.
-  - [ ] Expose context token counts for debugging.
+- [x] **Memory tools (MCP)**
+  - [x] `memory_search`, `memory_get`, `remember`, `forget`.
+  - [x] Recall documents: `memory_search` covers space documents, `read_document` reads them in parts, and memories cite them.
+  - [x] Cite memory sources (issue keys, documents, comments, runs).
+  - [x] Show, edit and delete what Syncroom remembers in the web app.
+- [x] **Context builder**
+  - [x] The `workflow` prompt carries core memory (1,200-token cap) and the active issue.
+  - [x] Search returns at most 5 snippets / 800 tokens; open selected entries only.
+  - [x] Expose context token counts for debugging (`tm prompt --tokens`).
 - [ ] **Retrieval, in order**
-  - [ ] 1. Full-text + trigram search with permission filtering before ranking.
-  - [ ] 2. Optional embeddings, reciprocal rank fusion, recency and deduplication.
+  - [x] 1. Full-text + trigram search with permission filtering before ranking.
+  - [ ] 2. Optional embeddings, reciprocal rank fusion, recency and deduplication. Fusion (memory with documents), recency and deduplication are built, and search stems words; embeddings wait until keyword recall falls short of the target.
   - [ ] 3. Approximate vector index only if measured latency requires it.
-- [ ] **Write lifecycle**
-  - [ ] Capture explicit memories and end-of-run lessons; flush before compaction.
-  - [ ] Reject secrets and transient PM state; handle duplicates and contradictions.
-  - [ ] Consolidate in the background; require approval to promote untrusted sources.
+- [x] **Write lifecycle**
+  - [x] Capture explicit memories and end-of-run lessons. Proposed lessons wait as candidates and may cite runs and comments.
+  - [x] Reject secrets and transient PM state; handle duplicates and contradictions. A new memory reports active ones it may contradict.
+  - [x] Consolidate in the background; require approval to promote untrusted sources. Candidates wait for a member's approval; consolidation expires old ones and retires older handoffs.
 
 **Done when:**
-- [ ] A new session recalls a decision from an old one, with its source.
-- [ ] Growing archived memory 100x does not grow the starting prompt.
-- [ ] A user never receives memory from an inaccessible space, issue or chat.
-- [ ] Injected instructions in a comment cannot authorize actions or become core memory.
-- [ ] A fixed question set meets an agreed recall target before embeddings are kept.
+- [x] A new session recalls a decision from an old one, with its source.
+- [x] Growing archived memory 100x does not grow the starting prompt.
+- [x] A user never receives memory from an inaccessible space or issue.
+- [x] Injected instructions in a comment cannot authorize actions or become core memory.
+- [x] A fixed question set meets an agreed recall target before embeddings are kept. `api/recall_test.go`: recall@5 is 1.00 against a target of 0.9.
 
 ---
 
-## Phase 4: Background Daemon & Automation
-**Goal:** Syncroom takes over and runs the coding for you.
-
-- [ ] **Headless Scheduler**
-  - [ ] `syncroom-daemon`: A background Go service that claims `agent_runs.state = pending` using leases, retries and idempotency keys.
-  - [ ] **Execution:** When a task is pending, start an isolated headless agent session (e.g. `claude -p "Complete task: MOB-1"`) with limited tools, time and cost.
-  - [ ] **Feedback:** Add a concise result comment and save a handoff memory when it finishes.
-  - [ ] Load the issue pack and core memory; retrieve older context on demand.
-- [ ] **Git Integration**
-  - [ ] Auto-create feature branches (e.g., `feat/MOB-1-auth`).
-  - [ ] Auto-commit and push to the feature branch when enabled for the space; never push directly to the default branch.
+## Phase 4: Background Daemon & Automation (dropped)
+Syncroom doesn't start coding agents. People run Claude Code themselves; it tracks its work through the `tasks` MCP server, reports its status and keeps memory. A queue and `tm daemon` were built and then removed.
 
 ---
 
@@ -153,17 +142,21 @@ Schema and memory design: [database_schema.md](database_schema.md).
 ## Phase 6: Workflow Engine
 **Goal:** Allow teams to define their own process lifecycles.
 
-- [ ] **Workflows**
-  - [ ] Define workflows (steps, transitions).
-  - [ ] Map statuses (To Do, In Progress, Done) to workflow steps.
-- [ ] **Transitions**
-  - [ ] Execute transitions (move issue from A to B).
-  - [ ] Validate transition permissions.
-- [ ] **Conditions & Validators**
-  - [ ] Check conditions (e.g., "Only Assignee can Resolve").
-  - [ ] Enforce validators (e.g., "Fix Version is mandatory").
-- [ ] **Post-Functions**
-  - [ ] Automations on transition (e.g., "Set Resolution Date", "Update Rank").
+- [x] **Workflows**
+  - [x] Define workflows (steps, transitions): org admins edit the organization's, space admins their space's. Settings → Workflows.
+  - [x] Map statuses (To Do, In Progress, Done) to workflow steps. New statuses join the default workflow; removing a status work items are in is refused.
+  - [x] Pick a workflow per work type in each space (workflow scheme); a switch that would strand items is refused.
+  - [x] Choose the organization's default workflow.
+  - [x] Visual editor: a full-screen diagram (Vue Flow) where statuses are boxes, transitions are lines drawn by dragging between them, and a side panel edits the selection and its rules. Where each status sits is saved in `workflow_steps.layout`; a save without a layout keeps it.
+- [x] **Transitions**
+  - [x] Execute transitions (move issue from A to B), with a comment carried in the same request (`tm transition -m`, `transition_task`).
+  - [x] Validate transition permissions: edit access, then the transition's conditions. Transitions you can't take are hidden.
+- [x] **Conditions & Validators**
+  - [x] Conditions: only the assignee, only the reporter, only space admins, only people (not coding agents); all or any of them. Unknown rules fail closed.
+  - [x] Validators: a field is filled in (built-in or custom), sub-tasks are done, a comment is given. Every failure is reported at once.
+- [x] **Post-Functions**
+  - [x] Actions on transition: assign to whoever moves it, clear the assignee, add a label. Resolution and resolved date follow the done category; changes land in the same history entry.
+  - [ ] Further actions (set a field, update rank) when a team needs them: each is one entry in `domain/issues` `ruleKinds`.
 
 ---
 
@@ -176,9 +169,9 @@ Schema and memory design: [database_schema.md](database_schema.md).
 - [ ] **Field Configurations**
   - [ ] Define screens (Create/Edit/View).
   - [ ] Map fields to screens (Make mandatory/optional).
-- [ ] **Custom Fields**
-  - [ ] Global and Space-specific custom fields (all types in the schema, with contexts and options).
-  - [ ] Store values in typed columns (controlled EAV; index measured query patterns).
+- [x] **Custom Fields**
+  - [x] Global and Space-specific custom fields (text, number, date, checkbox, select, multi-select, user, URL, with options). Work-item dates are custom date fields.
+  - [x] Store values in typed columns (controlled EAV; index measured query patterns).
 - [ ] **Schemes**
   - [ ] Permission Schemes (Map roles to permissions).
   - [ ] Notification Schemes (Map events to recipients).
@@ -271,10 +264,9 @@ Schema and memory design: [database_schema.md](database_schema.md).
   - [x] **Tailwind CSS** (Utility-first styling).
 - [ ] **Implementation**
   - [x] Create a "pure SPA" routing structure (no server-side re-renders).
-  - [ ] Implement real-time state syncing (WebSocket/EventSource).
+  - [x] Implement real-time state syncing (EventSource on the server's live stream).
 - [ ] **Views**
-  - [ ] Chat with citations and action confirmations.
-  - [ ] Memory browser: view source, edit, approve, forget.
+  - [x] Memory browser: view source, edit, approve, forget.
   - [x] Issue Detail Page (a drawer, linkable with `?issue=KEY`).
   - [ ] Board views: Kanban and Scrum with backlog (done, native drag and drop), List (basic), Calendar and Timeline.
   - [ ] List/Table View (Data Table with filtering).

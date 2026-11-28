@@ -34,7 +34,7 @@
   }
   .input {
     @apply h-8 w-full rounded-md border border-border-input bg-input px-2 text-sm text-text outline-none placeholder:text-subtlest
-      hover:bg-[var(--input-hover)] focus:border-focus focus:ring-1 focus:ring-focus;
+      hover:bg-[var(--input-hover)];
   }
   textarea.input {
     @apply h-auto py-1.5;
@@ -89,7 +89,7 @@
     @apply -ml-1 flex min-h-8 w-full min-w-0 items-center gap-2 rounded-md py-1.5 pr-2 pl-1 text-left hover:bg-hover;
   }
   .field-inline {
-    @apply -ml-1 h-8 w-full rounded-md bg-transparent px-1 text-sm text-text outline-none placeholder:text-subtle hover:bg-hover focus:bg-input focus:ring-1 focus:ring-focus;
+    @apply -ml-1 h-8 w-full rounded-md bg-transparent px-1 text-sm text-text outline-none placeholder:text-subtle hover:bg-hover focus:bg-input;
   }
 }
 @layer components {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The work item view: a large dialog with the content on the left and the
 // status and details on the right. The `planning` slot adds properties that
-// other contexts own.
+// other contexts own, and the `agent` slot adds who else is working on the item.
 import { computed, onBeforeUnmount, onMounted } from 'vue';
 import { useEnterLeave, UiErrorBanner } from '@/shared/ui';
 import { useCollapse } from '@/shared/composables/useCollapse';
@@ -11,7 +11,7 @@ import { useItemLinks } from '@/application/issues/useItemLinks';
 import { useWorkItem } from '@/application/issues/useWorkItem';
 import ActivitySection from './ActivitySection.vue';
 import ChildItemsSection from './ChildItemsSection.vue';
-import { provideDialog, type PlanningSlotProps } from './context';
+import { provideDialog, type ItemSlotProps, type PlanningSlotProps } from './context';
 import DescriptionSection from './DescriptionSection.vue';
 import IssueHeader from './IssueHeader.vue';
 import IssueSidebar from './IssueSidebar.vue';
@@ -21,7 +21,10 @@ import LinksSection from './LinksSection.vue';
 
 const props = defineProps<{ org: string; issueKey: string }>();
 const emit = defineEmits<{ close: [] }>();
-defineSlots<{ planning(props: PlanningSlotProps): unknown }>();
+defineSlots<{
+  planning(props: PlanningSlotProps): unknown;
+  agent(props: ItemSlotProps): unknown;
+}>();
 
 const work = useWorkItem(
   () => props.org,
@@ -108,6 +111,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey));
             </section>
             <IssueSidebar>
               <template #planning="slot"><slot name="planning" v-bind="slot" /></template>
+              <template #agent="slot"><slot name="agent" v-bind="slot" /></template>
             </IssueSidebar>
           </div>
         </div>

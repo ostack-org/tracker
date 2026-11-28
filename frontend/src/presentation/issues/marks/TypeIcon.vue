@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 // Work type marks: a full-size line glyph in the type's colour, no tile.
-// task = checklist, sub-task = branch, bug = beetle, epic = summit,
+// task = checklist, sub-task = parent box with its filled child, bug = beetle, epic = summit,
 // story = bookmark, initiative = target.
 const props = withDefaults(defineProps<{ type: string; size?: number }>(), { size: 16 });
 const kinds: Record<string, string> = {
@@ -38,8 +38,9 @@ const color = computed(() => `var(--c-${kinds[kind.value]})`);
         <circle cx="2.75" cy="12.5" r="1.1" :style="{ fill: color }" />
       </template>
       <template v-else-if="kind === 'sub-task'">
-        <path d="M3.5 2v6.5a3 3 0 0 0 3 3h7" />
-        <path d="m10.75 8.75 2.75 2.75-2.75 2.75" />
+        <rect x="1.75" y="1.75" width="6" height="4.5" rx="1.25" />
+        <path d="M4.75 6.25v4a1.75 1.75 0 0 0 1.75 1.75h2" />
+        <rect x="8.5" y="9.75" width="5.75" height="4.5" rx="1.25" :style="{ fill: color }" />
       </template>
       <template v-else-if="kind === 'bug'">
         <ellipse cx="8" cy="9.5" rx="4" ry="4.75" />

@@ -2,7 +2,7 @@ import { categoryOrder } from './status';
 import { priorityRank } from './priority';
 import type { Card } from './types';
 
-export type SortColumn = 'key' | 'title' | 'status' | 'assignee' | 'priority' | 'updated' | 'due';
+export type SortColumn = 'key' | 'title' | 'status' | 'assignee' | 'priority' | 'updated';
 export type Sort = { by: SortColumn; asc: boolean } | null;
 
 const last = '￿';
@@ -22,8 +22,6 @@ function sortValue(c: Card, by: SortColumn): string | number {
       return priorityRank(c.priority);
     case 'updated':
       return c.updated_at;
-    case 'due':
-      return c.due_date ?? last;
   }
 }
 export function sortCards(cards: Card[], sort: Sort): Card[] {
@@ -39,7 +37,3 @@ export function nextSort(sort: Sort, column: SortColumn): Sort {
   if (sort?.by !== column) return { by: column, asc: column !== 'updated' };
   return sort.asc ? { by: column, asc: false } : null;
 }
-export const isOverdue = (c: Card) =>
-  !!c.due_date &&
-  c.status.category !== 'done' &&
-  new Date(c.due_date) < new Date(new Date().toDateString());

@@ -1,9 +1,11 @@
 <script setup lang="ts">
 // The frame around an organization's pages: navigation, the open work item and
-// the create-space dialog.
+// the create-space dialog. It keeps live updates flowing while it is shown.
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { useOrgRole, useSession } from '@/application/identity';
+import { useLiveUpdates } from '@/application/issues';
+import { AgentRunProperties } from '@/presentation/agents';
 import { IssueDialog } from '@/presentation/issues';
 import { IssuePlanningFields } from '@/presentation/projects';
 import { CreateSpaceDialog } from '@/presentation/spaces';
@@ -18,6 +20,7 @@ const session = useSession();
 onMounted(() => session.load());
 
 const { current } = useOrgRole(() => props.org);
+useLiveUpdates(() => props.org);
 const openIssue = computed(() =>
   typeof route.query.issue === 'string' ? route.query.issue : null,
 );
@@ -43,6 +46,9 @@ const newSpace = ref(false);
       </main>
     </div>
     <IssueDialog v-if="openIssue" :org="org" :issue-key="openIssue" @close="closeIssue">
+      <template #agent="{ issueKey }"
+        ><AgentRunProperties :org="org" :issue-key="issueKey"
+      /></template>
       <template #planning="slot"><IssuePlanningFields :org="org" v-bind="slot" /></template>
     </IssueDialog>
     <CreateSpaceDialog v-if="newSpace" :org="org" @close="newSpace = false" />

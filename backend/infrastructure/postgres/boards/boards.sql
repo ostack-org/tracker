@@ -44,7 +44,7 @@ INSERT INTO board_column_statuses (board_id, column_id, status_id) VALUES ($1, $
 SELECT id, name, position, wip_min, wip_max FROM board_columns WHERE board_id = $1 ORDER BY position;
 
 -- name: ListColumnStatuses :many
-SELECT m.column_id, st.id, st.name, st.category
+SELECT m.column_id, st.id, st.name, st.category, st.color
 FROM board_column_statuses m JOIN issue_statuses st ON st.id = m.status_id
 WHERE m.board_id = $1
 ORDER BY CASE st.category WHEN 'todo' THEN 0 WHEN 'in_progress' THEN 1 ELSE 2 END, st.name;
@@ -52,7 +52,7 @@ ORDER BY CASE st.category WHEN 'todo' THEN 0 WHEN 'in_progress' THEN 1 ELSE 2 EN
 -- Statuses a board over these spaces may show: the organization's and the
 -- spaces' own, in workflow order.
 -- name: BoardStatuses :many
-SELECT id, name, category FROM issue_statuses
+SELECT id, name, category, color FROM issue_statuses
 WHERE space_id IS NULL OR space_id = ANY(sqlc.arg(space_ids)::uuid[])
 ORDER BY CASE category WHEN 'todo' THEN 0 WHEN 'in_progress' THEN 1 ELSE 2 END, name;
 
@@ -65,9 +65,9 @@ SELECT id, key FROM spaces WHERE id = ANY(sqlc.arg(ids)::uuid[]);
 -- Cards matching a board's criteria. Empty arrays match anything.
 -- name: BoardCards :many
 SELECT i.id, (s.key || '-' || i.issue_number)::text AS key, i.title, i.space_id,
-  t.name AS type_name, t.hierarchy_level, i.status_id, st.name AS status_name, st.category AS status_category,
+  t.name AS type_name, t.hierarchy_level, i.status_id, st.name AS status_name, st.category AS status_category, st.color AS status_color,
   p.name AS priority_name, p.color AS priority_color, i.assignee_id, au.display_name AS assignee_name,
-  i.rank::text AS rank, i.start_date, i.due_date, i.created_at, i.updated_at, i.resolved_at, i.version,
+  i.rank::text AS rank, i.created_at, i.updated_at, i.resolved_at, i.version,
   ps.key AS parent_space_key, pi.issue_number AS parent_number, pi.title AS parent_title,
   sp.id AS sprint_id
 FROM issues i

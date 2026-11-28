@@ -14,7 +14,7 @@ src/
     domain/ lib/ composables/
 ```
 
-The contexts are identity, spaces, issues, boards, documents and projects, the same as in the backend. The `index.ts` of a context's folder in a layer is what other contexts may use of it.
+The contexts are identity, spaces, issues, boards, documents, projects, agents and memory, the same as in the backend. The `index.ts` of a context's folder in a layer is what other contexts may use of it.
 
 ## Rules
 
@@ -30,7 +30,9 @@ The contexts are identity, spaces, issues, boards, documents and projects, the s
 | `presentation/` | its own presentation, application and domain, other contexts' `index.ts` in those layers, `shared/` |
 | `app/` | everything but `infrastructure/api/`, and a context only through `index.ts` or `routes.ts` |
 
-Contexts must not depend on each other in a cycle. When a lower context changes something a higher one shows, it publishes an event (`workItemChanged`), and `app/bootstrap/events.ts` connects the subscribers. When a lower context's screen needs content from a higher one, it offers a slot (the work item dialog's `planning` slot).
+Contexts must not depend on each other in a cycle. When a lower context changes something a higher one shows, it publishes an event (`workItemChanged`), and `app/bootstrap/events.ts` connects the subscribers. When a lower context's screen needs content from a higher one, it offers a slot (the work item dialog's `planning` and `agent` slots).
+
+Live updates come from the server's event stream (`infrastructure/http/eventStream.ts`). `useLiveUpdates` in the issues application, started by the app shell, refreshes the affected queries and publishes `issueChangedLive` for higher contexts.
 
 ## Components
 

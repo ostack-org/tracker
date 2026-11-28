@@ -130,6 +130,9 @@ func (c *Client) do(ctx context.Context, method, path string, body, out any, hea
 	if c.token != "" {
 		req.Header.Set("Authorization", "Bearer "+c.token)
 	}
+	if a := agentOf(ctx); a != "" {
+		req.Header.Set(agentHeader, a)
+	}
 	for i := 0; i+1 < len(headers); i += 2 {
 		req.Header.Set(headers[i], headers[i+1])
 	}
@@ -194,7 +197,6 @@ type Issue struct {
 	Parent      *IssueRef  `json:"parent"`
 	Children    []IssueRef `json:"children"`
 	Labels      []string   `json:"labels"`
-	DueDate     *string    `json:"due_date"`
 	Version     int32      `json:"version"`
 	UpdatedAt   time.Time  `json:"updated_at"`
 }
@@ -270,17 +272,30 @@ func (c *Client) transitions(ctx context.Context, key string) ([]Transition, err
 	return out.Transitions, err
 }
 
-func (c *Client) transition(ctx context.Context, key, to string) (Issue, error) {
+// transition moves an issue, adding the comment with the move: some
+// transitions require one.
+func (c *Client) transition(ctx context.Context, key, to, comment string) (Issue, error) {
 	var out Issue
-	err := c.do(ctx, "POST", "org/issues/"+esc(key)+"/transitions", map[string]any{"transition": to}, &out)
+	body := map[string]any{"transition": to}
+	if comment != "" {
+		body["comment"] = comment
+	}
+	err := c.do(ctx, "POST", "org/issues/"+esc(key)+"/transitions", body, &out)
 	return out, err
 }
 
 // transitionTo moves an issue into the first status of a category
-// (todo, in_progress, done), if it is not there already.
-func (c *Client) transitionTo(ctx context.Context, key, category string) (Issue, error) {
+// (todo, in_progress, done), if it is not there already. The comment goes
+// with the move, or on its own when the issue doesn't move.
+func (c *Client) transitionTo(ctx context.Context, key, category, comment string) (Issue, error) {
 	is, err := c.issue(ctx, key)
-	if err != nil || is.Status.Category == category {
+	if err != nil {
+		return is, err
+	}
+	if is.Status.Category == category {
+		if comment != "" {
+			err = c.comment(ctx, key, comment)
+		}
 		return is, err
 	}
 	ts, err := c.transitions(ctx, key)
@@ -289,10 +304,16 @@ func (c *Client) transitionTo(ctx context.Context, key, category string) (Issue,
 	}
 	for _, t := range ts {
 		if t.ToStatus.Category == category {
-			return c.transition(ctx, key, t.Name)
+			return c.transition(ctx, key, t.Name, comment)
 		}
 	}
 	return is, fmt.Errorf("%s: no transition from %q into a %s status", key, is.Status.Name, category)
+}
+
+// report sets the status of my agent on an issue: working, waiting, blocked,
+// done, failed or stopped.
+func (c *Client) report(ctx context.Context, key, status, note string) error {
+	return c.do(ctx, "PUT", "org/issues/"+esc(key)+"/agent", map[string]any{"status": status, "note": note}, nil)
 }
 
 func (c *Client) comment(ctx context.Context, key, body string) error {

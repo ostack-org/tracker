@@ -36,14 +36,6 @@ const { form, config, shown, customFields, level, parentOptions } = props.model;
     <UiField v-if="shown('labels')" label="Labels"
       ><input v-model="form.labels" class="input" placeholder="Separate with spaces or commas"
     /></UiField>
-    <div v-if="shown('start_date') || shown('due_date')" class="grid grid-cols-2 gap-3">
-      <UiField v-if="shown('start_date')" label="Start date"
-        ><input v-model="form.start" type="date" class="input"
-      /></UiField>
-      <UiField v-if="shown('due_date')" label="Due date"
-        ><input v-model="form.due" type="date" class="input"
-      /></UiField>
-    </div>
     <UiField
       v-for="cf in customFields"
       :key="cf.id"

@@ -6,6 +6,7 @@ import ConfigListSection from './ConfigListSection.vue';
 import { provideSettings } from './context';
 import CustomFieldsSection from './CustomFieldsSection.vue';
 import LayoutSection from './LayoutSection.vue';
+import WorkflowsSection from './WorkflowsSection.vue';
 
 const props = defineProps<{ org: string; space?: string }>();
 const settings = useWorkSettings(
@@ -15,11 +16,12 @@ const settings = useWorkSettings(
 provideSettings(settings);
 const { canWrite, error } = settings;
 
-const section = ref<'fields' | 'types' | 'statuses' | 'priorities'>('fields');
+const section = ref<'fields' | 'types' | 'statuses' | 'workflows' | 'priorities'>('fields');
 const sections = [
   { key: 'fields', label: 'Fields and layout' },
   { key: 'types', label: 'Work types' },
   { key: 'statuses', label: 'Statuses' },
+  { key: 'workflows', label: 'Workflows' },
   { key: 'priorities', label: 'Priorities' },
 ] as const;
 const title = computed(() => (props.space ? 'Space settings' : 'Organization settings'));
@@ -76,6 +78,7 @@ const title = computed(() => (props.space ? 'Space settings' : 'Organization set
         <LayoutSection />
         <CustomFieldsSection />
       </template>
+      <WorkflowsSection v-else-if="section === 'workflows'" />
       <ConfigListSection
         v-else
         :kind="section"

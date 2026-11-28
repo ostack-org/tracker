@@ -12,16 +12,18 @@ import (
 const setTenant = `-- name: SetTenant :exec
 
 SELECT set_config('app.organization_id', $1::text, true),
-       set_config('app.user_id', $2::text, true)
+       set_config('app.user_id', $2::text, true),
+       set_config('app.agent', $3::text, true)
 `
 
 type SetTenantParams struct {
 	OrganizationID string `json:"organization_id"`
 	UserID         string `json:"user_id"`
+	Agent          string `json:"agent"`
 }
 
 // These run as app_tenant; RLS limits them to the current organization.
 func (q *Queries) SetTenant(ctx context.Context, arg SetTenantParams) error {
-	_, err := q.db.Exec(ctx, setTenant, arg.OrganizationID, arg.UserID)
+	_, err := q.db.Exec(ctx, setTenant, arg.OrganizationID, arg.UserID, arg.Agent)
 	return err
 }

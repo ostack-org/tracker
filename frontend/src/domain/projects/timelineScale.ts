@@ -1,6 +1,6 @@
 // The timeline's horizontal axis: its zoom, range and column headings.
 import { monthStart, parseDay, ymd } from './calendar';
-import type { Project, ProjectItem } from './types';
+import type { Project } from './types';
 
 export const zooms = ['weeks', 'months', 'quarters'] as const;
 export type Zoom = (typeof zooms)[number];
@@ -11,19 +11,13 @@ export interface Range {
   days: number;
 }
 /** Wide enough for every date shown, and some room around today. */
-export function timelineRange(
-  zoom: Zoom,
-  today: number,
-  projects: Project[],
-  items: ProjectItem[],
-): Range {
+export function timelineRange(zoom: Zoom, today: number, projects: Project[]): Range {
   const dates = [
     ...projects.flatMap((p) => [
       p.start_date,
       p.target_date,
       ...p.milestones.map((m) => m.target_date),
     ]),
-    ...items.flatMap((i) => [i.start_date, i.due_date]),
   ];
   const days = [today, ...dates.map(parseDay).filter((n): n is number => n !== null)];
   const lo = Math.min(...days, today - 30),

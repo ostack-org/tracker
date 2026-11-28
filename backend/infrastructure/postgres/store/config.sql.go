@@ -209,7 +209,7 @@ func (q *Queries) ListResolutions(ctx context.Context) ([]ListResolutionsRow, er
 }
 
 const listStatuses = `-- name: ListStatuses :many
-SELECT id, space_id, name, description, category FROM issue_statuses
+SELECT id, space_id, name, description, category, color FROM issue_statuses
 WHERE space_id IS NULL OR space_id = $1
 ORDER BY CASE category WHEN 'todo' THEN 0 WHEN 'in_progress' THEN 1 ELSE 2 END, name
 `
@@ -220,6 +220,7 @@ type ListStatusesRow struct {
 	Name        string     `json:"name"`
 	Description *string    `json:"description"`
 	Category    string     `json:"category"`
+	Color       *string    `json:"color"`
 }
 
 func (q *Queries) ListStatuses(ctx context.Context, spaceID *uuid.UUID) ([]ListStatusesRow, error) {
@@ -237,6 +238,7 @@ func (q *Queries) ListStatuses(ctx context.Context, spaceID *uuid.UUID) ([]ListS
 			&i.Name,
 			&i.Description,
 			&i.Category,
+			&i.Color,
 		); err != nil {
 			return nil, err
 		}

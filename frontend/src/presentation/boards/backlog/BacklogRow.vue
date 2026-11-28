@@ -31,6 +31,7 @@ const emit = defineEmits<{ error: [message: string] }>();
         :issue-key="card.key"
         :name="card.status.name"
         :category="card.status.category"
+        :color="card.status.color"
         :version="card.version"
         :disabled="!canEdit"
         @error="(m) => emit('error', m)"

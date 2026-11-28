@@ -22,7 +22,7 @@ type Store struct{ pool *pgxpool.Pool }
 func New(pool *pgxpool.Pool) *Store { return &Store{pool} }
 
 func (s *Store) InTenant(ctx context.Context, m identity.Member, fn func(application.Tx) error) error {
-	return db.InTenant(ctx, s.pool, m.OrgID, m.UserID, func(_ pgx.Tx, q *store.Queries) error {
+	return db.InTenantAs(ctx, s.pool, m.OrgID, m.UserID, m.Agent, func(_ pgx.Tx, q *store.Queries) error {
 		return db.MapError(fn(tx{q}))
 	})
 }
@@ -97,4 +97,28 @@ func (r repository) DeleteGroup(ctx context.Context, space, id uuid.UUID) (bool,
 
 func (r repository) SetTab(ctx context.Context, space uuid.UUID, on bool) error {
 	return r.q.SetDocumentsTab(ctx, store.SetDocumentsTabParams{ID: space, DocumentsTab: on})
+}
+
+// NewFinder finds documents across visible spaces for other contexts.
+func NewFinder(q *store.Queries) documents.Finder { return finder{q} }
+
+type finder struct{ q *store.Queries }
+
+func (f finder) FindDocument(ctx context.Context, id uuid.UUID) (documents.Found, error) {
+	d, err := f.q.FindDocument(ctx, id)
+	if err != nil {
+		return documents.Found{}, db.NotFound(err)
+	}
+	return documents.Found{ID: d.ID, Space: d.SpaceKey, Title: d.Title, UpdatedAt: d.UpdatedAt,
+		UpdatedBy: spaces.PersonOf(d.UpdatedBy, d.UpdatedByName)}, nil
+}
+
+func (f finder) SearchDocuments(ctx context.Context, query string, space *uuid.UUID, limit int) ([]documents.Found, error) {
+	rows, err := f.q.SearchDocuments(ctx, store.SearchDocumentsParams{Query: query, Space: space, Lim: int32(limit)})
+	out := make([]documents.Found, 0, len(rows))
+	for _, d := range rows {
+		out = append(out, documents.Found{ID: d.ID, Space: d.SpaceKey, Title: d.Title, Excerpt: d.Excerpt,
+			UpdatedAt: d.UpdatedAt, UpdatedBy: spaces.PersonOf(d.UpdatedBy, d.UpdatedByName)})
+	}
+	return out, err
 }

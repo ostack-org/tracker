@@ -66,8 +66,6 @@ export interface ProjectItem {
   assignee: Person | null;
   parent_id: string | null;
   milestone_id: string | null;
-  start_date: string | null;
-  due_date: string | null;
 }
 export interface Initiative {
   id: string;

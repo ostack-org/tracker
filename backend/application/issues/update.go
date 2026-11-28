@@ -4,7 +4,6 @@ import (
 	"context"
 	"slices"
 	"strings"
-	"time"
 
 	"github.com/google/uuid"
 
@@ -32,7 +31,7 @@ func (s *Service) Update(ctx context.Context, m identity.Member, key string, in 
 		}
 		e := &edit{repo: repo, space: a.ID, old: r, next: r.Draft()}
 		for _, apply := range []func(context.Context, domain.Changes) error{
-			e.text, e.kind, e.parent, e.priority, e.people, e.dates, e.labels,
+			e.text, e.kind, e.parent, e.priority, e.people, e.labels,
 		} {
 			if err := apply(ctx, in); err != nil {
 				return err
@@ -169,33 +168,6 @@ func (e *edit) people(ctx context.Context, in domain.Changes) error {
 		}
 		to := domain.IDString(*f.dst)
 		e.changes.Add(f.name, domain.IDString(f.old), deref(f.from), to, to)
-	}
-	return nil
-}
-
-func (e *edit) dates(_ context.Context, in domain.Changes) error {
-	for _, f := range []struct {
-		name string
-		in   patch.Opt[string]
-		dst  **time.Time
-		old  *time.Time
-	}{
-		{"start_date", in.StartDate, &e.next.StartDate, e.old.StartDate},
-		{"due_date", in.DueDate, &e.next.DueDate, e.old.DueDate},
-	} {
-		if !f.in.Set {
-			continue
-		}
-		var v *string
-		if !f.in.Null {
-			v = &f.in.V
-		}
-		d, err := domain.ParseDate(v, f.name)
-		if err != nil {
-			return err
-		}
-		*f.dst = d
-		e.changes.Add(f.name, "", deref(domain.Date(f.old)), "", deref(domain.Date(d)))
 	}
 	return nil
 }

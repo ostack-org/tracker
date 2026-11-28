@@ -4,3 +4,5 @@ export { announceWorkItemChange, workConfigChanged, workItemChanged } from './ev
 export { createIssue, updateIssue } from './commands';
 export { useCardFilter, type CardFilterModel } from './useCardFilter';
 export { useQuickSearch } from './useQuickSearch';
+export { useStatusColors, type StatusColors } from './useStatusColors';
+export { issueChangedLive, useLiveUpdates, type IssueChange } from './live';

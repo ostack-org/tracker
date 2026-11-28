@@ -37,7 +37,7 @@ function add() {
       <input
         v-if="canEdit"
         v-model="draft"
-        class="h-6 min-w-16 flex-1 rounded-md bg-transparent px-1 text-sm outline-none placeholder:text-subtle hover:bg-hover focus:bg-input focus:ring-1 focus:ring-focus"
+        class="h-6 min-w-16 flex-1 rounded-md bg-transparent px-1 text-sm outline-none placeholder:text-subtle hover:bg-hover outline-none focus:bg-input"
         :placeholder="issue.labels.length ? 'Add' : 'None'"
         @keydown.enter.prevent="add"
         @blur="add"

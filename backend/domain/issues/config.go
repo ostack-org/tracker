@@ -1,6 +1,7 @@
 package issues
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/google/uuid"
@@ -25,6 +26,7 @@ type ConfigStatus struct {
 	Name        string    `json:"name"`
 	Description *string   `json:"description"`
 	Category    string    `json:"category"`
+	Color       *string   `json:"color"`
 	Space       bool      `json:"space_specific"`
 }
 
@@ -78,6 +80,24 @@ type StatusInput struct {
 	Name        *string `json:"name"`
 	Category    *string `json:"category"` // todo, in_progress or done
 	Description *string `json:"description"`
+	Color       *string `json:"color"` // one of StatusColors, or "" for the category's
+}
+
+// StatusChange is what an update sets on a status; nil leaves a part as it is.
+type StatusChange struct {
+	Name, Category, Description, Color *string
+}
+
+// StatusColors are the palette a status may be shown in. Themes define each
+// as a colour token, so a status looks right in light and dark alike.
+var StatusColors = []string{"blue", "cyan", "teal", "green", "yellow", "orange", "red", "pink", "purple", "slate"}
+
+// CheckStatusColor accepts a palette colour, "" for none, or no change.
+func CheckStatusColor(c *string) error {
+	if c != nil && *c != "" && !slices.Contains(StatusColors, *c) {
+		return apperr.InvalidError("color must be one of " + strings.Join(StatusColors, ", "))
+	}
+	return nil
 }
 
 func CheckCategory(c *string) error {

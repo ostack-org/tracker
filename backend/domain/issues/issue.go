@@ -31,6 +31,7 @@ type Status struct {
 	ID       uuid.UUID `json:"id"`
 	Name     string    `json:"name"`
 	Category string    `json:"category"`
+	Color    *string   `json:"color,omitempty"` // one of StatusColors; without, the category's
 }
 
 type Summary struct {
@@ -39,6 +40,7 @@ type Summary struct {
 	Type           string         `json:"type,omitempty"`
 	Status         string         `json:"status,omitempty"`
 	StatusCategory string         `json:"status_category,omitempty"`
+	StatusColor    *string        `json:"status_color,omitempty"`
 	Priority       *string        `json:"priority,omitempty"`
 	Assignee       *spaces.Person `json:"assignee,omitempty"`
 	UpdatedAt      *time.Time     `json:"updated_at,omitempty"`
@@ -62,8 +64,6 @@ type Issue struct {
 	Labels      []string       `json:"labels"`
 	Project     *ProjectRef    `json:"project"`
 	Milestone   *Ref           `json:"milestone"`
-	StartDate   *string        `json:"start_date"`
-	DueDate     *string        `json:"due_date"`
 	Version     int32          `json:"version"`
 	CreatedAt   time.Time      `json:"created_at"`
 	UpdatedAt   time.Time      `json:"updated_at"`
@@ -81,10 +81,8 @@ type ProjectRef struct {
 	Icon  string    `json:"icon"`
 }
 
-// Social is the votes and watches on an issue, and the caller's part in them.
+// Social is the watches on an issue, and the caller's part in them.
 type Social struct {
-	Votes    int64 `json:"votes"`
-	Voted    bool  `json:"voted"`
 	Watchers int64 `json:"watchers"`
 	Watching bool  `json:"watching"`
 }

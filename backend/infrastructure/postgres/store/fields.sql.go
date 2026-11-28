@@ -44,11 +44,11 @@ func (q *Queries) AddFieldValue(ctx context.Context, arg AddFieldValueParams) er
 }
 
 const addStatusSteps = `-- name: AddStatusSteps :exec
-INSERT INTO workflow_steps (workflow_id, status_id) SELECT id, $1 FROM workflows ON CONFLICT DO NOTHING
+INSERT INTO workflow_steps (workflow_id, status_id) SELECT id, $1 FROM workflows WHERE is_default ON CONFLICT DO NOTHING
 `
 
-// New statuses join every workflow, reachable from any status, like the rest
-// of the simple workflow.
+// New statuses join the default workflow, reachable from any status. Other
+// workflows take them when someone adds them.
 func (q *Queries) AddStatusSteps(ctx context.Context, statusID uuid.UUID) error {
 	_, err := q.db.Exec(ctx, addStatusSteps, statusID)
 	return err
@@ -77,7 +77,7 @@ func (q *Queries) AddStatusToBoards(ctx context.Context, arg AddStatusToBoardsPa
 }
 
 const addStatusTransitions = `-- name: AddStatusTransitions :exec
-INSERT INTO workflow_transitions (workflow_id, name, kind, to_status_id) SELECT id, $2, 'global', $1 FROM workflows
+INSERT INTO workflow_transitions (workflow_id, name, kind, to_status_id) SELECT id, $2, 'global', $1 FROM workflows WHERE is_default
 `
 
 type AddStatusTransitionsParams struct {
@@ -426,14 +426,18 @@ func (q *Queries) RemoveStatusTransitions(ctx context.Context, toStatusID *uuid.
 }
 
 const renameStatusTransitions = `-- name: RenameStatusTransitions :exec
-UPDATE workflow_transitions SET name = $1 WHERE to_status_id = $2 AND kind = 'global'
+UPDATE workflow_transitions t SET name = $1
+FROM issue_statuses st
+WHERE st.id = $2 AND t.to_status_id = st.id AND t.kind = 'global' AND lower(t.name) = lower(st.name)
 `
 
 type RenameStatusTransitionsParams struct {
-	Name     string     `json:"name"`
-	StatusID *uuid.UUID `json:"status_id"`
+	Name     string    `json:"name"`
+	StatusID uuid.UUID `json:"status_id"`
 }
 
+// Renaming a status renames the open transitions named after it. Run it
+// before the status itself is renamed.
 func (q *Queries) RenameStatusTransitions(ctx context.Context, arg RenameStatusTransitionsParams) error {
 	_, err := q.db.Exec(ctx, renameStatusTransitions, arg.Name, arg.StatusID)
 	return err
@@ -521,13 +525,15 @@ func (q *Queries) UpdateField(ctx context.Context, arg UpdateFieldParams) (int64
 
 const updateStatus = `-- name: UpdateStatus :execrows
 UPDATE issue_statuses SET name = coalesce($1, name), category = coalesce($2, category),
-  description = CASE WHEN $3::text IS NULL THEN description ELSE nullif($3::text, '') END
-WHERE id = $4 AND space_id IS NOT DISTINCT FROM $5
+  color = CASE WHEN $3::text IS NULL THEN color ELSE nullif($3::text, '') END,
+  description = CASE WHEN $4::text IS NULL THEN description ELSE nullif($4::text, '') END
+WHERE id = $5 AND space_id IS NOT DISTINCT FROM $6
 `
 
 type UpdateStatusParams struct {
 	Name        *string    `json:"name"`
 	Category    *string    `json:"category"`
+	Color       *string    `json:"color"`
 	Description *string    `json:"description"`
 	ID          uuid.UUID  `json:"id"`
 	SpaceID     *uuid.UUID `json:"space_id"`
@@ -537,6 +543,7 @@ func (q *Queries) UpdateStatus(ctx context.Context, arg UpdateStatusParams) (int
 	result, err := q.db.Exec(ctx, updateStatus,
 		arg.Name,
 		arg.Category,
+		arg.Color,
 		arg.Description,
 		arg.ID,
 		arg.SpaceID,

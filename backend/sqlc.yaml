@@ -10,9 +10,12 @@ sql:
       - infrastructure/postgres/issues/config.sql
       - infrastructure/postgres/issues/fields.sql
       - infrastructure/postgres/issues/collab.sql
+      - infrastructure/postgres/issues/workflows.sql
       - infrastructure/postgres/boards/boards.sql
       - infrastructure/postgres/documents/documents.sql
       - infrastructure/postgres/projects/projects.sql
+      - infrastructure/postgres/agents/agents.sql
+      - infrastructure/postgres/memory/memory.sql
     gen:
       go:
         package: store
