@@ -52,6 +52,32 @@ func (r Record) LevelFor(m identity.Member) Level {
 	return l
 }
 
+// IsMember is whether m belongs to the space: holds a role in it, directly or
+// through a group, or leads it.
+func (r Record) IsMember(m identity.Member) bool {
+	return r.RoleLevel > 0 || (r.LeadUserID != nil && *r.LeadUserID == m.UserID)
+}
+
+// JoinRole is the role m takes on joining the space by themselves, as in
+// Linear: anyone but a guest may join an open space as a Member, or a limited
+// one as a Viewer, so joining never grants more than the space already gives.
+// Only admins add people to private spaces.
+func (r Record) JoinRole(m identity.Member) (string, error) {
+	switch {
+	case !r.Visible || m.Role == "guest":
+		return "", apperr.ErrForbidden
+	case r.ArchivedAt != nil:
+		return "", ErrArchived
+	case r.IsMember(m):
+		return "", apperr.ConflictError("you already belong to this space")
+	case r.Access == "open":
+		return "Member", nil
+	case r.Access == "limited":
+		return "Viewer", nil
+	}
+	return "", apperr.ForbiddenError("a space admin adds people to a private space")
+}
+
 // Finder looks spaces up as the current tenant user sees them.
 type Finder interface {
 	// Find returns the space with the upper-case key, or apperr.ErrNotFound.

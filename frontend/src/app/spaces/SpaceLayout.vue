@@ -1,11 +1,11 @@
 <script setup lang="ts">
 // A space's header and view tabs, around the view that is open.
-import { Ellipsis, Plus, Settings } from 'lucide-vue-next';
+import { Ellipsis, LogOut, Plus, Settings } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { useBoards } from '@/application/boards';
-import { canEditSpace } from '@/domain/spaces';
-import { useSpace } from '@/application/spaces';
+import { canEditSpace, canJoinSpace } from '@/domain/spaces';
+import { useMembership, useSpace } from '@/application/spaces';
 import { SpaceIcon } from '@/presentation/spaces';
 import { UiButton, UiMenuItem, UiNavTabs, UiPageHeader, UiPopover } from '@/shared/ui';
 import AddViewDialog from './AddViewDialog.vue';
@@ -21,6 +21,8 @@ const boards = useBoards(
   () => props.org,
   () => props.space,
 );
+const { join, leave } = useMembership(() => props.org);
+const canJoin = computed(() => canJoinSpace(space.data.value));
 const canEdit = computed(() => canEditSpace(space.data.value));
 const base = computed(() => `/${props.org}/spaces/${props.space}`);
 const tabs = computed(() =>
@@ -36,9 +38,16 @@ const viewKey = computed(() => route.path.replace(/\/docs(\/.*)?$/, '/docs'));
     <header class="shrink-0 px-6 pt-5 max-sm:px-4">
       <UiPageHeader :parent="{ label: 'Spaces', to: `/${org}/spaces` }">
         <SpaceIcon v-if="space.data.value" :space="space.data.value" :size="24" />
-        <h1 class="truncate text-xl font-semibold text-text">
+        <h1 class="page-title truncate">
           {{ space.data.value?.name ?? props.space }}
         </h1>
+        <UiButton
+          v-if="canJoin"
+          size="sm"
+          :disabled="join.isPending.value"
+          @click="join.mutate(props.space)"
+          >Join space</UiButton
+        >
         <UiPopover align="end" :width="240">
           <template #trigger
             ><UiButton variant="subtle" icon aria-label="More actions"
@@ -52,9 +61,20 @@ const viewKey = computed(() => route.path.replace(/\/docs(\/.*)?$/, '/docs'));
             <UiMenuItem :to="`${base}/settings`" @click="close()"
               ><Settings :size="16" /> Space settings</UiMenuItem
             >
+            <UiMenuItem
+              v-if="space.data.value?.member"
+              @click="
+                close();
+                leave.mutate(props.space);
+              "
+              ><LogOut :size="16" /> Leave space</UiMenuItem
+            >
           </template>
         </UiPopover>
       </UiPageHeader>
+      <p v-if="join.error.value || leave.error.value" class="mt-2 error-text" role="alert">
+        {{ (join.error.value ?? leave.error.value)?.message }}
+      </p>
       <UiNavTabs :tabs="tabs" label="Views" class="mt-3">
         <UiButton
           v-if="canEdit"
@@ -69,7 +89,9 @@ const viewKey = computed(() => route.path.replace(/\/docs(\/.*)?$/, '/docs'));
       </UiNavTabs>
     </header>
     <div class="min-h-0 flex-1">
-      <p v-if="space.isError.value" class="p-6 text-danger">{{ space.error.value?.message }}</p>
+      <p v-if="space.isError.value" class="p-6 error-text" role="alert">
+        {{ space.error.value?.message }}
+      </p>
       <RouterView v-else v-slot="{ Component }">
         <component :is="Component" :key="viewKey" />
       </RouterView>

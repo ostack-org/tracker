@@ -362,6 +362,23 @@ func (q *Queries) RemoveSpaceMember(ctx context.Context, arg RemoveSpaceMemberPa
 	return result.RowsAffected(), nil
 }
 
+const removeSpaceUser = `-- name: RemoveSpaceUser :execrows
+DELETE FROM space_role_actors WHERE space_id = $1 AND user_id = $2
+`
+
+type RemoveSpaceUserParams struct {
+	SpaceID uuid.UUID  `json:"space_id"`
+	UserID  *uuid.UUID `json:"user_id"`
+}
+
+func (q *Queries) RemoveSpaceUser(ctx context.Context, arg RemoveSpaceUserParams) (int64, error) {
+	result, err := q.db.Exec(ctx, removeSpaceUser, arg.SpaceID, arg.UserID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const setSpaceArchived = `-- name: SetSpaceArchived :exec
 UPDATE spaces SET archived_at = CASE WHEN $2::bool THEN now() END WHERE id = $1
 `
@@ -374,6 +391,25 @@ type SetSpaceArchivedParams struct {
 func (q *Queries) SetSpaceArchived(ctx context.Context, arg SetSpaceArchivedParams) error {
 	_, err := q.db.Exec(ctx, setSpaceArchived, arg.ID, arg.Archived)
 	return err
+}
+
+const setSpaceMemberRole = `-- name: SetSpaceMemberRole :execrows
+UPDATE space_role_actors SET role_id = $3
+WHERE id = $1 AND space_id = $2 AND NOT is_space_lead
+`
+
+type SetSpaceMemberRoleParams struct {
+	ID      uuid.UUID `json:"id"`
+	SpaceID uuid.UUID `json:"space_id"`
+	RoleID  uuid.UUID `json:"role_id"`
+}
+
+func (q *Queries) SetSpaceMemberRole(ctx context.Context, arg SetSpaceMemberRoleParams) (int64, error) {
+	result, err := q.db.Exec(ctx, setSpaceMemberRole, arg.ID, arg.SpaceID, arg.RoleID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const updateSpace = `-- name: UpdateSpace :exec

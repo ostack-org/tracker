@@ -26,7 +26,7 @@ const pending = create.isPending,
 </script>
 
 <template>
-  <UiModal title="Create" width="720px" @close="emit('close')">
+  <UiModal title="Create" size="lg" @close="emit('close')">
     <form id="create-issue" class="space-y-5" @submit.prevent="create.mutate()">
       <p class="text-sm text-subtle">
         Required fields are marked with an asterisk <span class="text-danger">*</span>
@@ -46,7 +46,7 @@ const pending = create.isPending,
           placeholder="Add a description… Type **bold**, # heading, - list or [ ] task"
       /></UiField>
       <DetailFields :org="org" :model="model" />
-      <p v-if="error" class="text-sm text-danger">{{ error.message }}</p>
+      <p v-if="error" class="error-text" role="alert">{{ error.message }}</p>
     </form>
     <template #footer="{ close }">
       <label class="mr-auto flex items-center gap-2 text-sm text-text"

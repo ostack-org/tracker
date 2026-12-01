@@ -25,7 +25,7 @@ const { headings, width, x, today, px } = useTimelineContext().model;
       <div
         v-for="h in headings.bottom"
         :key="`b${h.left}`"
-        class="absolute top-7 h-7 truncate border-l border-t border-border px-1.5 pt-1.5 text-[11px] text-subtlest"
+        class="absolute top-7 h-7 truncate border-l border-t border-border px-1.5 pt-1.5 text-micro text-subtlest"
         :style="{ left: `${h.left}px`, width: `${h.width}px` }"
       >
         {{ h.label }}

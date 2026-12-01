@@ -1,5 +1,6 @@
 <script setup lang="ts">
-// Organization settings, or one space's when `space` is given.
+// Organization settings, or one space's when `space` is given. Other contexts
+// add sections before these through `extra` and the `section` slot.
 import { computed, ref } from 'vue';
 import { useWorkSettings } from '@/application/issues/useWorkSettings';
 import ConfigListSection from './ConfigListSection.vue';
@@ -8,7 +9,11 @@ import CustomFieldsSection from './CustomFieldsSection.vue';
 import LayoutSection from './LayoutSection.vue';
 import WorkflowsSection from './WorkflowsSection.vue';
 
-const props = defineProps<{ org: string; space?: string }>();
+const props = defineProps<{
+  org: string;
+  space?: string;
+  extra?: { key: string; label: string }[];
+}>();
 const settings = useWorkSettings(
   () => props.org,
   () => props.space,
@@ -16,21 +21,24 @@ const settings = useWorkSettings(
 provideSettings(settings);
 const { canWrite, error } = settings;
 
-const section = ref<'fields' | 'types' | 'statuses' | 'workflows' | 'priorities'>('fields');
-const sections = [
+type Own = 'fields' | 'types' | 'statuses' | 'workflows' | 'priorities';
+const own = [
   { key: 'fields', label: 'Fields and layout' },
   { key: 'types', label: 'Work types' },
   { key: 'statuses', label: 'Statuses' },
   { key: 'workflows', label: 'Workflows' },
   { key: 'priorities', label: 'Priorities' },
-] as const;
+] as const satisfies readonly { key: Own; label: string }[];
+const sections = computed(() => [...(props.extra ?? []), ...own]);
+const section = ref<string>(props.extra?.[0]?.key ?? 'fields');
+const ownSection = computed(() => own.find((s) => s.key === section.value));
 const title = computed(() => (props.space ? 'Space settings' : 'Organization settings'));
 </script>
 
 <template>
-  <div class="mx-auto flex w-full max-w-5xl gap-8 px-6 py-6 max-md:flex-col max-sm:px-4">
+  <div class="page mx-auto flex w-full max-w-5xl gap-8 max-md:flex-col">
     <aside class="w-52 shrink-0">
-      <h1 v-if="!space" class="mb-4 text-xl font-semibold text-text">{{ title }}</h1>
+      <h1 v-if="!space" class="page-title mb-4">{{ title }}</h1>
       <nav
         class="flex flex-col gap-0.5 max-md:flex-row max-md:overflow-x-auto"
         aria-label="Settings"
@@ -51,7 +59,10 @@ const title = computed(() => (props.space ? 'Space settings' : 'Organization set
       </nav>
     </aside>
 
-    <main class="min-w-0 flex-1">
+    <main v-if="!ownSection" class="min-w-0 flex-1">
+      <slot name="section" :section="section" />
+    </main>
+    <main v-else class="min-w-0 flex-1">
       <p class="mb-5 rounded-lg bg-sunken px-4 py-3 text-sm text-subtle">
         <template v-if="space"
           >This space uses the organization’s templates. What you add here applies only to
@@ -81,8 +92,8 @@ const title = computed(() => (props.space ? 'Space settings' : 'Organization set
       <WorkflowsSection v-else-if="section === 'workflows'" />
       <ConfigListSection
         v-else
-        :kind="section"
-        :title="sections.find((s) => s.key === section)!.label"
+        :kind="ownSection.key as 'types' | 'statuses' | 'priorities'"
+        :title="ownSection.label"
       />
     </main>
   </div>

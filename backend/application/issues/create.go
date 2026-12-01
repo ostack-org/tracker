@@ -120,6 +120,9 @@ func (s *Service) Create(ctx context.Context, m identity.Member, spaceKey, idemK
 		if _, err := setFields(ctx, repo, id, a.ID, in.Fields); err != nil {
 			return err
 		}
+		if err := checkRequired(ctx, repo, id, a.ID, int(typ.HierarchyLevel), labels); err != nil {
+			return err
+		}
 		// The reporter and creator watch new issues, as in Jira.
 		for _, u := range []uuid.UUID{*in.ReporterID, m.UserID} {
 			if err := repo.Watch(ctx, id, u, true); err != nil {

@@ -42,7 +42,7 @@ const exportLine = computed(() => `export ${TOKEN_VAR}=${props.token ?? '<your t
 
     <ol v-if="method === 'remote'" class="steps">
       <li>
-        <p>Add Syncroom as an MCP server in Claude Code. Nothing to install.</p>
+        <p>Add ostack tracker as an MCP server in Claude Code. Nothing to install.</p>
         <UiCodeBlock :code="remoteCommand(target)" label="Terminal" />
         <p v-if="!token" class="hint">
           Create a token above and the command fills it in, or run
@@ -80,8 +80,8 @@ const exportLine = computed(() => `export ${TOKEN_VAR}=${props.token ?? '<your t
     <ol v-else class="steps">
       <li>
         <p>
-          Build the <code>tm</code> command line from the Syncroom repository, sign it in with your
-          token and register its MCP server.
+          Build the <code>tm</code> command line from the ostack tracker repository, sign it in with
+          your token and register its MCP server.
         </p>
         <UiCodeBlock :code="localCommands(target)" label="Terminal" />
       </li>

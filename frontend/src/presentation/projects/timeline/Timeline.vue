@@ -61,7 +61,7 @@ watch(zoom, () => requestAnimationFrame(() => scrollToToday()));
 <template>
   <div class="flex min-h-0 flex-col">
     <TimelineToolbar @today="scrollToToday(true)" />
-    <p v-if="error" class="mb-2 text-sm text-danger" role="alert">{{ error }}</p>
+    <p v-if="error" class="mb-2 error-text" role="alert">{{ error }}</p>
 
     <div
       ref="scroller"
@@ -72,11 +72,7 @@ watch(zoom, () => requestAnimationFrame(() => scrollToToday()));
         <TimelineHeader />
         <TimelineGrid />
         <TimelineRow v-for="row in rows" :key="row.id" :row="row" />
-        <div
-          v-if="!projects.length"
-          class="sticky left-0 p-10 text-center text-subtlest"
-          :style="{ width: `${LEFT}px` }"
-        >
+        <div v-if="!projects.length" class="empty sticky left-0" :style="{ width: `${LEFT}px` }">
           No projects yet.
         </div>
       </div>

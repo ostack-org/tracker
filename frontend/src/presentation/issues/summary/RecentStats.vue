@@ -18,11 +18,7 @@ const stats = computed(() => {
 
 <template>
   <div class="mb-4 grid grid-cols-3 gap-4 max-lg:grid-cols-2 max-sm:grid-cols-1">
-    <div
-      v-for="s in stats"
-      :key="s.label"
-      class="flex items-center gap-3 rounded-xl border border-border bg-raised p-4 shadow-raised"
-    >
+    <div v-for="s in stats" :key="s.label" class="card flex items-center gap-3">
       <span
         class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-selected text-selected-text"
         ><component :is="s.icon" :size="20"

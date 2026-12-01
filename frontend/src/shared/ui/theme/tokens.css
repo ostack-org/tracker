@@ -36,6 +36,12 @@
   --font-sans:
     'Geist Variable', ui-sans-serif, -apple-system, 'Segoe UI', Ubuntu, system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Headlines on welcome screens; its files load only where it is used. */
+  --font-display: 'Fraunces Variable', ui-serif, Georgia, serif;
+  /* The type scale's in-between sizes: identifiers, dense rows and lead text. */
+  --text-micro: 0.6875rem;
+  --text-compact: 0.8125rem;
+  --text-lead: 0.9375rem;
   /* Status tones and progress segments. */
   --color-todo-bg: var(--todo-bg);
   --color-todo-text: var(--todo-text);

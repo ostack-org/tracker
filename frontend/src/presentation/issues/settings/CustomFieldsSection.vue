@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Pencil, Plus, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
-import { UiButton } from '@/shared/ui';
+import { UiButton, askToConfirm } from '@/shared/ui';
 import { draftOf, type FieldDraft } from '@/domain/issues/fieldDraft';
 import { fieldTypeNames } from '@/domain/issues/fields';
 import { describeScale } from '@/domain/issues/scales';
@@ -20,8 +20,15 @@ const edit = (f?: Field) => {
 };
 const subtitle = (f: Field) =>
   f.description || describeScale(f) || f.options.map((o) => o.name).join(', ');
-function remove(f: Field) {
-  if (confirm(`Delete the field “${f.name}”? Its values on every work item are deleted too.`))
+async function remove(f: Field) {
+  if (
+    await askToConfirm({
+      title: `Delete the field “${f.name}”?`,
+      message: 'Its values on every work item are deleted too.',
+      action: 'Delete field',
+      danger: true,
+    })
+  )
     settings.removeField(f.id);
 }
 </script>
@@ -29,7 +36,7 @@ function remove(f: Field) {
 <template>
   <section>
     <div class="mb-1 flex items-center gap-2">
-      <h2 class="text-base font-semibold text-text">Custom fields</h2>
+      <h2 class="section-title">Custom fields</h2>
       <template v-if="canWrite">
         <UiButton v-if="!hasPoints" size="sm" class="ml-auto" @click="settings.addStoryPoints()"
           ><Plus :size="14" /> Story points</UiButton
@@ -71,9 +78,7 @@ function remove(f: Field) {
           /></UiButton>
         </template>
       </div>
-      <p v-if="!fields.length" class="px-3 py-6 text-center text-sm text-subtlest">
-        No custom fields yet.
-      </p>
+      <p v-if="!fields.length" class="empty">No custom fields yet.</p>
     </div>
     <FieldDialog v-if="draft" :draft="draft" @close="draft = null" />
   </section>

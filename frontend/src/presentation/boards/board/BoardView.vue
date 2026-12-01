@@ -81,7 +81,7 @@ provideBoard({
     />
 
     <UiErrorBanner v-if="error" class="mx-6 mb-3" @dismiss="error = ''">{{ error }}</UiErrorBanner>
-    <p v-if="cards.isError.value || board.isError.value" class="px-6 text-danger">
+    <p v-if="cards.isError.value || board.isError.value" class="px-6 error-text" role="alert">
       {{ (cards.error.value ?? board.error.value)?.message }}
     </p>
 

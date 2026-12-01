@@ -31,7 +31,7 @@ const seen = computed(() => run.value?.finished_at ?? run.value?.seen_at ?? '');
           <AgentStatusPill :run="run" />
           <span class="text-xs text-subtlest" :title="dateTime(seen)">{{ ago(seen) }}</span>
         </div>
-        <p v-if="run.note" class="mt-1.5 break-words text-[13px] leading-5 text-subtle">
+        <p v-if="run.note" class="mt-1.5 break-words text-compact leading-5 text-subtle">
           {{ run.note }}
         </p>
       </div>

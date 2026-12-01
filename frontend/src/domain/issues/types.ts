@@ -106,6 +106,8 @@ export interface Field {
 export interface LayoutItem {
   key: string;
   hidden: boolean;
+  /** A new work item must fill it. */
+  required?: boolean;
 }
 export interface Layout {
   items: LayoutItem[];

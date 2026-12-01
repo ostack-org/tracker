@@ -76,7 +76,7 @@ const pending = create.isPending,
           >
         </UiField>
       </template>
-      <p v-if="error" class="text-sm text-danger">{{ error.message }}</p>
+      <p v-if="error" class="error-text" role="alert">{{ error.message }}</p>
     </form>
     <template #footer="{ close }">
       <UiButton variant="subtle" @click="close">Cancel</UiButton>

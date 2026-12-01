@@ -1,8 +1,6 @@
 package api_test
 
-import (
-	"testing"
-)
+import "testing"
 
 func TestCustomFields(t *testing.T) {
 	c, _ := setup(t, true)
@@ -159,6 +157,28 @@ func TestFieldLayout(t *testing.T) {
 	l = c.do(200, "DELETE", base+"/field-layout?space=PAY", alice, nil)
 	if k := keys(l); k[0] != "parent" || l["custom"] != false {
 		t.Fatalf("reset: %v", k)
+	}
+
+	// Required fields: only labels and custom fields, and never hidden.
+	issues := base + "/spaces/PAY/issues"
+	c.do(400, "PUT", base+"/field-layout?space=PAY", alice, obj{"items": []obj{{"key": "priority", "required": true}}})
+	c.do(400, "PUT", base+"/field-layout?space=PAY", alice, obj{"items": []obj{{"key": sp, "required": true, "hidden": true}}})
+	l = c.do(200, "PUT", base+"/field-layout?space=PAY", alice, obj{"items": []obj{{"key": "labels", "required": true}, {"key": sp, "required": true}}})
+	if it := l["items"].([]any)[0].(obj); it["key"] != "labels" || it["required"] != true {
+		t.Fatalf("required kept: %v", l)
+	}
+	// A new work item must fill them, whether a person or an agent creates it,
+	// and hears about every missing one at once.
+	e := c.do(400, "POST", issues, alice, obj{"title": "Bare"})
+	if e["error"] != `labels and "Estimate" are required` {
+		t.Fatalf("missing both: %v", e)
+	}
+	c.doH(400, "POST", issues, alice, obj{"title": "Half", "labels": []string{"api"}}, map[string]string{"X-Agent": "claude_code"})
+	full := c.do(201, "POST", issues, alice, obj{"title": "Full", "labels": []string{"api"}, "fields": obj{"Estimate": 3}})
+	// Sub-tasks are quick steps of their parent and need none.
+	c.do(201, "POST", issues, alice, obj{"title": "Step", "type": "Sub-task", "parent": full["key"]})
+	if l := c.do(200, "GET", issues, alice, nil)["issues"].([]any); len(l) != 2 {
+		t.Fatalf("refused items must leave nothing behind: %v", l)
 	}
 }
 

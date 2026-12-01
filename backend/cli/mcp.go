@@ -61,7 +61,8 @@ Example: "my open bugs in PAY" → {"spaces":["PAY"],"types":["Bug"],"assignees"
 Returns one line per issue (key | title | status | type | priority | assignee | parent) and a cursor for more.`}, t.search)
 	mcp.AddTool(s, &mcp.Tool{Name: "get_issue", Description: "Read one issue: fields, description, children and the latest comments."}, t.get)
 	mcp.AddTool(s, &mcp.Tool{Name: "create_task", Description: `Create an issue and return its key. Give "subtasks" to plan the work as sub-tasks in the same call.
-Pass the same idempotency_key when retrying so a retry does not create a duplicate.`}, t.create)
+Pass the same idempotency_key when retrying so a retry does not create a duplicate.
+A space can require labels or custom fields; the error names every one missing.`}, t.create)
 	mcp.AddTool(s, &mcp.Tool{Name: "update_task", Description: "Change an issue's fields. Only the fields you give change. Pass version (from get_issue) to avoid overwriting someone else's edit."}, t.update)
 	mcp.AddTool(s, &mcp.Tool{Name: "transition_task", Description: `Move an issue to another status, e.g. "In Progress" or "Done". On failure, the error names the statuses it can move to.`}, t.transition)
 	mcp.AddTool(s, &mcp.Tool{Name: "start_task", Description: "Begin work on an issue: assign it to me, move it to an in-progress status and show me as working on it."}, t.start)
@@ -154,16 +155,17 @@ func (t tools) get(ctx context.Context, _ *mcp.CallToolRequest, in keyArgs) (*mc
 // --- create_task ---
 
 type createArgs struct {
-	Space          string   `json:"space,omitempty" jsonschema:"space key; defaults to the configured space"`
-	Title          string   `json:"title"`
-	Description    string   `json:"description,omitempty" jsonschema:"markdown"`
-	Type           string   `json:"type,omitempty" jsonschema:"Task (default), Bug, Story, Epic or Sub-task"`
-	Priority       string   `json:"priority,omitempty" jsonschema:"Highest, High, Medium, Low or Lowest"`
-	Parent         string   `json:"parent,omitempty" jsonschema:"parent issue key"`
-	Labels         []string `json:"labels,omitempty"`
-	Subtasks       []string `json:"subtasks,omitempty" jsonschema:"titles of sub-tasks to create under the new issue"`
-	AssignToMe     bool     `json:"assign_to_me,omitempty"`
-	IdempotencyKey string   `json:"idempotency_key,omitempty" jsonschema:"any unique string; reuse it when retrying the same call"`
+	Space          string         `json:"space,omitempty" jsonschema:"space key; defaults to the configured space"`
+	Title          string         `json:"title"`
+	Description    string         `json:"description,omitempty" jsonschema:"markdown"`
+	Type           string         `json:"type,omitempty" jsonschema:"Task (default), Bug, Story, Epic or Sub-task"`
+	Priority       string         `json:"priority,omitempty" jsonschema:"Highest, High, Medium, Low or Lowest"`
+	Parent         string         `json:"parent,omitempty" jsonschema:"parent issue key"`
+	Labels         []string       `json:"labels,omitempty"`
+	Fields         map[string]any `json:"fields,omitempty" jsonschema:"custom field name or id to value, e.g. {\"Story points\": 3}"`
+	Subtasks       []string       `json:"subtasks,omitempty" jsonschema:"titles of sub-tasks to create under the new issue"`
+	AssignToMe     bool           `json:"assign_to_me,omitempty"`
+	IdempotencyKey string         `json:"idempotency_key,omitempty" jsonschema:"any unique string; reuse it when retrying the same call"`
 }
 
 func (t tools) create(ctx context.Context, _ *mcp.CallToolRequest, in createArgs) (*mcp.CallToolResult, any, error) {
@@ -177,7 +179,7 @@ func (t tools) create(ctx context.Context, _ *mcp.CallToolRequest, in createArgs
 		return nil, nil, errors.New("at most 20 subtasks per call")
 	}
 	ci := CreateInput{Space: in.Space, Title: in.Title, Description: opt(in.Description), Type: in.Type,
-		Priority: opt(in.Priority), Parent: opt(in.Parent), Labels: in.Labels}
+		Priority: opt(in.Priority), Parent: opt(in.Parent), Labels: in.Labels, Fields: in.Fields}
 	if in.AssignToMe {
 		me, err := t.cl.me(ctx)
 		if err != nil {

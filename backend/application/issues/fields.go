@@ -145,6 +145,24 @@ func (s *Service) DeleteField(ctx context.Context, m identity.Member, spaceKey s
 	})
 }
 
+// checkRequired refuses a new issue that leaves a field its space's layout
+// requires empty.
+func checkRequired(ctx context.Context, repo domain.Repository, issue, space uuid.UUID, level int, labels []string) error {
+	l, err := loadLayout(ctx, repo, &space)
+	if err != nil {
+		return err
+	}
+	values, err := repo.Values(ctx, []uuid.UUID{issue})
+	if err != nil {
+		return err
+	}
+	filled := map[uuid.UUID]bool{}
+	for _, v := range values {
+		filled[v.FieldID] = true
+	}
+	return domain.MissingRequired(l.Items, l.Fields, level, labels, filled)
+}
+
 func loadLayout(ctx context.Context, repo domain.Repository, sp *uuid.UUID) (domain.Layout, error) {
 	fields, err := repo.Fields(ctx, sp)
 	if err != nil {
@@ -193,6 +211,9 @@ func (s *Service) SetLayout(ctx context.Context, m identity.Member, spaceKey str
 		return domain.Layout{}, apperr.InvalidError("too many items")
 	}
 	var out domain.Layout
+	if err := domain.CheckLayout(items); err != nil {
+		return domain.Layout{}, err
+	}
 	err := s.configure(ctx, m, spaceKey, func(repo domain.Repository, sp *uuid.UUID) error {
 		if sp != nil && items == nil {
 			if err := repo.DeleteLayout(ctx, sp); err != nil {

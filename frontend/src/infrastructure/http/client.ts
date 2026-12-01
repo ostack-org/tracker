@@ -58,11 +58,14 @@ export async function api<T = unknown>(
 ): Promise<T> {
   const headers: Record<string, string> = {};
   if (tokens) headers.Authorization = `Bearer ${tokens.access_token}`;
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  // A Blob (a file) goes as it is; anything else as JSON.
+  const raw = body instanceof Blob;
+  if (raw) headers['Content-Type'] = body.type || 'application/octet-stream';
+  else if (body !== undefined) headers['Content-Type'] = 'application/json';
   const r = await fetch(path, {
     method,
     headers,
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: raw ? body : body === undefined ? undefined : JSON.stringify(body),
   });
   if (r.status === 401 && retry && tokens && (await refresh()))
     return api(method, path, body, false);

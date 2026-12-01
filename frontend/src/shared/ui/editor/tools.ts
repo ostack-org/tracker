@@ -14,6 +14,7 @@ import {
   Strikethrough,
 } from 'lucide-vue-next';
 import type { Component } from 'vue';
+import { askForText } from '../overlay/dialogs';
 
 export interface Tool {
   icon: Component;
@@ -22,9 +23,14 @@ export interface Tool {
   run: (editor: Editor) => void;
 }
 
-function link(ed: Editor) {
+async function link(ed: Editor) {
   const prev = ed.getAttributes('link').href as string | undefined;
-  const url = window.prompt('Link URL', prev ?? 'https://');
+  const url = await askForText({
+    title: prev ? 'Edit link' : 'Add link',
+    label: 'Link URL (leave empty to remove)',
+    value: prev ?? 'https://',
+    action: 'Save',
+  });
   if (url === null) return;
   if (!url.trim()) ed.chain().focus().extendMarkRange('link').unsetLink().run();
   else ed.chain().focus().extendMarkRange('link').setLink({ href: url.trim() }).run();

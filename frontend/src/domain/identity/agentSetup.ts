@@ -1,4 +1,4 @@
-// How to connect Claude Code to Syncroom. Pure text: the page supplies the
+// How to connect Claude Code to ostack tracker. Pure text: the page supplies the
 // server's address, and the token when one was just created.
 
 export interface AgentTarget {

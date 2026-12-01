@@ -28,7 +28,7 @@ const move = (by: number) => swap(props.model.columns, props.index, props.index 
       /></span>
       <input
         v-model="c.name"
-        class="h-7 min-w-0 flex-1 rounded-md bg-transparent px-1 text-xs font-semibold uppercase tracking-wide text-subtle hover:bg-hover outline-none focus:bg-input"
+        class="h-7 min-w-0 flex-1 rounded-md bg-transparent px-1 text-xs font-semibold uppercase tracking-wider text-subtle hover:bg-hover outline-none focus:bg-input"
         style="outline: none"
         :aria-label="`Column ${index + 1} name`"
       />
@@ -82,7 +82,7 @@ const move = (by: number) => swap(props.model.columns, props.index, props.index 
           v-model.number="c.wip_min"
           type="number"
           min="0"
-          class="input mt-0.5 h-7! text-sm"
+          class="input mt-0.5 input-sm text-sm"
           placeholder="–"
       /></label>
       <label class="text-xs text-subtlest"
@@ -90,7 +90,7 @@ const move = (by: number) => swap(props.model.columns, props.index, props.index 
           v-model.number="c.wip_max"
           type="number"
           min="0"
-          class="input mt-0.5 h-7! text-sm"
+          class="input mt-0.5 input-sm text-sm"
           placeholder="–"
       /></label>
     </div>

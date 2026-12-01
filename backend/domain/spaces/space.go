@@ -3,13 +3,18 @@
 // Access follows Jira. Open spaces let every organization member (not guests)
 // view and edit; limited spaces let them view and comment; private spaces show
 // outsiders only the name, key and lead. Members are users or groups holding a
-// role (Administrator, Member, Viewer); org owners and admins see everything.
+// role; org owners and admins see everything.
+//
+// Like Linear, there are no permission schemes: the roles are fixed and what
+// each may do is set here (see Roles and LevelFor).
 package spaces
 
 import (
 	"time"
 
 	"github.com/google/uuid"
+
+	identity "app/domain/identity"
 )
 
 type Person struct {
@@ -60,11 +65,12 @@ type Space struct {
 	CreatedAt   *time.Time `json:"created_at,omitempty"`
 	Documents   bool       `json:"documents_tab,omitempty"`
 	Permission  Level      `json:"permission"`
+	Member      bool       `json:"member"` // the caller belongs to the space
 }
 
-// View is the space as someone with the level sees it.
-func (r Record) View(l Level) Space {
-	s := Space{Key: r.Key, Name: r.Name, Permission: l}
+// View is the space as m, who holds level l, sees it.
+func (r Record) View(m identity.Member, l Level) Space {
+	s := Space{Key: r.Key, Name: r.Name, Permission: l, Member: r.IsMember(m)}
 	if r.LeadUserID != nil {
 		s.Lead = PersonOf(r.LeadUserID, r.LeadName)
 	}

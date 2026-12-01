@@ -23,11 +23,7 @@ const { isProject, form, error, busy, submit } = model;
 </script>
 
 <template>
-  <UiModal
-    :title="isProject ? 'New project' : 'New initiative'"
-    width="640px"
-    @close="emit('close')"
-  >
+  <UiModal :title="isProject ? 'New project' : 'New initiative'" @close="emit('close')">
     <form id="plan-form" class="space-y-4" @submit.prevent="submit">
       <div class="flex items-end gap-2">
         <UiPopover :width="236">
@@ -58,7 +54,7 @@ const { isProject, form, error, busy, submit } = model;
           placeholder="One line on what this is for"
       /></UiField>
       <PlanFormDetails :model="model" />
-      <p v-if="error" class="text-sm text-danger" role="alert">{{ error }}</p>
+      <p v-if="error" class="error-text" role="alert">{{ error }}</p>
     </form>
     <template #footer="{ close }">
       <UiButton variant="subtle" @click="close">Cancel</UiButton>

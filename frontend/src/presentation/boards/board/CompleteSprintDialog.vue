@@ -16,7 +16,7 @@ const finished = computed(() => props.cards.length - unfinished.value);
 </script>
 
 <template>
-  <UiModal :title="`Complete ${sprint.name}`" width="480px" @close="c.completing = false">
+  <UiModal :title="`Complete ${sprint.name}`" size="sm" @close="c.completing = false">
     <p class="mb-4 text-text">
       This sprint contains <b>{{ finished }}</b> completed work item{{
         finished === 1 ? '' : 's'
@@ -29,7 +29,9 @@ const finished = computed(() => props.cards.length - unfinished.value);
         <option v-for="s in c.future.data" :key="s.id" :value="s.id">{{ s.name }}</option>
       </select>
     </UiField>
-    <p v-if="c.complete.error" class="mt-3 text-sm text-danger">{{ c.complete.error.message }}</p>
+    <p v-if="c.complete.error" class="mt-3 error-text" role="alert">
+      {{ c.complete.error.message }}
+    </p>
     <template #footer="{ close }">
       <UiButton variant="subtle" @click="close">Cancel</UiButton>
       <UiButton variant="primary" :disabled="c.complete.isPending" @click="c.complete.mutate()"

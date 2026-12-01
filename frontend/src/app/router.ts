@@ -2,7 +2,7 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { spaceBoardRoutes } from '@/presentation/boards/routes';
 import { spaceDocumentRoutes } from '@/presentation/documents/routes';
-import { isSignedIn } from '@/application/identity';
+import { isSetupNeeded, isSignedIn } from '@/application/identity';
 import { identityOrgRoutes, identityRoutes } from '@/presentation/identity/routes';
 import { issueRoutes, spaceIssueRoutes } from '@/presentation/issues/routes';
 import { memoryRoutes } from '@/presentation/memory/routes';
@@ -24,16 +24,33 @@ export const router = createRouter({
         ...memoryRoutes,
         ...identityOrgRoutes,
         {
+          path: 'settings',
+          component: () => import('./settings/OrgSettingsView.vue'),
+          props: true,
+        },
+        {
           path: 'spaces/:space',
           component: () => import('./spaces/SpaceLayout.vue'),
           props: true,
-          children: [...spaceIssueRoutes, ...spaceBoardRoutes, ...spaceDocumentRoutes],
+          children: [
+            ...spaceIssueRoutes,
+            ...spaceBoardRoutes,
+            ...spaceDocumentRoutes,
+            {
+              path: 'settings',
+              component: () => import('./spaces/SpaceSettingsView.vue'),
+              props: true,
+            },
+          ],
         },
       ],
     },
   ],
 });
 
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
+  // A new install opens on its welcome screen until someone sets it up. Asked
+  // even with a saved session: one kept from before a reset is dead.
+  if (to.path !== '/setup' && (await isSetupNeeded())) return '/setup';
   if (!to.meta.public && !isSignedIn()) return { path: '/login', query: { next: to.fullPath } };
 });

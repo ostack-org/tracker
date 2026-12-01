@@ -35,7 +35,7 @@ const summary = computed(() =>
   <div class="flex h-full flex-col">
     <div class="min-h-0 flex-1 space-y-5 overflow-y-auto p-5">
       <div>
-        <h2 class="text-lg font-semibold text-text">Transition</h2>
+        <h2 class="section-title">Transition</h2>
         <p class="text-sm text-subtle">{{ summary }}</p>
       </div>
       <UiField label="Name">
@@ -70,7 +70,7 @@ const summary = computed(() =>
         </select>
       </UiField>
       <div class="border-t border-border pt-5">
-        <h3 class="mb-3 text-xs font-semibold uppercase tracking-wide text-subtle">Rules</h3>
+        <h3 class="eyebrow mb-3">Rules</h3>
         <TransitionRules :transition="t" :disabled="readonly" />
       </div>
     </div>

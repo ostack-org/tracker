@@ -2,7 +2,7 @@
 // A group's name (renamed in place), count and actions. Dragging it reorders.
 import { ChevronDown, ChevronRight, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-vue-next';
 import { computed, nextTick, ref, watch } from 'vue';
-import { UiButton, UiMenuItem, UiPopover } from '@/shared/ui';
+import { UiButton, UiMenuItem, UiPopover, askToConfirm } from '@/shared/ui';
 import type { DocGroup } from '@/domain/documents/types';
 import { useDocs } from './context';
 
@@ -23,15 +23,16 @@ watch(
   { immediate: true },
 );
 
-function remove() {
-  const n = model.inGroup(props.group.id).length;
-  if (
-    !confirm(
-      `Delete the group “${props.group.name}”?${n ? ` Its ${n} document${n > 1 ? 's' : ''} will be kept, without a group.` : ''}`,
-    )
-  )
-    return;
-  model.removeGroup(props.group.id);
+async function remove() {
+  const { id, name: title } = props.group;
+  const n = model.inGroup(id).length;
+  const sure = await askToConfirm({
+    title: `Delete the group “${title}”?`,
+    message: n ? `Its ${n} document${n > 1 ? 's' : ''} will be kept, without a group.` : undefined,
+    action: 'Delete group',
+    danger: true,
+  });
+  if (sure) model.removeGroup(id);
 }
 </script>
 

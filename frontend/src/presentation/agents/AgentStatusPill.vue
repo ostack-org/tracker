@@ -26,7 +26,7 @@ const status = computed(() => describeStatus(props.run));
   color: var(--pill-text);
 }
 .agent-pill-sm {
-  @apply gap-1 px-1.5 text-[11px];
+  @apply gap-1 px-1.5 text-micro;
 }
 .agent-dot {
   @apply size-1.5 shrink-0 rounded-full bg-current;

@@ -264,31 +264,6 @@ type Field struct {
 	CreatedAt      time.Time  `json:"created_at"`
 }
 
-type FieldConfigScheme struct {
-	ID             uuid.UUID `json:"id"`
-	OrganizationID uuid.UUID `json:"organization_id"`
-	Name           string    `json:"name"`
-}
-
-type FieldConfigSchemeItem struct {
-	SchemeID    uuid.UUID  `json:"scheme_id"`
-	IssueTypeID *uuid.UUID `json:"issue_type_id"`
-	ConfigID    uuid.UUID  `json:"config_id"`
-}
-
-type FieldConfiguration struct {
-	ID             uuid.UUID `json:"id"`
-	OrganizationID uuid.UUID `json:"organization_id"`
-	Name           string    `json:"name"`
-}
-
-type FieldConfigurationItem struct {
-	ConfigID   uuid.UUID `json:"config_id"`
-	FieldID    uuid.UUID `json:"field_id"`
-	IsVisible  bool      `json:"is_visible"`
-	IsRequired bool      `json:"is_required"`
-}
-
 type FieldContext struct {
 	ID            uuid.UUID `json:"id"`
 	FieldID       uuid.UUID `json:"field_id"`
@@ -518,18 +493,6 @@ type IssueTypeSchemeItem struct {
 	Position    int32     `json:"position"`
 }
 
-type IssueTypeScreenScheme struct {
-	ID             uuid.UUID `json:"id"`
-	OrganizationID uuid.UUID `json:"organization_id"`
-	Name           string    `json:"name"`
-}
-
-type IssueTypeScreenSchemeItem struct {
-	SchemeID       uuid.UUID  `json:"scheme_id"`
-	IssueTypeID    *uuid.UUID `json:"issue_type_id"`
-	ScreenSchemeID uuid.UUID  `json:"screen_scheme_id"`
-}
-
 type IssueVersion struct {
 	IssueID   uuid.UUID `json:"issue_id"`
 	VersionID uuid.UUID `json:"version_id"`
@@ -617,21 +580,6 @@ type Milestone struct {
 	CreatedAt      time.Time  `json:"created_at"`
 }
 
-type NotificationRule struct {
-	ID             uuid.UUID  `json:"id"`
-	SchemeID       uuid.UUID  `json:"scheme_id"`
-	EventType      string     `json:"event_type"`
-	RecipientType  string     `json:"recipient_type"`
-	RecipientID    *uuid.UUID `json:"recipient_id"`
-	RecipientEmail *string    `json:"recipient_email"`
-}
-
-type NotificationScheme struct {
-	ID             uuid.UUID `json:"id"`
-	OrganizationID uuid.UUID `json:"organization_id"`
-	Name           string    `json:"name"`
-}
-
 type Organization struct {
 	ID        uuid.UUID `json:"id"`
 	Subdomain string    `json:"subdomain"`
@@ -653,19 +601,23 @@ type OrganizationInvite struct {
 	AcceptedAt     *time.Time `json:"accepted_at"`
 }
 
-type PermissionGrant struct {
-	ID          uuid.UUID  `json:"id"`
-	SchemeID    uuid.UUID  `json:"scheme_id"`
-	Permission  string     `json:"permission"`
-	GranteeType string     `json:"grantee_type"`
-	GranteeID   *uuid.UUID `json:"grantee_id"`
-	OrgRole     *string    `json:"org_role"`
+type OrganizationInviteLink struct {
+	ID             uuid.UUID  `json:"id"`
+	OrganizationID uuid.UUID  `json:"organization_id"`
+	Role           string     `json:"role"`
+	TokenHash      string     `json:"token_hash"`
+	CreatedByID    uuid.UUID  `json:"created_by_id"`
+	CreatedAt      time.Time  `json:"created_at"`
+	ExpiresAt      time.Time  `json:"expires_at"`
+	RevokedAt      *time.Time `json:"revoked_at"`
 }
 
-type PermissionScheme struct {
-	ID             uuid.UUID `json:"id"`
+type OrganizationLogo struct {
 	OrganizationID uuid.UUID `json:"organization_id"`
-	Name           string    `json:"name"`
+	Sha256         string    `json:"sha256"`
+	ContentType    string    `json:"content_type"`
+	Data           []byte    `json:"data"`
+	UpdatedAt      time.Time `json:"updated_at"`
 }
 
 type Priority struct {
@@ -748,37 +700,6 @@ type SavedFilter struct {
 	Request        *string   `json:"request"`
 	Criteria       []byte    `json:"criteria"`
 	Sharing        []byte    `json:"sharing"`
-}
-
-type Screen struct {
-	ID             uuid.UUID `json:"id"`
-	OrganizationID uuid.UUID `json:"organization_id"`
-	Name           string    `json:"name"`
-}
-
-type ScreenField struct {
-	TabID    uuid.UUID `json:"tab_id"`
-	FieldID  uuid.UUID `json:"field_id"`
-	Position int32     `json:"position"`
-}
-
-type ScreenScheme struct {
-	ID             uuid.UUID `json:"id"`
-	OrganizationID uuid.UUID `json:"organization_id"`
-	Name           string    `json:"name"`
-}
-
-type ScreenSchemeItem struct {
-	SchemeID  uuid.UUID `json:"scheme_id"`
-	Operation string    `json:"operation"`
-	ScreenID  uuid.UUID `json:"screen_id"`
-}
-
-type ScreenTab struct {
-	ID       uuid.UUID `json:"id"`
-	ScreenID uuid.UUID `json:"screen_id"`
-	Name     string    `json:"name"`
-	Position int32     `json:"position"`
 }
 
 type SearchChunk struct {
@@ -867,15 +788,11 @@ type SpaceRoleActor struct {
 }
 
 type SpaceScheme struct {
-	SpaceID              uuid.UUID  `json:"space_id"`
-	IssueTypeSchemeID    *uuid.UUID `json:"issue_type_scheme_id"`
-	WorkflowSchemeID     *uuid.UUID `json:"workflow_scheme_id"`
-	FieldConfigSchemeID  *uuid.UUID `json:"field_config_scheme_id"`
-	ScreenSchemeID       *uuid.UUID `json:"screen_scheme_id"`
-	PermissionSchemeID   *uuid.UUID `json:"permission_scheme_id"`
-	NotificationSchemeID *uuid.UUID `json:"notification_scheme_id"`
-	SecuritySchemeID     *uuid.UUID `json:"security_scheme_id"`
-	PrioritySchemeID     *uuid.UUID `json:"priority_scheme_id"`
+	SpaceID           uuid.UUID  `json:"space_id"`
+	IssueTypeSchemeID *uuid.UUID `json:"issue_type_scheme_id"`
+	WorkflowSchemeID  *uuid.UUID `json:"workflow_scheme_id"`
+	SecuritySchemeID  *uuid.UUID `json:"security_scheme_id"`
+	PrioritySchemeID  *uuid.UUID `json:"priority_scheme_id"`
 }
 
 type SpaceVersion struct {
@@ -1000,7 +917,6 @@ type WorkflowTransition struct {
 	Name       string     `json:"name"`
 	Kind       string     `json:"kind"`
 	ToStatusID *uuid.UUID `json:"to_status_id"`
-	ScreenID   *uuid.UUID `json:"screen_id"`
 }
 
 type WorkflowTransitionSource struct {

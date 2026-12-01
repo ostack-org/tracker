@@ -38,7 +38,7 @@ function nav(e: KeyboardEvent) {
     />
     <input
       v-model="query"
-      class="input h-8 rounded-xl border-border pl-8"
+      class="input border-border pl-8"
       placeholder="Search"
       aria-label="Search work items"
       @focus="focused = true"

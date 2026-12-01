@@ -10,7 +10,7 @@ const emit = defineEmits<{ remove: [] }>();
 </script>
 
 <template>
-  <li class="group rounded-lg border border-border p-4">
+  <li class="card group">
     <div class="mb-2 flex items-center gap-2 text-sm">
       <HealthBadge :health="update.health" />
       <span class="text-subtlest">·</span>

@@ -58,6 +58,9 @@ RETURNING id;
 -- name: RemoveSpaceMember :execrows
 DELETE FROM space_role_actors WHERE id = $1 AND space_id = $2;
 
+-- name: RemoveSpaceUser :execrows
+DELETE FROM space_role_actors WHERE space_id = $1 AND user_id = $2;
+
 -- name: ListGroups :many
 SELECT g.id, g.name, count(m.user_id) AS members
 FROM groups g LEFT JOIN group_members m ON m.group_id = g.id
@@ -80,3 +83,7 @@ SELECT EXISTS (SELECT 1 FROM groups WHERE id = $1);
 INSERT INTO issue_key_aliases (organization_id, key, issue_id)
 SELECT app_org(), sqlc.arg(old_key)::text || '-' || issue_number, id FROM issues WHERE space_id = sqlc.arg(space_id)
 ON CONFLICT (organization_id, key) DO NOTHING;
+
+-- name: SetSpaceMemberRole :execrows
+UPDATE space_role_actors SET role_id = $3
+WHERE id = $1 AND space_id = $2 AND NOT is_space_lead;

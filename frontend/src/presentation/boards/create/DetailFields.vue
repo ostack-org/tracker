@@ -6,7 +6,8 @@ import type { CreateWorkItem } from '@/application/boards/useCreateWorkItem';
 import AssigneeField from './AssigneeField.vue';
 
 const props = defineProps<{ org: string; model: CreateWorkItem }>();
-const { form, config, shown, customFields, level, parentOptions } = props.model;
+const { form, config, shown, required, customFields, level, parentOptions } = props.model;
+const label = (name: string, key: string) => (required(key) ? `${name} *` : name);
 </script>
 
 <template>
@@ -33,13 +34,17 @@ const { form, config, shown, customFields, level, parentOptions } = props.model;
         </option>
       </UiIconSelect>
     </UiField>
-    <UiField v-if="shown('labels')" label="Labels"
-      ><input v-model="form.labels" class="input" placeholder="Separate with spaces or commas"
+    <UiField v-if="shown('labels')" :label="label('Labels', 'labels')"
+      ><input
+        v-model="form.labels"
+        class="input"
+        placeholder="Separate with spaces or commas"
+        :required="required('labels')"
     /></UiField>
     <UiField
       v-for="cf in customFields"
       :key="cf.id"
-      :label="cf.name"
+      :label="label(cf.name, cf.id)"
       :help="cf.description ?? undefined"
       as="div"
     >

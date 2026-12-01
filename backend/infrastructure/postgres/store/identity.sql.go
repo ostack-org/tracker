@@ -100,6 +100,30 @@ func (q *Queries) CreateInvite(ctx context.Context, arg CreateInviteParams) (uui
 	return id, err
 }
 
+const createInviteLink = `-- name: CreateInviteLink :exec
+INSERT INTO organization_invite_links (organization_id, role, token_hash, created_by_id, expires_at)
+VALUES ($1, $2, $3, $4, $5)
+`
+
+type CreateInviteLinkParams struct {
+	OrganizationID uuid.UUID `json:"organization_id"`
+	Role           string    `json:"role"`
+	TokenHash      string    `json:"token_hash"`
+	CreatedByID    uuid.UUID `json:"created_by_id"`
+	ExpiresAt      time.Time `json:"expires_at"`
+}
+
+func (q *Queries) CreateInviteLink(ctx context.Context, arg CreateInviteLinkParams) error {
+	_, err := q.db.Exec(ctx, createInviteLink,
+		arg.OrganizationID,
+		arg.Role,
+		arg.TokenHash,
+		arg.CreatedByID,
+		arg.ExpiresAt,
+	)
+	return err
+}
+
 const createOrganization = `-- name: CreateOrganization :one
 INSERT INTO organizations (subdomain, name) VALUES ($1, $2) RETURNING id
 `
@@ -158,6 +182,15 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (uuid.UU
 	return id, err
 }
 
+const deleteLogo = `-- name: DeleteLogo :exec
+DELETE FROM organization_logos WHERE organization_id = $1
+`
+
+func (q *Queries) DeleteLogo(ctx context.Context, organizationID uuid.UUID) error {
+	_, err := q.db.Exec(ctx, deleteLogo, organizationID)
+	return err
+}
+
 const getAgentUser = `-- name: GetAgentUser :one
 SELECT user_id FROM agents WHERE id = $1 AND organization_id = $2 AND is_active
 `
@@ -174,6 +207,33 @@ func (q *Queries) GetAgentUser(ctx context.Context, arg GetAgentUserParams) (uui
 	return user_id, err
 }
 
+const getLiveInviteLink = `-- name: GetLiveInviteLink :one
+SELECT l.role, l.created_at, l.expires_at, u.id AS created_by_id, u.display_name AS created_by_name
+FROM organization_invite_links l JOIN users u ON u.id = l.created_by_id
+WHERE l.organization_id = $1 AND l.revoked_at IS NULL AND l.expires_at > now()
+`
+
+type GetLiveInviteLinkRow struct {
+	Role          string    `json:"role"`
+	CreatedAt     time.Time `json:"created_at"`
+	ExpiresAt     time.Time `json:"expires_at"`
+	CreatedByID   uuid.UUID `json:"created_by_id"`
+	CreatedByName string    `json:"created_by_name"`
+}
+
+func (q *Queries) GetLiveInviteLink(ctx context.Context, organizationID uuid.UUID) (GetLiveInviteLinkRow, error) {
+	row := q.db.QueryRow(ctx, getLiveInviteLink, organizationID)
+	var i GetLiveInviteLinkRow
+	err := row.Scan(
+		&i.Role,
+		&i.CreatedAt,
+		&i.ExpiresAt,
+		&i.CreatedByID,
+		&i.CreatedByName,
+	)
+	return i, err
+}
+
 const getLoginUser = `-- name: GetLoginUser :one
 SELECT id, password_hash FROM users
 WHERE lower(email) = lower($1::text) AND kind = 'human' AND deleted_at IS NULL
@@ -188,6 +248,22 @@ func (q *Queries) GetLoginUser(ctx context.Context, email string) (GetLoginUserR
 	row := q.db.QueryRow(ctx, getLoginUser, email)
 	var i GetLoginUserRow
 	err := row.Scan(&i.ID, &i.PasswordHash)
+	return i, err
+}
+
+const getLogo = `-- name: GetLogo :one
+SELECT content_type, data FROM organization_logos WHERE sha256 = $1 LIMIT 1
+`
+
+type GetLogoRow struct {
+	ContentType string `json:"content_type"`
+	Data        []byte `json:"data"`
+}
+
+func (q *Queries) GetLogo(ctx context.Context, sha256 string) (GetLogoRow, error) {
+	row := q.db.QueryRow(ctx, getLogo, sha256)
+	var i GetLogoRow
+	err := row.Scan(&i.ContentType, &i.Data)
 	return i, err
 }
 
@@ -241,6 +317,37 @@ func (q *Queries) GetOpenInvite(ctx context.Context, tokenHash string) (GetOpenI
 	return i, err
 }
 
+const getOpenInviteLink = `-- name: GetOpenInviteLink :one
+SELECT l.organization_id, l.role, l.expires_at, o.subdomain, o.name, g.sha256 AS logo
+FROM organization_invite_links l
+JOIN organizations o ON o.id = l.organization_id
+LEFT JOIN organization_logos g ON g.organization_id = o.id
+WHERE l.token_hash = $1 AND l.revoked_at IS NULL AND l.expires_at > now()
+`
+
+type GetOpenInviteLinkRow struct {
+	OrganizationID uuid.UUID `json:"organization_id"`
+	Role           string    `json:"role"`
+	ExpiresAt      time.Time `json:"expires_at"`
+	Subdomain      string    `json:"subdomain"`
+	Name           string    `json:"name"`
+	Logo           *string   `json:"logo"`
+}
+
+func (q *Queries) GetOpenInviteLink(ctx context.Context, tokenHash string) (GetOpenInviteLinkRow, error) {
+	row := q.db.QueryRow(ctx, getOpenInviteLink, tokenHash)
+	var i GetOpenInviteLinkRow
+	err := row.Scan(
+		&i.OrganizationID,
+		&i.Role,
+		&i.ExpiresAt,
+		&i.Subdomain,
+		&i.Name,
+		&i.Logo,
+	)
+	return i, err
+}
+
 const getUserProfile = `-- name: GetUserProfile :one
 SELECT id, email, display_name FROM users WHERE id = $1 AND deleted_at IS NULL
 `
@@ -256,6 +363,17 @@ func (q *Queries) GetUserProfile(ctx context.Context, id uuid.UUID) (GetUserProf
 	var i GetUserProfileRow
 	err := row.Scan(&i.ID, &i.Email, &i.DisplayName)
 	return i, err
+}
+
+const hasOrganization = `-- name: HasOrganization :one
+SELECT EXISTS (SELECT 1 FROM organizations)
+`
+
+func (q *Queries) HasOrganization(ctx context.Context) (bool, error) {
+	row := q.db.QueryRow(ctx, hasOrganization)
+	var exists bool
+	err := row.Scan(&exists)
+	return exists, err
 }
 
 const listAPITokens = `-- name: ListAPITokens :many
@@ -351,15 +469,17 @@ func (q *Queries) ListMembers(ctx context.Context) ([]ListMembersRow, error) {
 }
 
 const listUserOrganizations = `-- name: ListUserOrganizations :many
-SELECT o.subdomain, o.name, m.role FROM organizations o
+SELECT o.subdomain, o.name, m.role, g.sha256 AS logo FROM organizations o
 JOIN memberships m ON m.organization_id = o.id
+LEFT JOIN organization_logos g ON g.organization_id = o.id
 WHERE m.user_id = $1 AND m.is_active ORDER BY o.subdomain
 `
 
 type ListUserOrganizationsRow struct {
-	Subdomain string `json:"subdomain"`
-	Name      string `json:"name"`
-	Role      string `json:"role"`
+	Subdomain string  `json:"subdomain"`
+	Name      string  `json:"name"`
+	Role      string  `json:"role"`
+	Logo      *string `json:"logo"`
 }
 
 func (q *Queries) ListUserOrganizations(ctx context.Context, userID uuid.UUID) ([]ListUserOrganizationsRow, error) {
@@ -371,7 +491,12 @@ func (q *Queries) ListUserOrganizations(ctx context.Context, userID uuid.UUID) (
 	var items []ListUserOrganizationsRow
 	for rows.Next() {
 		var i ListUserOrganizationsRow
-		if err := rows.Scan(&i.Subdomain, &i.Name, &i.Role); err != nil {
+		if err := rows.Scan(
+			&i.Subdomain,
+			&i.Name,
+			&i.Role,
+			&i.Logo,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -382,6 +507,16 @@ func (q *Queries) ListUserOrganizations(ctx context.Context, userID uuid.UUID) (
 	return items, nil
 }
 
+const lockSetup = `-- name: LockSetup :exec
+SELECT pg_advisory_xact_lock(hashtext('syncroom.setup'))
+`
+
+// Serializes first-run setup, so two browsers can't both claim the install.
+func (q *Queries) LockSetup(ctx context.Context) error {
+	_, err := q.db.Exec(ctx, lockSetup)
+	return err
+}
+
 const markInviteAccepted = `-- name: MarkInviteAccepted :exec
 UPDATE organization_invites SET accepted_at = now() WHERE id = $1
 `
@@ -389,6 +524,23 @@ UPDATE organization_invites SET accepted_at = now() WHERE id = $1
 func (q *Queries) MarkInviteAccepted(ctx context.Context, id uuid.UUID) error {
 	_, err := q.db.Exec(ctx, markInviteAccepted, id)
 	return err
+}
+
+const renameOrganization = `-- name: RenameOrganization :execrows
+UPDATE organizations SET name = $2 WHERE id = $1
+`
+
+type RenameOrganizationParams struct {
+	ID   uuid.UUID `json:"id"`
+	Name string    `json:"name"`
+}
+
+func (q *Queries) RenameOrganization(ctx context.Context, arg RenameOrganizationParams) (int64, error) {
+	result, err := q.db.Exec(ctx, renameOrganization, arg.ID, arg.Name)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const revokeAPIToken = `-- name: RevokeAPIToken :execrows
@@ -416,6 +568,15 @@ func (q *Queries) RevokeAPIToken(ctx context.Context, arg RevokeAPITokenParams) 
 		return 0, err
 	}
 	return result.RowsAffected(), nil
+}
+
+const revokeInviteLinks = `-- name: RevokeInviteLinks :exec
+UPDATE organization_invite_links SET revoked_at = now() WHERE organization_id = $1 AND revoked_at IS NULL
+`
+
+func (q *Queries) RevokeInviteLinks(ctx context.Context, organizationID uuid.UUID) error {
+	_, err := q.db.Exec(ctx, revokeInviteLinks, organizationID)
+	return err
 }
 
 const revokeReplayedSession = `-- name: RevokeReplayedSession :execrows
@@ -479,6 +640,29 @@ func (q *Queries) SessionActive(ctx context.Context, arg SessionActiveParams) (b
 	var exists bool
 	err := row.Scan(&exists)
 	return exists, err
+}
+
+const setLogo = `-- name: SetLogo :exec
+INSERT INTO organization_logos (organization_id, sha256, content_type, data) VALUES ($1, $2, $3, $4)
+ON CONFLICT (organization_id) DO UPDATE
+SET sha256 = EXCLUDED.sha256, content_type = EXCLUDED.content_type, data = EXCLUDED.data, updated_at = now()
+`
+
+type SetLogoParams struct {
+	OrganizationID uuid.UUID `json:"organization_id"`
+	Sha256         string    `json:"sha256"`
+	ContentType    string    `json:"content_type"`
+	Data           []byte    `json:"data"`
+}
+
+func (q *Queries) SetLogo(ctx context.Context, arg SetLogoParams) error {
+	_, err := q.db.Exec(ctx, setLogo,
+		arg.OrganizationID,
+		arg.Sha256,
+		arg.ContentType,
+		arg.Data,
+	)
+	return err
 }
 
 const useAPIToken = `-- name: UseAPIToken :one

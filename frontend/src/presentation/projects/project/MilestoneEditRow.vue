@@ -12,7 +12,7 @@ const { draft, save, cancel } = props.model;
     <td class="pl-3 pr-2">
       <input
         v-model="draft.name"
-        class="input h-8!"
+        class="input"
         maxlength="100"
         :placeholder="adding ? 'Milestone name' : undefined"
         aria-label="Milestone name"
@@ -22,7 +22,7 @@ const { draft, save, cancel } = props.model;
       />
     </td>
     <td class="px-2">
-      <input v-model="draft.target_date" type="date" class="input h-8!" aria-label="Target date" />
+      <input v-model="draft.target_date" type="date" class="input" aria-label="Target date" />
     </td>
     <td />
     <td class="px-2">

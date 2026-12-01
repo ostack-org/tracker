@@ -16,7 +16,7 @@ const { item, over, enter, drop, end } = drag;
   >
     <SidebarToolbar @hide="emit('hide')" />
     <nav
-      class="min-h-0 flex-1 overflow-y-auto px-2 pb-4 text-[13px]"
+      class="min-h-0 flex-1 overflow-y-auto px-2 pb-4 text-compact"
       aria-label="Documents"
       @dragend="end"
     >

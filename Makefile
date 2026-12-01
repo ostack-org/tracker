@@ -1,15 +1,21 @@
-.PHONY: env up down generate test lint build cli web web-check web-format
+.PHONY: env up down reset generate test lint build cli web web-check web-format
 SQLC = go run github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1
 
 env: ## create .env with random secrets (never overwrites)
 	@test -e .env && echo ".env already exists" || (umask 077; while IFS= read -r l; do case "$$l" in \
 	  *=) echo "$$l$$(openssl rand -hex 32)";; *) echo "$$l";; esac; done < .env.example > .env)
 
-up:
+up: ## build and start everything; keeps the database and files
 	docker compose up -d --build
 
 down:
 	docker compose down
+
+reset: ## delete the containers, database and files, then start a fresh install
+	@printf 'This deletes the database and every uploaded file. Type "reset" to continue: '; \
+	  read answer; [ "$$answer" = reset ] || { echo "Cancelled."; exit 1; }
+	docker compose down --volumes --remove-orphans
+	$(MAKE) up
 
 generate:
 	cd backend && $(SQLC) generate

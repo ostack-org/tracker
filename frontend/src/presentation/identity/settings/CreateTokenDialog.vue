@@ -22,7 +22,7 @@ const problem = computed(() => tokenProblem(draft));
 </script>
 
 <template>
-  <UiModal title="Create API token" width="520px" @close="emit('close')">
+  <UiModal title="Create API token" @close="emit('close')">
     <form id="create-token" class="space-y-4" @submit.prevent="emit('create', { ...draft })">
       <UiField label="Name" required>
         <input
@@ -55,7 +55,7 @@ const problem = computed(() => tokenProblem(draft));
           <option v-for="l in tokenLifetimes" :key="l.days" :value="l.days">{{ l.label }}</option>
         </select>
       </UiField>
-      <p v-if="error" class="text-sm text-danger">{{ error }}</p>
+      <p v-if="error" class="error-text" role="alert">{{ error }}</p>
     </form>
     <template #footer="{ close }">
       <span v-if="problem" class="mr-auto text-xs text-subtlest">{{ problem }}</span>

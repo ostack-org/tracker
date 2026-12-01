@@ -45,7 +45,7 @@ const anywhere = computed(() =>
     </p>
 
     <section>
-      <h3 class="mb-1 px-2 text-xs font-semibold text-subtle">How work moves</h3>
+      <h3 class="eyebrow mb-1 px-2">How work moves</h3>
       <ul class="space-y-0.5">
         <li v-for="s in outline" :key="s.id">
           <button
@@ -85,7 +85,7 @@ const anywhere = computed(() =>
     </section>
 
     <section v-if="anywhere.length">
-      <h3 class="mb-1 px-2 text-xs font-semibold text-subtle">From any status</h3>
+      <h3 class="eyebrow mb-1 px-2">From any status</h3>
       <ul class="space-y-0.5">
         <li v-for="{ t, i } in anywhere" :key="i">
           <button

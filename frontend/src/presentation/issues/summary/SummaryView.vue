@@ -18,8 +18,10 @@ const cards = computed(() => issues.data.value ?? []);
 </script>
 
 <template>
-  <div class="overflow-y-auto px-6 py-5 max-sm:px-4">
-    <p v-if="issues.isError.value" class="text-danger">{{ issues.error.value?.message }}</p>
+  <div class="page overflow-y-auto">
+    <p v-if="issues.isError.value" class="error-text" role="alert">
+      {{ issues.error.value?.message }}
+    </p>
     <RecentStats :cards="cards" />
     <div class="grid grid-cols-2 gap-4 max-lg:grid-cols-1">
       <StatusOverview :cards="cards" />

@@ -25,6 +25,11 @@ Schema and memory design: [database_schema.md](database_schema.md).
   - [x] Organization invite flow.
   - [x] JWT access with revocable refresh sessions.
   - [x] Scoped API tokens for CLI, MCP and agents.
+- [x] **Self-hosted Setup**
+  - [x] A new install opens on a welcome screen with three steps: the admin account, then the organization's name and logo, then an invite link. Setup runs once, under an advisory lock.
+  - [x] Invite links instead of email: a link lasts 24 hours, joins as a member, and a new one replaces the old one. Admins make and revoke links in Organization settings → Members.
+  - [x] Organization settings → General (name, logo) and Members; the logo shows in the top bar and on the invite page.
+  - [x] `make reset` deletes all data and starts a fresh install.
 
 ---
 
@@ -160,22 +165,22 @@ Syncroom doesn't start coding agents. People run Claude Code themselves; it trac
 
 ---
 
-## Phase 7: Schemes & Customization
-**Goal:** Flexible governance for teams and organizations.
+## Phase 7: Access & Customization
+**Goal:** Simple governance in the style of Linear, not Jira: fixed roles with rights set in code, settings on the space itself, and no schemes to map. (Jira's permission, notification, screen and field configuration schemes were dropped in migration 00020.)
 
-- [ ] **Space Roles**
-  - [ ] Define roles per space (Developers, Managers).
-  - [ ] Assign users/groups to roles.
-- [ ] **Field Configurations**
-  - [ ] Define screens (Create/Edit/View).
-  - [ ] Map fields to screens (Make mandatory/optional).
-- [x] **Custom Fields**
-  - [x] Global and Space-specific custom fields (text, number, date, checkbox, select, multi-select, user, URL, with options). Work-item dates are custom date fields.
+- [x] **Space Roles**
+  - [x] Fixed roles: Admin manages settings, access and members; Member creates and edits work; Viewer views and comments. Org owners and admins manage every space.
+  - [x] One role per user or group in a space, changed in place (`PATCH …/spaces/{key}/members/{id}`).
+  - [x] Space settings → General (name, key, description, access, lead, archive) and Members (add people or groups, change roles, remove).
+  - [x] Join open spaces (as a Member) and limited ones (as a Viewer) yourself, and leave any space; the sidebar lists the spaces you belong to.
+- [x] **Fields**
+  - [x] Custom fields: global and space-specific (text, number, date, checkbox, select, multi-select, user, URL, with options). Work-item dates are custom date fields.
   - [x] Store values in typed columns (controlled EAV; index measured query patterns).
-- [ ] **Schemes**
-  - [ ] Permission Schemes (Map roles to permissions).
-  - [ ] Notification Schemes (Map events to recipients).
-  - [ ] Field Config Schemes (Map spaces to field layouts).
+  - [x] One layout per space (from the organization's template) orders and hides a work item's fields, in the create form and the details alike.
+  - [x] Mark labels or a custom field required in the layout; creating a work item without it is refused for people and agents alike, naming every missing field. Sub-tasks are exempt.
+- [ ] **Notifications**
+  - [ ] An inbox per person: assigned to you, mentioned, and changes to work items you watch.
+  - [ ] Each person picks which of those reach them; no organization-wide rules.
 
 ---
 

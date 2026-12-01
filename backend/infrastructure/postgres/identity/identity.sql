@@ -42,8 +42,9 @@ JOIN memberships m ON m.organization_id = o.id
 WHERE o.subdomain = $1 AND m.user_id = $2 AND m.is_active;
 
 -- name: ListUserOrganizations :many
-SELECT o.subdomain, o.name, m.role FROM organizations o
+SELECT o.subdomain, o.name, m.role, g.sha256 AS logo FROM organizations o
 JOIN memberships m ON m.organization_id = o.id
+LEFT JOIN organization_logos g ON g.organization_id = o.id
 WHERE m.user_id = $1 AND m.is_active ORDER BY o.subdomain;
 
 -- name: CreateInvite :one
@@ -93,3 +94,43 @@ SELECT user_id FROM agents WHERE id = $1 AND organization_id = $2 AND is_active;
 -- name: ListMembers :many
 SELECT u.id, u.kind, u.email, u.display_name, m.role, m.is_active
 FROM memberships m JOIN users u ON u.id = m.user_id ORDER BY u.display_name, u.id;
+
+-- name: LockSetup :exec
+-- Serializes first-run setup, so two browsers can't both claim the install.
+SELECT pg_advisory_xact_lock(hashtext('syncroom.setup'));
+
+-- name: HasOrganization :one
+SELECT EXISTS (SELECT 1 FROM organizations);
+
+-- name: RenameOrganization :execrows
+UPDATE organizations SET name = $2 WHERE id = $1;
+
+-- name: RevokeInviteLinks :exec
+UPDATE organization_invite_links SET revoked_at = now() WHERE organization_id = $1 AND revoked_at IS NULL;
+
+-- name: CreateInviteLink :exec
+INSERT INTO organization_invite_links (organization_id, role, token_hash, created_by_id, expires_at)
+VALUES ($1, $2, $3, $4, $5);
+
+-- name: GetLiveInviteLink :one
+SELECT l.role, l.created_at, l.expires_at, u.id AS created_by_id, u.display_name AS created_by_name
+FROM organization_invite_links l JOIN users u ON u.id = l.created_by_id
+WHERE l.organization_id = $1 AND l.revoked_at IS NULL AND l.expires_at > now();
+
+-- name: GetOpenInviteLink :one
+SELECT l.organization_id, l.role, l.expires_at, o.subdomain, o.name, g.sha256 AS logo
+FROM organization_invite_links l
+JOIN organizations o ON o.id = l.organization_id
+LEFT JOIN organization_logos g ON g.organization_id = o.id
+WHERE l.token_hash = $1 AND l.revoked_at IS NULL AND l.expires_at > now();
+
+-- name: SetLogo :exec
+INSERT INTO organization_logos (organization_id, sha256, content_type, data) VALUES ($1, $2, $3, $4)
+ON CONFLICT (organization_id) DO UPDATE
+SET sha256 = EXCLUDED.sha256, content_type = EXCLUDED.content_type, data = EXCLUDED.data, updated_at = now();
+
+-- name: DeleteLogo :exec
+DELETE FROM organization_logos WHERE organization_id = $1;
+
+-- name: GetLogo :one
+SELECT content_type, data FROM organization_logos WHERE sha256 = $1 LIMIT 1;

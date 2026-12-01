@@ -3,7 +3,11 @@ import { X } from 'lucide-vue-next';
 import UiButton from '../button/UiButton.vue';
 import { useEnterLeave } from './useEnterLeave';
 
-withDefaults(defineProps<{ title: string; width?: string }>(), { width: '600px' });
+// sm: a question or a short form. md: most forms. lg: forms with columns or tabs.
+const props = withDefaults(defineProps<{ title: string; size?: 'sm' | 'md' | 'lg' }>(), {
+  size: 'md',
+});
+const widths = { sm: 'max-w-[480px]', md: 'max-w-[600px]', lg: 'max-w-[760px]' };
 const emit = defineEmits<{ close: [] }>();
 const { shown, close } = useEnterLeave();
 </script>
@@ -15,16 +19,17 @@ const { shown, close } = useEnterLeave();
         v-if="shown"
         class="modal-blanket fixed inset-0 z-40 flex items-start justify-center overflow-y-auto p-4 pt-[8vh]"
         @mousedown.self="close"
-        @keydown.esc="close"
+        @keydown.esc.prevent="close"
       >
         <div
-          class="modal-dialog flex max-h-[84vh] w-full flex-col rounded-xl bg-overlay shadow-overlay"
-          :style="{ maxWidth: width }"
+          class="modal-dialog flex max-h-[84vh] w-full flex-col rounded-xl bg-overlay shadow-overlay outline-none"
+          :class="widths[props.size]"
           role="dialog"
+          tabindex="-1"
           :aria-label="title"
         >
           <div class="flex items-center justify-between px-6 pb-2 pt-6">
-            <h2 class="text-xl font-medium text-text">{{ title }}</h2>
+            <h2 class="page-title">{{ title }}</h2>
             <UiButton variant="subtle" icon aria-label="Close" @click="close"
               ><X :size="18"
             /></UiButton>

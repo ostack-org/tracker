@@ -45,7 +45,7 @@ const columns: { id: SortColumn; label: string; cls: string }[] = [
       <tbody>
         <IssueTableRow v-for="c in rows" :key="c.id" :card="c" @click="openIssue(c.key)" />
         <tr v-if="!rows.length">
-          <td :colspan="columns.length" class="p-10 text-center text-subtlest">
+          <td :colspan="columns.length" class="empty">
             {{ empty ?? 'No work items' }}
           </td>
         </tr>

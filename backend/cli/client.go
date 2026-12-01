@@ -321,14 +321,15 @@ func (c *Client) comment(ctx context.Context, key, body string) error {
 }
 
 type CreateInput struct {
-	Space       string   `json:"-"`
-	Title       string   `json:"title"`
-	Description *string  `json:"description,omitempty"`
-	Type        string   `json:"type,omitempty"`
-	Priority    *string  `json:"priority,omitempty"`
-	Parent      *string  `json:"parent,omitempty"`
-	Labels      []string `json:"labels,omitempty"`
-	AssigneeID  *string  `json:"assignee_id,omitempty"`
+	Space       string         `json:"-"`
+	Title       string         `json:"title"`
+	Description *string        `json:"description,omitempty"`
+	Type        string         `json:"type,omitempty"`
+	Priority    *string        `json:"priority,omitempty"`
+	Parent      *string        `json:"parent,omitempty"`
+	Labels      []string       `json:"labels,omitempty"`
+	AssigneeID  *string        `json:"assignee_id,omitempty"`
+	Fields      map[string]any `json:"fields,omitempty"`
 }
 
 // create adds an issue. The idempotency key makes a retried call (an agent

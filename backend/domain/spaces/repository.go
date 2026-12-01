@@ -19,7 +19,13 @@ type Repository interface {
 	// Role is the id of the named role in a space, or apperr.ErrNotFound.
 	Role(ctx context.Context, space uuid.UUID, name string) (uuid.UUID, error)
 	Members(ctx context.Context, space uuid.UUID) ([]Member, error)
+	// AddMember is apperr.ErrConflict when the user or group already holds a role.
 	AddMember(ctx context.Context, space, role uuid.UUID, user, group *uuid.UUID) (uuid.UUID, error)
+	// SetMemberRole reports whether the space had that member.
+	SetMemberRole(ctx context.Context, space, member, role uuid.UUID) (bool, error)
+	// RemoveUser takes away the user's own role, not one held through a group,
+	// and reports whether there was one.
+	RemoveUser(ctx context.Context, space, user uuid.UUID) (bool, error)
 	// RemoveMember reports whether the space had that member.
 	RemoveMember(ctx context.Context, space, member uuid.UUID) (bool, error)
 

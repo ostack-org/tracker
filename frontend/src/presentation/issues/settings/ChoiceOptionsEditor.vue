@@ -22,7 +22,7 @@ const emit = defineEmits<{ add: [] }>();
           :aria-label="`${o.name} color`"
           @input="o.color = ($event.target as HTMLInputElement).value"
         />
-        <input v-model="o.name" class="input h-7!" :aria-label="`Option ${n + 1}`" />
+        <input v-model="o.name" class="input input-sm" :aria-label="`Option ${n + 1}`" />
         <UiButton
           variant="subtle"
           icon
@@ -34,7 +34,7 @@ const emit = defineEmits<{ add: [] }>();
       </div>
       <input
         v-model="pending"
-        class="input h-7!"
+        class="input input-sm"
         placeholder="Add an option and press Enter"
         @keydown.enter.prevent="emit('add')"
       />

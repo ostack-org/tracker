@@ -28,7 +28,7 @@ const counts = [
     >
       <component :is="collapsed[list.id] ? ChevronRight : ChevronDown" :size="16" />
     </UiButton>
-    <h2 class="font-semibold text-text">{{ list.sprint?.name ?? 'Backlog' }}</h2>
+    <h2 class="section-title">{{ list.sprint?.name ?? 'Backlog' }}</h2>
     <span v-if="list.sprint?.start_at" class="text-sm text-subtle"
       >{{ dayMonth(list.sprint.start_at) }} – {{ dayMonth(list.sprint.end_at) }}</span
     >

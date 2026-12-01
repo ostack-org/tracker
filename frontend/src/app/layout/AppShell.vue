@@ -31,7 +31,12 @@ const newSpace = ref(false);
 
 <template>
   <div class="flex h-full flex-col">
-    <TopNav :org="org" :org-name="current?.name ?? org" @toggle-sidebar="sidebar = !sidebar" />
+    <TopNav
+      :org="org"
+      :org-name="current?.name ?? org"
+      :org-logo="current?.logo"
+      @toggle-sidebar="sidebar = !sidebar"
+    />
     <div class="flex min-h-0 flex-1">
       <SideNav
         v-if="sidebar"

@@ -29,12 +29,12 @@
   --border: #e6e6e9;
   --border-input: #d4d5d9;
   --border-bold: #a0a3a9;
-  --focus: #5e6ad2;
-  --brand: #5e6ad2;
-  --brand-hover: #4f5bc4;
+  --focus: #6d4ae0;
+  --brand: #6d4ae0;
+  --brand-hover: #5e3bd1;
   --on-brand: #ffffff;
-  --link: #4f5bc4;
-  --brand-2: #8b5cf6;
+  --link: #5e3bd1;
+  --brand-2: #10a874;
   --text-selection: #5e6ad247;
   --selected: #ededf0;
   --selected-hover: #e4e4e8;
@@ -73,6 +73,8 @@
   --on-palette: #ffffff;
   --agent: var(--brand-2);
   --on-accent: #ffffff;
+  /* The primary button: a lit top edge and a small drop. */
+  --shadow-button: 0 1px 0 #ffffff26 inset, 0 1px 2px #0000001f;
   --shadow-raised: 0 1px 2px #0000000f, 0 0 0 1px #0000000f;
   --shadow-overlay: 0 12px 32px -8px #00000033, 0 0 0 1px #00000014;
   --blanket: #00000059;

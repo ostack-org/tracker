@@ -16,7 +16,7 @@ const emit = defineEmits<{ viewAll: [] }>();
       <HealthBadge :health="update.health" />
       <button type="button" class="link ml-auto text-sm" @click="emit('viewAll')">View all</button>
     </div>
-    <div v-if="open" class="rounded-md border border-border p-4">
+    <div v-if="open" class="card">
       <div class="mb-2 flex items-center gap-2 text-sm">
         <UiAvatar :person="update.author" :size="20" /><span class="text-text">{{
           update.author?.display_name ?? 'Someone'

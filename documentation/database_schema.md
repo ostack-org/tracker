@@ -81,6 +81,28 @@ CREATE TABLE organization_invites (
   expires_at TIMESTAMPTZ NOT NULL,
   accepted_at TIMESTAMPTZ
 );
+-- Shareable links that let anyone join without an email; they last 24 hours.
+-- An organization has at most one live link: making one revokes the last.
+CREATE TABLE organization_invite_links (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+  role TEXT NOT NULL CHECK (role IN ('admin','member','guest')),
+  token_hash TEXT NOT NULL UNIQUE,
+  created_by_id UUID NOT NULL REFERENCES users(id),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  expires_at TIMESTAMPTZ NOT NULL,
+  revoked_at TIMESTAMPTZ
+);
+CREATE UNIQUE INDEX organization_invite_links_live_uq
+  ON organization_invite_links (organization_id) WHERE revoked_at IS NULL;
+-- A small raster logo kept in the database, served publicly by its SHA-256.
+CREATE TABLE organization_logos (
+  organization_id UUID PRIMARY KEY REFERENCES organizations(id) ON DELETE CASCADE,
+  sha256 TEXT NOT NULL,
+  content_type TEXT NOT NULL CHECK (content_type IN ('image/png','image/jpeg','image/webp','image/gif')),
+  data BYTEA NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
 -- Short-lived access JWTs; refresh sessions are revocable here.
 CREATE TABLE auth_sessions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -115,7 +137,7 @@ A **space** (Jira's former "project") is where a team keeps its work: issues, bo
 
 Outside the space means organization members other than guests; guests see only spaces they belong to. Members are the space's role actors: users, groups and the lead. Org owners and admins see every space. The database hides a private space's contents from everyone else: issues and everything under them, boards, sprints, versions, components, members and space-scoped configuration, memory and chats. Outsiders can't change or delete a private space's row either. Whether `limited` outsiders may change things is checked by the service.
 
-Every organization starts with three roles (seeded by a trigger): **Administrator** manages settings, access and members; **Member** creates and edits work; **Viewer** views and comments. The space's creator becomes its Administrator. Until permission schemes arrive (Phase 7), the service maps these role names to permissions, so they can't be renamed.
+Every organization starts with three roles (seeded by a trigger): **Administrator** manages settings, access and members; **Member** creates and edits work; **Viewer** views and comments. The space's creator becomes its Administrator. As in Linear, there are no permission schemes: the roles are fixed, `domain/spaces` maps them to what they allow, and they can't be renamed. A user or group holds one role per space (`space_role_actors_user_uq`, `space_role_actors_group_uq`, migration 00020).
 
 ```sql
 CREATE TABLE spaces (
@@ -155,6 +177,8 @@ CREATE TABLE space_role_actors (
   CHECK (num_nonnulls(user_id, group_id) + is_space_lead::int = 1),
   UNIQUE NULLS NOT DISTINCT (space_id, role_id, user_id, group_id, is_space_lead)
 );
+CREATE UNIQUE INDEX space_role_actors_user_uq ON space_role_actors (space_id, user_id) WHERE user_id IS NOT NULL;
+CREATE UNIQUE INDEX space_role_actors_group_uq ON space_role_actors (space_id, group_id) WHERE group_id IS NOT NULL;
 ```
 
 ## 3. Issue Configuration
@@ -489,8 +513,8 @@ CREATE TABLE watches (
 );
 ```
 
-## 7. Fields & Screens
-System and custom fields share one registry. Values use typed columns (a controlled EAV), with one row per selected value.
+## 7. Fields
+System and custom fields share one registry. Values use typed columns (a controlled EAV), with one row per selected value. There are no screens or field configurations: a space's layout (from the organization's template) orders, hides and requires fields. `field_layouts.items` is a JSON list of `{key, hidden, required}`.
 
 ```sql
 CREATE TABLE fields (
@@ -551,69 +575,6 @@ CREATE TABLE issue_field_values (
 );
 CREATE INDEX field_values_option_idx ON issue_field_values (field_id, value_option_id) WHERE value_option_id IS NOT NULL;
 CREATE INDEX field_values_number_idx ON issue_field_values (field_id, value_number) WHERE value_number IS NOT NULL;
-
-CREATE TABLE field_configurations (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-  name TEXT NOT NULL
-);
-CREATE TABLE field_configuration_items (
-  config_id UUID NOT NULL REFERENCES field_configurations(id) ON DELETE CASCADE,
-  field_id UUID NOT NULL REFERENCES fields(id) ON DELETE CASCADE,
-  is_visible BOOLEAN NOT NULL DEFAULT true,
-  is_required BOOLEAN NOT NULL DEFAULT false,
-  PRIMARY KEY (config_id, field_id)
-);
-CREATE TABLE field_config_schemes (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-  name TEXT NOT NULL
-);
-CREATE TABLE field_config_scheme_items (
-  scheme_id UUID NOT NULL REFERENCES field_config_schemes(id) ON DELETE CASCADE,
-  issue_type_id UUID REFERENCES issue_types(id) ON DELETE CASCADE, -- NULL: default
-  config_id UUID NOT NULL REFERENCES field_configurations(id),
-  UNIQUE NULLS NOT DISTINCT (scheme_id, issue_type_id)
-);
-CREATE TABLE screens (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-  name TEXT NOT NULL
-);
-CREATE TABLE screen_tabs (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  screen_id UUID NOT NULL REFERENCES screens(id) ON DELETE CASCADE,
-  name TEXT NOT NULL,
-  position INT NOT NULL
-);
-CREATE TABLE screen_fields (
-  tab_id UUID NOT NULL REFERENCES screen_tabs(id) ON DELETE CASCADE,
-  field_id UUID NOT NULL REFERENCES fields(id) ON DELETE CASCADE,
-  position INT NOT NULL,
-  PRIMARY KEY (tab_id, field_id)
-);
-CREATE TABLE screen_schemes (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-  name TEXT NOT NULL
-);
-CREATE TABLE screen_scheme_items (
-  scheme_id UUID NOT NULL REFERENCES screen_schemes(id) ON DELETE CASCADE,
-  operation TEXT NOT NULL CHECK (operation IN ('default','create','edit','view')),
-  screen_id UUID NOT NULL REFERENCES screens(id),
-  PRIMARY KEY (scheme_id, operation)
-);
-CREATE TABLE issue_type_screen_schemes (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-  name TEXT NOT NULL
-);
-CREATE TABLE issue_type_screen_scheme_items (
-  scheme_id UUID NOT NULL REFERENCES issue_type_screen_schemes(id) ON DELETE CASCADE,
-  issue_type_id UUID REFERENCES issue_types(id) ON DELETE CASCADE,
-  screen_scheme_id UUID NOT NULL REFERENCES screen_schemes(id),
-  UNIQUE NULLS NOT DISTINCT (scheme_id, issue_type_id)
-);
 ```
 
 ## 8. Workflow Engine
@@ -649,7 +610,6 @@ CREATE TABLE workflow_transitions (
   name TEXT NOT NULL,
   kind TEXT NOT NULL CHECK (kind IN ('initial','directed','global')),
   to_status_id UUID,        -- NULL: global loop to self
-  screen_id UUID REFERENCES screens(id),
   FOREIGN KEY (workflow_id, to_status_id) REFERENCES workflow_steps(workflow_id, status_id),
   UNIQUE (workflow_id, id)
 );
@@ -689,40 +649,10 @@ CREATE TABLE workflow_scheme_items (
 );
 ```
 
-## 9. Permissions, Notifications & Space Schemes
+## 9. Space Schemes
+What remains of Jira's schemes: which work types, workflows, priorities and security levels a space uses. Permission, notification, screen and field configuration schemes were dropped (migration 00020); roles are fixed and notifications are each person's own choice.
 
 ```sql
-CREATE TABLE permission_schemes (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-  name TEXT NOT NULL
-);
-CREATE TABLE permission_grants (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  scheme_id UUID NOT NULL REFERENCES permission_schemes(id) ON DELETE CASCADE,
-  permission TEXT NOT NULL,
-  grantee_type TEXT NOT NULL CHECK (grantee_type IN ('user','group','space_role','org_role','reporter','assignee','space_lead','component_lead','user_field','group_field','logged_in','anyone')),
-  grantee_id UUID, -- user, group, space role, or field ID; type decides which
-  org_role TEXT,
-  CHECK ((grantee_type IN ('user','group','space_role','user_field','group_field')) = (grantee_id IS NOT NULL)),
-  CHECK ((grantee_type = 'org_role') = (org_role IS NOT NULL))
-);
-CREATE INDEX permission_grants_lookup ON permission_grants (scheme_id, permission);
-CREATE TABLE notification_schemes (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-  name TEXT NOT NULL
-);
-CREATE TABLE notification_rules (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  scheme_id UUID NOT NULL REFERENCES notification_schemes(id) ON DELETE CASCADE,
-  event_type TEXT NOT NULL,
-  recipient_type TEXT NOT NULL CHECK (recipient_type IN ('reporter','assignee','watcher','current_user','space_lead','component_lead','user','group','space_role','user_field','group_field','email')),
-  recipient_id UUID,
-  recipient_email TEXT,
-  CHECK ((recipient_type IN ('user','group','space_role','user_field','group_field')) = (recipient_id IS NOT NULL)),
-  CHECK ((recipient_type = 'email') = (recipient_email IS NOT NULL))
-);
 CREATE TABLE issue_type_schemes (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
@@ -750,10 +680,6 @@ CREATE TABLE space_schemes (
   space_id UUID PRIMARY KEY REFERENCES spaces(id) ON DELETE CASCADE,
   issue_type_scheme_id UUID REFERENCES issue_type_schemes(id),
   workflow_scheme_id UUID REFERENCES workflow_schemes(id),
-  field_config_scheme_id UUID REFERENCES field_config_schemes(id),
-  screen_scheme_id UUID REFERENCES issue_type_screen_schemes(id),
-  permission_scheme_id UUID REFERENCES permission_schemes(id), -- NULL: deny non-admins
-  notification_scheme_id UUID REFERENCES notification_schemes(id),
   security_scheme_id UUID REFERENCES security_schemes(id),
   priority_scheme_id UUID REFERENCES priority_schemes(id)
 );

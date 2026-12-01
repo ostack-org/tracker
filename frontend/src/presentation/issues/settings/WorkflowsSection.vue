@@ -3,7 +3,7 @@
 // work type follows.
 import { Plus } from 'lucide-vue-next';
 import { computed, defineAsyncComponent, ref, watch } from 'vue';
-import { UiButton } from '@/shared/ui';
+import { UiButton, askToConfirm } from '@/shared/ui';
 import { useWorkflowSettings } from '@/application/issues/useWorkflowSettings';
 import { byLevel } from '@/domain/issues/hierarchy';
 import {
@@ -37,7 +37,14 @@ function add() {
   editing.value = { draft: blankDraft(statuses), known: [], readonly: false };
 }
 async function remove(w: Workflow) {
-  if (confirm(`Delete the workflow “${w.name}”?`)) await workflows.remove(w.id);
+  if (
+    await askToConfirm({
+      title: `Delete the workflow “${w.name}”?`,
+      action: 'Delete',
+      danger: true,
+    })
+  )
+    await workflows.remove(w.id);
 }
 
 /** The space's picks, edited here and saved together. */
@@ -75,7 +82,7 @@ const usage = (w: Workflow) => {
 <template>
   <section>
     <div class="mb-1 flex items-center gap-2">
-      <h2 class="text-base font-semibold text-text">Workflows</h2>
+      <h2 class="section-title">Workflows</h2>
       <UiButton v-if="canWrite" variant="primary" size="sm" class="ml-auto" @click="add"
         ><Plus :size="14" /> Add</UiButton
       >
@@ -136,7 +143,7 @@ const usage = (w: Workflow) => {
     </div>
 
     <template v-if="space()">
-      <h3 class="mb-1 text-sm font-semibold text-text">Workflow per work type</h3>
+      <h3 class="group-title mb-1">Workflow per work type</h3>
       <p class="mb-3 text-sm text-subtle">
         Switching a type is refused while its items are in statuses the new workflow lacks.
       </p>
@@ -145,7 +152,7 @@ const usage = (w: Workflow) => {
           <span class="flex-1 text-sm text-subtle">Types not listed below</span>
           <select
             v-model="scheme.default"
-            class="input h-8! w-56 text-sm"
+            class="input w-56 text-sm"
             :disabled="!canWrite"
             aria-label="Workflow for other types"
           >
@@ -161,7 +168,7 @@ const usage = (w: Workflow) => {
           <span class="flex-1 text-sm text-text">{{ t.name }}</span>
           <select
             :value="pickOf(t.id)"
-            class="input h-8! w-56 text-sm"
+            class="input w-56 text-sm"
             :disabled="!canWrite"
             :aria-label="`Workflow for ${t.name}`"
             @change="pick(t.id, ($event.target as HTMLSelectElement).value)"

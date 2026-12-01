@@ -9,6 +9,7 @@ import (
 	identity "app/domain/identity"
 	db "app/infrastructure/postgres"
 	"app/infrastructure/postgres/store"
+	"app/shared/apperr"
 )
 
 // repository implements identity.Repository on a connection or a transaction.
@@ -119,4 +120,50 @@ func (r repository) APITokens(ctx context.Context, m identity.Member) ([]identit
 func (r repository) RevokeAPIToken(ctx context.Context, m identity.Member, token uuid.UUID) (bool, error) {
 	n, err := r.q.RevokeAPIToken(ctx, store.RevokeAPITokenParams{ID: token, OrganizationID: m.OrgID, UserID: m.UserID, IsAdmin: m.IsAdmin()})
 	return n > 0, err
+}
+
+func (r repository) RenameOrganization(ctx context.Context, org uuid.UUID, name string) error {
+	n, err := r.q.RenameOrganization(ctx, store.RenameOrganizationParams{ID: org, Name: name})
+	if err == nil && n == 0 {
+		return apperr.ErrNotFound
+	}
+	return db.MapError(err)
+}
+
+func (r repository) LockSetup(ctx context.Context) error { return r.q.LockSetup(ctx) }
+
+func (r repository) HasOrganization(ctx context.Context) (bool, error) {
+	return r.q.HasOrganization(ctx)
+}
+
+func (r repository) RevokeInviteLinks(ctx context.Context, org uuid.UUID) error {
+	return r.q.RevokeInviteLinks(ctx, org)
+}
+
+func (r repository) CreateInviteLink(ctx context.Context, l identity.NewInviteLink) error {
+	return db.MapError(r.q.CreateInviteLink(ctx, store.CreateInviteLinkParams(l)))
+}
+
+func (r repository) LiveInviteLink(ctx context.Context, org uuid.UUID) (identity.InviteLink, error) {
+	l, err := r.q.GetLiveInviteLink(ctx, org)
+	return identity.InviteLink(l), db.NotFound(err)
+}
+
+func (r repository) OpenInviteLink(ctx context.Context, tokenHash string) (identity.OpenLink, error) {
+	l, err := r.q.GetOpenInviteLink(ctx, tokenHash)
+	return identity.OpenLink{OrganizationID: l.OrganizationID, Role: l.Role, Subdomain: l.Subdomain,
+		Name: l.Name, Logo: l.Logo, ExpiresAt: l.ExpiresAt}, db.NotFound(err)
+}
+
+func (r repository) SetLogo(ctx context.Context, org uuid.UUID, l identity.Logo) error {
+	return r.q.SetLogo(ctx, store.SetLogoParams{OrganizationID: org, Sha256: l.SHA256, ContentType: l.ContentType, Data: l.Data})
+}
+
+func (r repository) DeleteLogo(ctx context.Context, org uuid.UUID) error {
+	return r.q.DeleteLogo(ctx, org)
+}
+
+func (r repository) Logo(ctx context.Context, sha256 string) (identity.Logo, error) {
+	l, err := r.q.GetLogo(ctx, sha256)
+	return identity.Logo{SHA256: sha256, ContentType: l.ContentType, Data: l.Data}, db.NotFound(err)
 }

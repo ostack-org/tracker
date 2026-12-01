@@ -75,7 +75,7 @@ const arcs = computed(() => {
         >
           {{ cards.length }}
         </text>
-        <text x="90" y="110" text-anchor="middle" class="fill-[var(--subtle)] text-[12px]">
+        <text x="90" y="110" text-anchor="middle" class="fill-[var(--subtle)] text-xs">
           Total work items
         </text>
       </svg>

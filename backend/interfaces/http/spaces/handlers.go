@@ -2,6 +2,7 @@
 package spaces
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/google/uuid"
@@ -30,8 +31,11 @@ func Routes(mux *http.ServeMux, guard *identityhttp.Guard, svc *application.Serv
 	mux.Handle("PATCH "+space, scoped("spaces:write", h.updateSpace))
 	mux.Handle("POST "+space+"/archive", scoped("spaces:write", h.archiveSpace(true)))
 	mux.Handle("POST "+space+"/restore", scoped("spaces:write", h.archiveSpace(false)))
+	mux.Handle("POST "+space+"/join", scoped("spaces:write", h.membership(h.svc.Join)))
+	mux.Handle("POST "+space+"/leave", scoped("spaces:write", h.membership(h.svc.Leave)))
 	mux.Handle("GET "+space+"/members", scoped("spaces:read", h.spaceMembers))
 	mux.Handle("POST "+space+"/members", scoped("spaces:write", h.addSpaceMember))
+	mux.Handle("PATCH "+space+"/members/{id}", scoped("spaces:write", h.setMemberRole))
 	mux.Handle("DELETE "+space+"/members/{id}", scoped("spaces:write", h.removeSpaceMember))
 }
 
@@ -87,6 +91,17 @@ func (h handlers) archiveSpace(archived bool) identityhttp.MemberHandler {
 	}
 }
 
+// membership joins or leaves the space, answering with it as the caller now sees it.
+func (h handlers) membership(change func(context.Context, identity.Member, string) (spaces.Space, error)) identityhttp.MemberHandler {
+	return func(w http.ResponseWriter, r *http.Request, m identity.Member) error {
+		out, err := change(r.Context(), m, r.PathValue("key"))
+		if err != nil {
+			return err
+		}
+		return httpx.Write(w, http.StatusOK, out)
+	}
+}
+
 func (h handlers) spaceMembers(w http.ResponseWriter, r *http.Request, m identity.Member) error {
 	out, err := h.svc.Members(r.Context(), m, r.PathValue("key"))
 	if err != nil {
@@ -105,6 +120,24 @@ func (h handlers) addSpaceMember(w http.ResponseWriter, r *http.Request, m ident
 		return err
 	}
 	return httpx.Write(w, http.StatusCreated, map[string]any{"id": id})
+}
+
+func (h handlers) setMemberRole(w http.ResponseWriter, r *http.Request, m identity.Member) error {
+	id, err := uuid.Parse(r.PathValue("id"))
+	if err != nil {
+		return apperr.ErrNotFound
+	}
+	var in struct {
+		Role string `json:"role"`
+	}
+	if err := httpx.Read(w, r, &in); err != nil {
+		return err
+	}
+	if err := h.svc.SetMemberRole(r.Context(), m, r.PathValue("key"), id, in.Role); err != nil {
+		return err
+	}
+	w.WriteHeader(http.StatusNoContent)
+	return nil
 }
 
 func (h handlers) removeSpaceMember(w http.ResponseWriter, r *http.Request, m identity.Member) error {

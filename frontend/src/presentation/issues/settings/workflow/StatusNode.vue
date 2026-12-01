@@ -42,7 +42,7 @@ const sides = [Position.Top, Position.Right, Position.Bottom, Position.Left];
       <span class="min-w-0 flex-1 truncate text-sm font-medium text-text">{{ data.name }}</span>
       <span
         v-if="data.initial"
-        class="flex shrink-0 items-center gap-0.5 rounded-full bg-brand px-1.5 py-px text-[10px] font-semibold text-on-brand"
+        class="flex shrink-0 items-center gap-0.5 rounded-full bg-brand px-1.5 py-px text-micro font-semibold text-on-brand"
         title="New work items start here"
         ><Play :size="9" class="fill-current" />Start</span
       >

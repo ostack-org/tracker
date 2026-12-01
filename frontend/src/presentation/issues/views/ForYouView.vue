@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { UiPageHeader } from '@/shared/ui';
 import { computed, ref } from 'vue';
 import { useSession } from '@/application/identity';
 import { spaceKeyOf } from '@/domain/spaces';
@@ -28,11 +29,11 @@ const openCount = (space: string) =>
 </script>
 
 <template>
-  <div class="mx-auto max-w-[1100px] px-6 py-8 max-sm:px-4">
-    <h1 class="mb-6 text-2xl font-medium text-text">For you</h1>
+  <div class="page mx-auto max-w-[1100px]">
+    <UiPageHeader title="For you" class="mb-5" />
     <section class="mb-8">
       <div class="mb-3 flex items-center justify-between">
-        <h2 class="font-semibold text-subtle">Recent spaces</h2>
+        <h2 class="section-title">Recent spaces</h2>
         <RouterLink :to="`/${org}/spaces`" class="link text-sm">View all spaces</RouterLink>
       </div>
       <div class="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4">
@@ -40,7 +41,7 @@ const openCount = (space: string) =>
           v-for="s in spaces.data.value?.slice(0, 4)"
           :key="s.key"
           :to="`/${org}/spaces/${s.key}`"
-          class="rounded-lg border border-border bg-raised p-4 shadow-raised transition hover:bg-raised-hover"
+          class="card card-link"
         >
           <div class="mb-3 flex items-center gap-3">
             <SpaceIcon :space="s" :size="32" />
@@ -76,10 +77,7 @@ const openCount = (space: string) =>
           >
         </button>
       </div>
-      <p
-        v-if="tab === 'assigned' && mine.data.value && !mine.data.value.length"
-        class="py-10 text-center text-subtle"
-      >
+      <p v-if="tab === 'assigned' && mine.data.value && !mine.data.value.length" class="empty">
         Nothing assigned to you, {{ first }}. Enjoy the quiet.
       </p>
       <ul>

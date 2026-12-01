@@ -36,7 +36,7 @@ const label = (stage: RuleStage, type: string) =>
 <template>
   <div class="grid gap-5">
     <div v-for="stage in stages" :key="stage">
-      <h4 class="text-sm font-semibold text-text">{{ stageNames[stage] }}</h4>
+      <h4 class="group-title">{{ stageNames[stage] }}</h4>
       <p class="mb-2 text-xs text-subtle">{{ stageHints[stage] }}</p>
       <ul class="space-y-1.5">
         <li
@@ -49,7 +49,7 @@ const label = (stage: RuleStage, type: string) =>
             <select
               v-if="ruleKind(stage, rule.type)?.field"
               v-model="rule.field"
-              class="input mt-1 h-7! text-xs"
+              class="input mt-1 input-sm text-xs"
               :disabled="disabled"
               aria-label="Field"
             >
@@ -58,7 +58,7 @@ const label = (stage: RuleStage, type: string) =>
             <input
               v-if="ruleKind(stage, rule.type)?.value"
               v-model="rule.value"
-              class="input mt-1 h-7! text-xs"
+              class="input mt-1 input-sm text-xs"
               maxlength="60"
               placeholder="label"
               :disabled="disabled"
@@ -93,7 +93,7 @@ const label = (stage: RuleStage, type: string) =>
       </p>
       <select
         v-if="!disabled"
-        class="input mt-1.5 h-7! text-xs"
+        class="input mt-1.5 input-sm text-xs"
         :aria-label="`Add to ${stageNames[stage]}`"
         @change="add(stage, $event)"
       >

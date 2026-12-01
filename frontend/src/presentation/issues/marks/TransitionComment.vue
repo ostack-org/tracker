@@ -16,7 +16,7 @@ function submit(close: () => void) {
 </script>
 
 <template>
-  <UiModal :title="transition.name" width="480px" @close="!sent && emit('close')">
+  <UiModal :title="transition.name" size="sm" @close="!sent && emit('close')">
     <template #default="{ close }">
       <form id="transition-comment" @submit.prevent="submit(close)">
         <UiField :label="`Moving to ${transition.to_status.name} needs a comment`" required>

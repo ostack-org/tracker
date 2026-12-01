@@ -2,7 +2,7 @@
 // One document: title and markdown body, saved as you type. Keyed by id in
 // DocsView, so switching documents flushes the pending save on unmount.
 import { nextTick, ref, watch } from 'vue';
-import { RichText } from '@/shared/ui';
+import { RichText, askToConfirm } from '@/shared/ui';
 import { useDocumentEditor } from '@/application/documents/useDocumentEditor';
 import type { DocGroup } from '@/domain/documents/types';
 import DocMeta from './DocMeta.vue';
@@ -39,7 +39,13 @@ watch(
 );
 
 async function remove() {
-  if (!confirm(`Delete “${title.value.trim() || 'Untitled'}”? This can't be undone.`)) return;
+  const sure = await askToConfirm({
+    title: `Delete “${title.value.trim() || 'Untitled'}”?`,
+    message: "This can't be undone.",
+    action: 'Delete',
+    danger: true,
+  });
+  if (!sure) return;
   await model.remove();
   emit('deleted');
 }
@@ -47,7 +53,7 @@ async function remove() {
 
 <template>
   <article class="mx-auto w-full max-w-[760px] px-10 pt-8 pb-24 max-sm:px-4">
-    <p v-if="doc.isError.value" class="text-danger">{{ doc.error.value?.message }}</p>
+    <p v-if="doc.isError.value" class="error-text" role="alert">{{ doc.error.value?.message }}</p>
     <template v-else-if="loaded">
       <DocMeta
         :doc="doc.data.value"

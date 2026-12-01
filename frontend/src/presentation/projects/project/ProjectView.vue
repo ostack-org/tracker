@@ -5,7 +5,7 @@ import { LayoutDashboard, ListChecks, MessageSquare } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useOrgRole } from '@/application/identity';
-import { UiDetailLayout, UiTabs } from '@/shared/ui';
+import { UiDetailLayout, UiTabs, askToConfirm } from '@/shared/ui';
 import { useCollapse } from '@/shared/composables/useCollapse';
 import { useProject } from '@/application/projects/queries';
 import { usePlanEditor } from '@/application/projects/usePlanEditor';
@@ -53,8 +53,13 @@ const { open } = useCollapse({ description: true, milestones: true, update: true
 const { open: panels } = useCollapse({ details: true, progress: true });
 
 async function remove() {
-  if (!confirm(`Delete the project “${p.value!.name}”? Its work items stay in their spaces.`))
-    return;
+  const sure = await askToConfirm({
+    title: `Delete the project “${p.value!.name}”?`,
+    message: 'Its work items stay in their spaces.',
+    action: 'Delete',
+    danger: true,
+  });
+  if (!sure) return;
   await editor.remove();
   router.replace(`/${props.org}/projects`);
 }
@@ -73,7 +78,7 @@ async function remove() {
       :can-write="canWrite"
     />
     <UiTabs v-model="tab" :tabs="tabs" class="mb-5 mt-3" />
-    <p v-if="error" class="mb-3 text-sm text-danger" role="alert">{{ error }}</p>
+    <p v-if="error" class="mb-3 error-text" role="alert">{{ error }}</p>
 
     <OverviewTab
       v-if="tab === 'overview'"

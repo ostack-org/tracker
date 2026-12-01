@@ -79,7 +79,9 @@ provideBacklog({
     </div>
     <div class="min-h-0 flex-1 space-y-3 overflow-y-auto px-6 pb-8 max-sm:px-4">
       <UiErrorBanner v-if="error" @dismiss="error = ''">{{ error }}</UiErrorBanner>
-      <p v-if="backlog.isError.value" class="text-danger">{{ backlog.error.value?.message }}</p>
+      <p v-if="backlog.isError.value" class="error-text" role="alert">
+        {{ backlog.error.value?.message }}
+      </p>
       <div v-if="backlog.isPending.value" class="text-subtlest">Loading…</div>
 
       <BacklogSection v-for="l in lists" :key="l.id" :list="l" />

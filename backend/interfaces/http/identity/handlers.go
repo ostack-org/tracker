@@ -5,6 +5,7 @@ import (
 
 	"github.com/google/uuid"
 
+	application "app/application/identity"
 	identity "app/domain/identity"
 	"app/interfaces/http/httpx"
 	"app/shared/apperr"
@@ -19,6 +20,7 @@ func (h *Guard) Routes(mux *http.ServeMux) {
 	mux.Handle("GET /v1/me", h.principal(h.me))
 	mux.Handle("POST /v1/orgs", h.session(h.createOrg))
 	mux.Handle("POST /v1/invites/accept", h.session(h.acceptInvite))
+	h.setupRoutes(mux)
 
 	const org = "/v1/orgs/{org}"
 	mux.Handle("GET "+org+"/members", h.Scoped("org:read", h.members))
@@ -37,11 +39,13 @@ func (h *Guard) register(w http.ResponseWriter, r *http.Request) error {
 		Password    string `json:"password"`
 		DisplayName string `json:"display_name"`
 		InviteToken string `json:"invite_token"`
+		LinkToken   string `json:"invite_link"`
 	}
 	if err := httpx.Read(w, r, &in); err != nil {
 		return err
 	}
-	id, err := h.svc.Register(r.Context(), in.Email, in.Password, in.DisplayName, in.InviteToken)
+	id, err := h.svc.Register(r.Context(), application.Registration{Email: in.Email, Password: in.Password,
+		DisplayName: in.DisplayName, InviteToken: in.InviteToken, LinkToken: in.LinkToken})
 	if err != nil {
 		return err
 	}

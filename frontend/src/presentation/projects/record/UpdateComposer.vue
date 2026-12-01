@@ -42,7 +42,7 @@ const feed = props.feed;
         autofocus
         placeholder="What changed, what's next, any risks?"
       />
-      <p v-if="feed.error" class="mt-2 text-sm text-danger" role="alert">{{ feed.error }}</p>
+      <p v-if="feed.error" class="mt-2 error-text" role="alert">{{ feed.error }}</p>
       <div class="mt-2 flex justify-end gap-2">
         <UiButton variant="subtle" @click="feed.writing = false">Cancel</UiButton>
         <UiButton variant="primary" :disabled="feed.busy" @click="feed.submit()"

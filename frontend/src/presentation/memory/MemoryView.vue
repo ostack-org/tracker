@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // What the team and its coding agents remember, to read, correct and forget.
-import { ChevronDown, Plus } from 'lucide-vue-next';
+import { Bot, Brain, ChevronDown, Plus, ShieldCheck } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { useSpaces } from '@/application/spaces';
 import { canEditSpace } from '@/domain/spaces';
@@ -15,6 +15,9 @@ import {
   UiPopover,
   UiSearchInput,
   UiSegmented,
+  UiWelcome,
+  UiPageHeader,
+  askToConfirm,
 } from '@/shared/ui';
 import MemoryDialog from './MemoryDialog.vue';
 import MemoryRow from './MemoryRow.vue';
@@ -57,29 +60,63 @@ const where = computed({
 });
 const whereLabel = computed(() => scopeOptions.value.find((o) => o.key === where.value)?.label);
 
+// Nothing kept yet and nothing narrowing the list: the page explains itself.
+// Proposals stay one click away, since agents may propose before anyone keeps.
+const empty = computed(() => {
+  const f = filter.value;
+  const unfiltered = !f.q && !f.space && !f.scope && !f.tier && !f.state;
+  return unfiltered && memories.data.value?.length === 0;
+});
+const welcome = [
+  { icon: Brain, text: 'Core memory starts every agent session; the rest is found by search' },
+  { icon: Bot, text: 'Agents propose what they learn, and a member approves it' },
+  { icon: ShieldCheck, text: 'It follows space visibility, and secrets are kept out' },
+];
+
 async function submit(d: MemoryDraft) {
   const target = editing.value;
   const ok = target === 'new' ? await editor.create(d) : target && (await editor.save(target, d));
   if (ok) editing.value = null;
 }
-function forget(m: Memory) {
+async function forget(m: Memory) {
   if (m.state === 'candidate') editor.forget(m);
-  else if (confirm(`Forget “${m.title}”? Agents will no longer recall it.`)) editor.forget(m);
+  else if (
+    await askToConfirm({
+      title: `Forget “${m.title}”?`,
+      message: 'Agents will no longer recall it.',
+      action: 'Forget',
+      danger: true,
+    })
+  )
+    editor.forget(m);
 }
 </script>
 
 <template>
-  <div class="flex h-full flex-col px-6 py-6 max-sm:px-4">
-    <div class="mb-1 flex items-center gap-3">
-      <h1 class="text-2xl font-medium text-text">Memory</h1>
-      <UiButton variant="primary" class="ml-auto" @click="editing = 'new'"
-        ><Plus :size="16" /> Remember</UiButton
-      >
-    </div>
-    <p class="mb-5 max-w-2xl text-sm text-subtle">
-      Decisions, conventions and lessons your coding agents recall across sessions. Core memory
-      starts every session; the rest is found by search, together with your spaces' documents.
-    </p>
+  <UiWelcome
+    v-if="empty"
+    eyebrow="Memory"
+    title="What your team knows, remembered."
+    description="Decisions, conventions and lessons your coding agents recall across sessions, so nobody explains the same thing twice."
+    :points="welcome"
+  >
+    <UiButton variant="primary" size="lg" @click="editing = 'new'"
+      ><Plus :size="18" /> Remember something</UiButton
+    >
+    <UiButton variant="subtle" size="lg" @click="filter.state = 'candidate'"
+      >Review proposals</UiButton
+    >
+  </UiWelcome>
+  <div v-else class="page flex h-full flex-col">
+    <UiPageHeader title="Memory" class="mb-5">
+      <template #actions>
+        <UiButton variant="primary" @click="editing = 'new'"><Plus :size="16" /> Remember</UiButton>
+      </template>
+      <template #description>
+        Decisions, conventions and lessons your coding agents recall across sessions. Core memory
+        starts every session; the rest is found by search, together with your spaces' documents.
+      </template>
+    </UiPageHeader>
     <div class="mb-4 flex flex-wrap items-center gap-2">
       <UiSearchInput v-model="filter.q" label="Search memory" class="w-64" />
       <UiPopover :width="220">
@@ -110,7 +147,9 @@ function forget(m: Memory) {
       >{{ editor.error.value }}</UiErrorBanner
     >
     <p v-if="editor.notice.value" class="mb-3 text-sm text-subtle">{{ editor.notice.value }}</p>
-    <p v-if="memories.isError.value" class="text-danger">{{ memories.error.value?.message }}</p>
+    <p v-if="memories.isError.value" class="error-text" role="alert">
+      {{ memories.error.value?.message }}
+    </p>
     <ul v-else-if="memories.data.value?.length" class="overflow-y-auto">
       <MemoryRow
         v-for="m in memories.data.value"
@@ -123,7 +162,7 @@ function forget(m: Memory) {
         @approve="editor.approve(m)"
       />
     </ul>
-    <p v-else-if="!memories.isPending.value" class="py-10 text-center text-sm text-subtle">
+    <p v-else-if="!memories.isPending.value" class="empty">
       {{
         filter.state
           ? 'Nothing waits for review. Lessons agents propose wait here until someone approves them.'
@@ -132,17 +171,17 @@ function forget(m: Memory) {
             : 'Nothing remembered yet. Agents keep decisions here with the remember tool, or add one yourself.'
       }}
     </p>
-    <MemoryDialog
-      v-if="editing"
-      :memory="editing === 'new' ? undefined : editing"
-      :spaces="(spaces.data.value ?? []).filter(canEditSpace)"
-      :busy="editor.busy.value"
-      :error="editor.error.value"
-      @close="
-        editing = null;
-        editor.error.value = '';
-      "
-      @submit="submit"
-    />
   </div>
+  <MemoryDialog
+    v-if="editing"
+    :memory="editing === 'new' ? undefined : editing"
+    :spaces="(spaces.data.value ?? []).filter(canEditSpace)"
+    :busy="editor.busy.value"
+    :error="editor.error.value"
+    @close="
+      editing = null;
+      editor.error.value = '';
+    "
+    @submit="submit"
+  />
 </template>

@@ -1,4 +1,4 @@
-# Syncroom
+# ostack tracker
 
 Agentic-first task manager. See [documentation/development_roadmap.md](documentation/development_roadmap.md) and [documentation/database_schema.md](documentation/database_schema.md).
 
@@ -11,12 +11,21 @@ make env    # writes .env with random secrets
 make up     # Postgres, migrations, API on http://127.0.0.1:8080, web app on http://127.0.0.1:3000
 ```
 
-Open the web app, register the first user and create an organization, then set `ALLOW_REGISTRATION=false` in `.env` and run `make up` again.
+Open the web app. A new install opens on its welcome screen, which takes three steps:
+
+1. Create the admin account.
+2. Name the organization and optionally upload its logo.
+3. Make an invite link and share it with your team.
+
+Whoever reaches the welcome screen first claims the install, so finish setup before you expose it beyond localhost. Nobody needs email to join: an invite link lets anyone who opens it within 24 hours sign up as a member, and making a new link ends the old one. Admins make links under Organization settings → Members, where they can also revoke them. Leave `ALLOW_REGISTRATION=false` so that people can sign up only through an invite.
+
+`make up` keeps the database and uploaded files between runs and applies new migrations. To start over from the welcome screen, run `make reset`: it asks for confirmation, deletes the containers and their volumes (all data), and starts a fresh install.
 
 ## Develop
 
 | Command | Does |
 |:--|:--|
+| `make reset` | Delete all data and start a fresh install (asks first) |
 | `make test` | Integration tests in a throwaway Postgres |
 | `make lint` | gofmt and vet |
 | `make generate` | Regenerate `backend/infrastructure/postgres/store` from each context's `.sql` queries |
@@ -28,7 +37,7 @@ Open the web app, register the first user and create an organization, then set `
 The Go code lives in `backend/`. It is split into layers, and each layer into the same contexts: identity, spaces, issues, boards, documents, projects and agents; see [backend/ARCHITECTURE.md](backend/ARCHITECTURE.md).
 
 - `domain/`: types, rules and repository interfaces
-  - `identity`: users, sessions, organizations, invites, API tokens
+  - `identity`: users, sessions, organizations and their logos, first-run setup, invites and invite links, API tokens
   - `spaces`: spaces, members, roles and groups
   - `issues`: issues, transitions, history, comments, links, attachments and issue configuration (types, statuses, priorities, custom fields, workflows)
   - `boards`: boards, filter criteria, columns, sprints, backlog, ranking and search

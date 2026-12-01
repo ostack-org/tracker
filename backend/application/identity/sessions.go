@@ -12,13 +12,22 @@ import (
 	"app/shared/apperr"
 )
 
-// Register creates a user. With open registration off, it needs an invite for that email.
-func (s *Service) Register(ctx context.Context, email, password, name, inviteToken string) (uuid.UUID, error) {
-	email, name, err := identity.CleanRegistration(email, password, name)
+// Registration is what a new user gives. They may hold an email invite or an
+// invite link, which they accept as they register.
+type Registration struct {
+	Email, Password, DisplayName string
+	InviteToken, LinkToken       string
+}
+
+// Register creates a user. With open registration off, it needs an invite for
+// that email or a live invite link.
+func (s *Service) Register(ctx context.Context, in Registration) (uuid.UUID, error) {
+	email, name, err := identity.CleanRegistration(in.Email, in.Password, in.DisplayName)
 	if err != nil {
 		return uuid.Nil, err
 	}
-	if !s.open && inviteToken == "" {
+	password, inviteToken, linkToken := in.Password, in.InviteToken, in.LinkToken
+	if !s.open && inviteToken == "" && linkToken == "" {
 		return uuid.Nil, apperr.ErrForbidden
 	}
 	hash, err := s.passwords.Hash(password)
@@ -28,10 +37,16 @@ func (s *Service) Register(ctx context.Context, email, password, name, inviteTok
 	var id uuid.UUID
 	err = s.store.Atomic(ctx, func(repo identity.Repository) error {
 		id, err = repo.CreateUser(ctx, identity.NewUser{Kind: "human", Email: &email, DisplayName: name, PasswordHash: &hash})
-		if err != nil || inviteToken == "" {
+		if err != nil {
 			return err
 		}
-		_, err = s.acceptInvite(ctx, repo, id, email, inviteToken)
+		if linkToken != "" {
+			_, err = s.joinWithLink(ctx, repo, id, linkToken)
+			return err
+		}
+		if inviteToken != "" {
+			_, err = s.acceptInvite(ctx, repo, id, email, inviteToken)
+		}
 		return err
 	})
 	return id, err
@@ -49,12 +64,16 @@ func (s *Service) Login(ctx context.Context, email, password string) (identity.T
 	if !s.passwords.Matches(hash, password) {
 		return identity.Tokens{}, apperr.ErrUnauthorized
 	}
+	return s.startSession(ctx, u.UserID)
+}
+
+func (s *Service) startSession(ctx context.Context, user uuid.UUID) (identity.Tokens, error) {
 	refresh := s.secrets.Random()
-	session, err := s.store.CreateSession(ctx, u.UserID, s.secrets.Hash(refresh), time.Now().Add(identity.SessionTTL))
+	session, err := s.store.CreateSession(ctx, user, s.secrets.Hash(refresh), time.Now().Add(identity.SessionTTL))
 	if err != nil {
 		return identity.Tokens{}, err
 	}
-	return s.issue(u.UserID, session, refresh)
+	return s.issue(user, session, refresh)
 }
 
 // Refresh rotates the refresh token. Replaying the previous one revokes the session.

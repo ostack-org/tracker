@@ -36,7 +36,7 @@ async function save() {
 </script>
 
 <template>
-  <UiModal :title="draft.id ? 'Edit field' : 'Add field'" width="520px" @close="emit('close')">
+  <UiModal :title="draft.id ? 'Edit field' : 'Add field'" @close="emit('close')">
     <form id="field-form" class="space-y-4" @submit.prevent="save">
       <UiField label="Name"
         ><input
@@ -76,7 +76,7 @@ async function save() {
         :error="scaleError"
         @pick="pickScale"
       />
-      <p v-if="error" class="text-sm text-danger" role="alert">{{ error }}</p>
+      <p v-if="error" class="error-text" role="alert">{{ error }}</p>
     </form>
     <template #footer="{ close }">
       <UiButton variant="subtle" @click="close">Cancel</UiButton>

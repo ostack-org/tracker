@@ -2,7 +2,7 @@
 // One work type, status or priority.
 import { Pencil, Trash2 } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
-import { UiButton } from '@/shared/ui';
+import { UiButton, askToConfirm } from '@/shared/ui';
 import { levelNames } from '@/domain/issues/hierarchy';
 import { categoryLabels } from '@/domain/issues/status';
 import type { ConfigKind, IssueType, PriorityDef, StatusDef } from '@/domain/issues/types';
@@ -42,8 +42,10 @@ function save() {
   emit('done');
   if (name.value.trim()) updateRow(props.kind, props.row.id, { name: name.value.trim() });
 }
-function remove() {
-  if (confirm(`Delete “${props.row.name}”?`)) removeRow(props.kind, props.row.id);
+async function remove() {
+  const { id, name: title } = props.row;
+  if (await askToConfirm({ title: `Delete “${title}”?`, action: 'Delete', danger: true }))
+    removeRow(props.kind, id);
 }
 </script>
 
@@ -54,7 +56,7 @@ function remove() {
     <input
       v-if="renaming"
       v-model="name"
-      class="input h-7! flex-1"
+      class="input input-sm flex-1"
       autofocus
       :aria-label="`Rename ${row.name}`"
       @keydown.enter="save"
@@ -82,7 +84,7 @@ function remove() {
     <template v-if="kind === 'statuses' && category">
       <select
         v-if="mine(row)"
-        class="input h-7! w-36 text-xs"
+        class="input input-sm w-36 text-xs"
         :value="category"
         :aria-label="`${row.name} category`"
         @change="

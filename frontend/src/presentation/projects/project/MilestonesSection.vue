@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Plus } from 'lucide-vue-next';
-import { UiButton, UiSectionToggle } from '@/shared/ui';
+import { UiButton, UiSectionToggle, askToConfirm } from '@/shared/ui';
 import { useMilestones } from '@/application/projects/useMilestones';
 import type { PlanEditor } from '@/application/projects/usePlanEditor';
 import type { Milestone } from '@/domain/projects/types';
@@ -15,8 +15,15 @@ function start(m?: Milestone) {
   open.value = true;
   edit(m);
 }
-function remove(m: Milestone) {
-  if (confirm(`Delete the milestone “${m.name}”? Its work items stay in the project.`))
+async function remove(m: Milestone) {
+  if (
+    await askToConfirm({
+      title: `Delete the milestone “${m.name}”?`,
+      message: 'Its work items stay in the project.',
+      action: 'Delete',
+      danger: true,
+    })
+  )
     model.remove(m.id);
 }
 </script>

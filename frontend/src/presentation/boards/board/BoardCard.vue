@@ -31,7 +31,7 @@ const chips = computed(() =>
 
 <template>
   <div
-    class="group cursor-pointer rounded-xl border border-border bg-card px-3 pb-3 pt-2.5 transition hover:border-border-bold hover:bg-card-hover"
+    class="group cursor-pointer rounded-lg border border-border bg-card px-3 pb-3 pt-2.5 transition hover:border-border-bold hover:bg-card-hover"
   >
     <div class="mb-1.5 flex items-center gap-1.5">
       <TypeIcon :type="card.type" />
@@ -45,7 +45,7 @@ const chips = computed(() =>
       <UiAvatar :person="card.assignee" :size="20" />
     </div>
     <div
-      class="line-clamp-3 break-words text-[13px] font-medium leading-5"
+      class="line-clamp-3 break-words text-compact font-medium leading-5"
       :class="card.status.category === 'done' ? 'text-subtle' : 'text-text'"
     >
       {{ card.title }}

@@ -3,11 +3,14 @@
 // `canClose` may keep it open, say to ask about unsaved changes first.
 import { useEnterLeave } from './useEnterLeave';
 
-const props = defineProps<{ title: string; canClose?: () => boolean }>();
+const props = defineProps<{
+  title: string;
+  canClose?: () => boolean | Promise<boolean>;
+}>();
 const emit = defineEmits<{ close: [] }>();
 const { shown, close: leave } = useEnterLeave();
-const close = () => {
-  if (!props.canClose || props.canClose()) leave();
+const close = async () => {
+  if (!props.canClose || (await props.canClose())) leave();
 };
 defineExpose({ close });
 </script>
@@ -21,7 +24,7 @@ defineExpose({ close });
         role="dialog"
         aria-modal="true"
         :aria-label="title"
-        @keydown.esc="close"
+        @keydown.esc.prevent="close"
       >
         <slot :close="close" />
       </div>

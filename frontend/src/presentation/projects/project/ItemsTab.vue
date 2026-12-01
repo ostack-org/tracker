@@ -22,13 +22,11 @@ const openIds = computed(() => [props.project.id]);
   <form v-if="canWrite" class="mb-3 flex flex-wrap gap-2" @submit.prevent="add">
     <input
       v-model="key"
-      class="input h-8! w-56 uppercase"
+      class="input w-56 uppercase"
       placeholder="Add work item by key, e.g. PAY-12"
       aria-label="Work item key"
     />
-    <UiButton type="submit" size="sm" class="h-8!" :disabled="!key.trim()"
-      ><Plus :size="14" /> Add</UiButton
-    >
+    <UiButton type="submit" :disabled="!key.trim()"><Plus :size="14" /> Add</UiButton>
     <span class="self-center text-xs text-subtlest"
       >Child work items come along. You can also set the project from any work item.</span
     >

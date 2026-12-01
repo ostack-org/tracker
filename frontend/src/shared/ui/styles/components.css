@@ -4,8 +4,48 @@
     @apply inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md bg-neutral px-3 text-sm font-medium whitespace-nowrap text-subtle
       transition-colors hover:bg-neutral-hover active:bg-pressed disabled:cursor-not-allowed disabled:opacity-50;
   }
+  /*
+   * Primary: aurora violet. On hover it shifts gently towards green around the
+   * pointer (UiButton passes its position as --x and --y).
+   */
   .btn-primary {
-    @apply bg-brand text-on-brand shadow-[0_1px_0_#ffffff26_inset,0_1px_2px_#0000001f] hover:bg-brand-hover active:bg-brand;
+    @apply relative isolate overflow-hidden text-on-brand shadow-[var(--shadow-button)];
+    background: linear-gradient(
+      135deg,
+      color-mix(in oklab, var(--brand) 82%, var(--c-pink)),
+      var(--brand) 55%,
+      color-mix(in oklab, var(--brand) 78%, var(--c-blue))
+    );
+  }
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    inset: -40%;
+    z-index: -1;
+    /* Green muted into the violet, so the button shifts colour rather than glows. */
+    background: radial-gradient(
+      circle at var(--x, 50%) var(--y, 50%),
+      color-mix(in oklab, var(--brand-2) 45%, var(--brand)),
+      color-mix(in oklab, var(--brand-2) 20%, transparent) 35%,
+      transparent 60%
+    );
+    filter: blur(6px);
+    opacity: 0;
+    transform: scale(0.85);
+    transform-origin: var(--x, 50%) var(--y, 50%);
+    transition:
+      opacity 0.6s ease,
+      transform 0.8s ease;
+    pointer-events: none;
+  }
+  .btn-primary:not(:disabled):hover::before {
+    opacity: 1;
+    transform: scale(1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn-primary::before {
+      transition: none;
+    }
   }
   .btn-subtle {
     @apply bg-transparent hover:bg-hover;
@@ -15,6 +55,9 @@
   }
   .btn-sm {
     @apply h-6 px-2 text-xs;
+  }
+  .btn-lg {
+    @apply h-10 gap-2 px-5;
   }
   .btn-compact {
     @apply size-7 min-h-0 px-0;
@@ -36,6 +79,13 @@
     @apply h-8 w-full rounded-md border border-border-input bg-input px-2 text-sm text-text outline-none placeholder:text-subtlest
       hover:bg-[var(--input-hover)];
   }
+  /* Input sizes match the button sizes beside them. */
+  .input-sm {
+    @apply h-7;
+  }
+  .input-lg {
+    @apply h-10;
+  }
   textarea.input {
     @apply h-auto py-1.5;
   }
@@ -45,8 +95,50 @@
   .lozenge {
     @apply inline-flex h-5 max-w-full items-center gap-1 rounded-full px-2 text-xs leading-5 font-medium whitespace-nowrap;
   }
-  .heading {
-    @apply text-text font-semibold;
+  /*
+   * Headings, from the top down: one page title per page (dialog titles match),
+   * sections within it, groups within a section, and the small uppercase label.
+   */
+  .page-title {
+    @apply text-xl font-semibold text-text;
+  }
+  .section-title {
+    @apply text-base font-semibold text-text;
+  }
+  .group-title {
+    @apply text-sm font-semibold text-text;
+  }
+  .eyebrow {
+    @apply text-xs font-semibold tracking-wider text-subtle uppercase;
+  }
+  /* The serif headline of onboarding and welcome screens only. */
+  .display-title {
+    @apply font-display text-[2.25rem] leading-[1.08] tracking-tight text-pretty text-text max-sm:text-[1.75rem];
+    font-variation-settings:
+      'opsz' 96,
+      'SOFT' 50;
+  }
+  /* A page's outer spacing. */
+  .page {
+    @apply px-6 py-6 max-sm:px-4;
+  }
+  /* A bordered box of related content; card-link when the whole card opens something. */
+  .card {
+    @apply rounded-lg border border-border bg-raised p-4 shadow-raised;
+  }
+  .card-link {
+    @apply transition hover:bg-raised-hover;
+  }
+  /* What a list or table says when there is nothing in it. */
+  .empty {
+    @apply px-3 py-10 text-center text-sm text-subtle;
+  }
+  .error-text {
+    @apply text-sm text-danger;
+  }
+  /* A name in a table row that opens it. */
+  .row-link {
+    @apply cursor-pointer font-medium text-text hover:underline;
   }
   .link {
     @apply cursor-pointer text-link hover:underline;
@@ -68,11 +160,11 @@
   }
   /* Work item keys are set in mono so they read as identifiers. */
   .key {
-    @apply font-mono text-[11px] font-medium tracking-tight whitespace-nowrap;
+    @apply font-mono text-micro font-medium tracking-tight whitespace-nowrap;
   }
   /* Small outlined metadata chip (priority, dates) on cards. */
   .chip {
-    @apply inline-flex h-5 items-center gap-1 rounded-md border border-border px-1.5 text-[11px] font-medium text-subtle;
+    @apply inline-flex h-5 items-center gap-1 rounded-md border border-border px-1.5 text-micro font-medium text-subtle;
   }
   /* Pill tabs: page navigation and section switches. */
   .pill-tab {

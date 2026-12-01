@@ -1,14 +1,28 @@
 package issues
 
-import "slices"
+import (
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/google/uuid"
+
+	"app/shared/apperr"
+)
 
 // LayoutKeys are the built-in fields a layout can order or hide. Title,
 // description, status and assignee are always shown.
 var LayoutKeys = []string{"priority", "parent", "labels", "reporter"}
 
+// RequirableKeys are the built-in fields a layout can make required. Priority
+// and reporter always get a default, and a top-level item has no parent, so
+// only labels and custom fields can be.
+var RequirableKeys = []string{"labels"}
+
 type LayoutItem struct {
-	Key    string `json:"key"` // a LayoutKeys entry or a custom field id
-	Hidden bool   `json:"hidden"`
+	Key      string `json:"key"` // a LayoutKeys entry or a custom field id
+	Hidden   bool   `json:"hidden"`
+	Required bool   `json:"required"` // a new work item must fill it
 }
 
 type Layout struct {
@@ -37,4 +51,56 @@ func EffectiveLayout(stored []LayoutItem, fields []Field) []LayoutItem {
 		}
 	}
 	return out
+}
+
+// CheckLayout refuses a required field that can't be required or is hidden,
+// since nobody could fill it in.
+func CheckLayout(items []LayoutItem) error {
+	for _, it := range items {
+		if !it.Required {
+			continue
+		}
+		if _, err := uuid.Parse(it.Key); err != nil && !slices.Contains(RequirableKeys, it.Key) {
+			return apperr.InvalidError(it.Key + " can't be required")
+		}
+		if it.Hidden {
+			return apperr.InvalidError("a hidden field can't be required")
+		}
+	}
+	return nil
+}
+
+// MissingRequired refuses a new work item that leaves required fields empty,
+// naming all of them at once. filled holds the custom fields given a value.
+// Sub-tasks (level below zero) are quick steps of a parent and need none.
+func MissingRequired(items []LayoutItem, fields []Field, level int, labels []string, filled map[uuid.UUID]bool) error {
+	if level < 0 {
+		return nil
+	}
+	var missing []string
+	for _, it := range items {
+		if !it.Required || it.Hidden {
+			continue
+		}
+		if it.Key == "labels" {
+			if len(labels) == 0 {
+				missing = append(missing, "labels")
+			}
+			continue
+		}
+		id, err := uuid.Parse(it.Key)
+		if err != nil || filled[id] {
+			continue
+		}
+		if i := slices.IndexFunc(fields, func(f Field) bool { return f.ID == id }); i >= 0 {
+			missing = append(missing, strconv.Quote(fields[i].Name))
+		}
+	}
+	switch len(missing) {
+	case 0:
+		return nil
+	case 1:
+		return apperr.InvalidError(missing[0] + " is required")
+	}
+	return apperr.InvalidError(strings.Join(missing[:len(missing)-1], ", ") + " and " + missing[len(missing)-1] + " are required")
 }

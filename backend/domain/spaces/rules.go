@@ -103,6 +103,19 @@ func (in Changes) Prepare() (Changes, error) {
 	return in, nil
 }
 
+// Roles are the fixed space roles, strongest first: an Administrator manages
+// settings, access and members, a Member creates and edits work, a Viewer
+// views and comments. A user or group holds one role in a space.
+var Roles = []string{"Administrator", "Member", "Viewer"}
+
+// CheckRole refuses a name that is not one of Roles.
+func CheckRole(role string) error {
+	if !slices.Contains(Roles, role) {
+		return apperr.InvalidError("role must be Administrator, Member or Viewer")
+	}
+	return nil
+}
+
 // NewMember grants a role to exactly one user or group.
 type NewMember struct {
 	Role    string     `json:"role"`
@@ -114,7 +127,7 @@ func (in NewMember) Check() error {
 	if (in.UserID == nil) == (in.GroupID == nil) {
 		return apperr.InvalidError("give exactly one of user_id or group_id")
 	}
-	return nil
+	return CheckRole(in.Role)
 }
 
 func CleanGroupName(name string) (string, error) {

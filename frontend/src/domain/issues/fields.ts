@@ -34,6 +34,11 @@ export function visibleDetails(
 }
 export const isShown = (layout: Layout | undefined, key: string) =>
   !layout?.items.some((it) => it.key === key && it.hidden);
+/** Built-in fields a layout can make required; custom fields always can be. */
+export const requirableKeys = ['labels'];
+export const canRequire = (key: string) => requirableKeys.includes(key) || !(key in layoutKeys);
+export const isRequired = (layout: Layout | undefined, key: string) =>
+  !!layout?.items.some((it) => it.key === key && it.required && !it.hidden);
 export const visibleCustomFields = (layout: Layout | undefined) =>
   visibleDetails(layout).flatMap((d) => (d.field ? [d.field] : []));
 

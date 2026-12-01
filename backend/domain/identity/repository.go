@@ -27,6 +27,8 @@ type Users interface {
 // Organizations stores organizations, their members, invites and agents.
 type Organizations interface {
 	CreateOrganization(ctx context.Context, subdomain, name string) (uuid.UUID, error)
+	// RenameOrganization returns apperr.ErrNotFound when there is no such organization.
+	RenameOrganization(ctx context.Context, org uuid.UUID, name string) error
 	Organizations(ctx context.Context, user uuid.UUID) ([]Organization, error)
 	AddMember(ctx context.Context, org, user uuid.UUID, role string) error
 	Membership(ctx context.Context, subdomain string, user uuid.UUID) (org uuid.UUID, role string, err error)
@@ -50,8 +52,37 @@ type APITokens interface {
 	RevokeAPIToken(ctx context.Context, m Member, token uuid.UUID) (bool, error)
 }
 
+// Installation guards an install's first-run setup.
+type Installation interface {
+	// LockSetup holds until the transaction ends, so only one setup runs.
+	LockSetup(ctx context.Context) error
+	HasOrganization(ctx context.Context) (bool, error)
+}
+
+// InviteLinks stores shareable invite links by the hash of their token.
+type InviteLinks interface {
+	// RevokeInviteLinks ends the organization's live link, if any.
+	RevokeInviteLinks(ctx context.Context, org uuid.UUID) error
+	CreateInviteLink(context.Context, NewInviteLink) error
+	// LiveInviteLink returns the organization's unexpired link, or apperr.ErrNotFound.
+	LiveInviteLink(ctx context.Context, org uuid.UUID) (InviteLink, error)
+	// OpenInviteLink returns where a live link leads, or apperr.ErrNotFound.
+	OpenInviteLink(ctx context.Context, tokenHash string) (OpenLink, error)
+}
+
+// Logos stores organizations' logos.
+type Logos interface {
+	SetLogo(ctx context.Context, org uuid.UUID, logo Logo) error
+	DeleteLogo(ctx context.Context, org uuid.UUID) error
+	// Logo returns the logo with that SHA-256, or apperr.ErrNotFound.
+	Logo(ctx context.Context, sha256 string) (Logo, error)
+}
+
 type Repository interface {
 	Users
 	Organizations
 	APITokens
+	Installation
+	InviteLinks
+	Logos
 }

@@ -18,7 +18,7 @@ const scopes: MemoryScope[] = ['organization', 'space', 'user'];
 </script>
 
 <template>
-  <UiModal :title="memory ? 'Edit memory' : 'Remember'" width="620px" @close="emit('close')">
+  <UiModal :title="memory ? 'Edit memory' : 'Remember'" @close="emit('close')">
     <form id="memory-form" class="space-y-4" @submit.prevent="emit('submit', form)">
       <UiField label="Title" required
         ><input
@@ -68,7 +68,7 @@ const scopes: MemoryScope[] = ['organization', 'space', 'user'];
       >
         <input v-model="form.sources" class="input" placeholder="PAY-12, PAY-15" />
       </UiField>
-      <p v-if="error" class="text-sm text-danger" role="alert">{{ error }}</p>
+      <p v-if="error" class="error-text" role="alert">{{ error }}</p>
     </form>
     <template #footer="{ close }">
       <UiButton variant="subtle" @click="close">Cancel</UiButton>

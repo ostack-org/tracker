@@ -21,7 +21,7 @@ const empty = computed(() => (tab.value === 'comments' ? 'No comments yet.' : 'N
 
 <template>
   <div>
-    <h3 class="mb-2 font-semibold text-text">Activity</h3>
+    <h3 class="group-title mb-2">Activity</h3>
     <div class="mb-4 flex gap-1" role="tablist">
       <UiButton
         v-for="t in tabs"

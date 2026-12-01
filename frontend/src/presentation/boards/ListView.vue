@@ -34,7 +34,9 @@ const newIssue = ref(false);
         ><Plus :size="16" :stroke-width="2.5" /> Create</UiButton
       >
     </div>
-    <p v-if="issues.isError.value" class="px-6 text-danger">{{ issues.error.value?.message }}</p>
+    <p v-if="issues.isError.value" class="px-6 error-text" role="alert">
+      {{ issues.error.value?.message }}
+    </p>
     <div class="min-h-0 flex-1 overflow-auto px-6 pb-6 max-sm:px-4">
       <IssueTable
         :cards="visible"

@@ -40,9 +40,9 @@ func TestSpaces(t *testing.T) {
 		return c.do(200, "GET", base+"/pay", token, nil)["permission"].(string)
 	}
 
-	// Private: outsiders see only name, key and lead.
+	// Private: outsiders see only name, key, lead and that they are no member.
 	stub := c.do(200, "GET", base+"/PAY", bob, nil)
-	if len(stub) != 4 || stub["name"] != "Payments" || stub["permission"] != "none" || stub["lead"] == nil {
+	if len(stub) != 5 || stub["member"] != false || stub["name"] != "Payments" || stub["permission"] != "none" || stub["lead"] == nil {
 		t.Fatalf("outsider sees %v", stub)
 	}
 	if l := c.do(200, "GET", base, bob, nil)["spaces"].([]any); len(l) != 1 || l[0].(obj)["description"] != nil {
@@ -62,9 +62,19 @@ func TestSpaces(t *testing.T) {
 	c.do(400, "POST", base+"/PAY/members", alice, obj{"role": "Viewer", "user_id": "00000000-0000-0000-0000-000000000001"})
 	viewer := c.do(201, "POST", base+"/PAY/members", alice, obj{"role": "Viewer", "user_id": bobID})["id"].(string)
 	c.do(409, "POST", base+"/PAY/members", alice, obj{"role": "Viewer", "user_id": bobID})
+	c.do(409, "POST", base+"/PAY/members", alice, obj{"role": "Member", "user_id": bobID})
 	if perm(bob) != "view" {
 		t.Fatal("viewer")
 	}
+	// One role per member, changed in place.
+	c.do(403, "PATCH", base+"/PAY/members/"+viewer, bob, obj{"role": "Administrator"})
+	c.do(400, "PATCH", base+"/PAY/members/"+viewer, alice, obj{"role": "Boss"})
+	c.do(404, "PATCH", base+"/PAY/members/00000000-0000-0000-0000-000000000001", alice, obj{"role": "Member"})
+	c.do(204, "PATCH", base+"/PAY/members/"+viewer, alice, obj{"role": "Member"})
+	if perm(bob) != "edit" {
+		t.Fatal("role change")
+	}
+	c.do(204, "PATCH", base+"/PAY/members/"+viewer, alice, obj{"role": "Viewer"})
 	c.do(403, "PATCH", base+"/PAY", bob, obj{"name": "Mine"})
 	c.do(403, "POST", "/v1/orgs/acme/groups", alice, obj{"name": "devs"})
 	group := c.do(201, "POST", "/v1/orgs/acme/groups", owner, obj{"name": "devs"})["id"].(string)
@@ -96,6 +106,19 @@ func TestSpaces(t *testing.T) {
 	if perm(carol) != "view" || perm(gus) != "none" || perm(bob) != "edit" {
 		t.Fatal("limited (bob is now lead)")
 	}
+	// Joining a limited space by yourself makes you a Viewer, never more.
+	if got := c.do(200, "GET", base+"/PAY", carol, nil); got["member"] != false {
+		t.Fatalf("carol is no member yet: %v", got)
+	}
+	if got := c.do(200, "POST", base+"/PAY/join", carol, nil); got["member"] != true || got["permission"] != "view" {
+		t.Fatalf("join limited: %v", got)
+	}
+	c.do(409, "POST", base+"/PAY/join", carol, nil)
+	c.do(403, "POST", base+"/PAY/join", gus, nil)
+	if got := c.do(200, "POST", base+"/PAY/leave", carol, nil); got["member"] != false {
+		t.Fatalf("leave: %v", got)
+	}
+	c.do(409, "POST", base+"/PAY/leave", carol, nil)
 	c.do(400, "PATCH", base+"/PAY", alice, obj{"access": "public"})
 	c.do(400, "PATCH", base+"/PAY", alice, obj{"lead_user_id": "00000000-0000-0000-0000-000000000001"})
 
@@ -106,6 +129,7 @@ func TestSpaces(t *testing.T) {
 	if perm(bob) != "none" {
 		t.Fatal("removed member")
 	}
+	c.do(403, "POST", base+"/PAY/join", bob, nil)
 
 	// Archived spaces are hidden by default and read-only until restored.
 	c.do(204, "POST", base+"/PAY/archive", alice, nil)

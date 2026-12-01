@@ -10,7 +10,7 @@ const emit = defineEmits<{ newDoc: []; newGroup: [] }>();
   <div class="grid h-full place-items-center p-6">
     <div class="max-w-sm text-center">
       <FileText :size="32" class="mx-auto mb-3 text-subtlest" :stroke-width="1.5" />
-      <h2 class="mb-1 text-base font-semibold text-text">Write it down</h2>
+      <h2 class="section-title mb-1">Write it down</h2>
       <p class="mb-4 text-sm text-subtle">
         Specs, plans and notes for this space, in markdown. Group them however you like.
       </p>

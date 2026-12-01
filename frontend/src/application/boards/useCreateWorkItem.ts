@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { computed, ref, watch } from 'vue';
 import { useMembers, useSession } from '@/application/identity';
 import {
+  isRequired,
   isShown,
   isParentLevel,
   splitLabels,
@@ -84,6 +85,8 @@ export function useCreateWorkItem(
     () =>
       config.data.value?.issue_types.find((t) => t.name === form.value.type)?.hierarchy_level ?? 0,
   );
+  // Sub-tasks are quick steps of a parent and need no required fields.
+  const required = (key: string) => level.value >= 0 && isRequired(layout.data.value, key);
   // Parents: epics for standard work, standard work for sub-tasks.
   const candidates = useSearch(
     org,
@@ -140,6 +143,7 @@ export function useCreateWorkItem(
     config,
     form,
     shown,
+    required,
     customFields,
     level,
     parentOptions,

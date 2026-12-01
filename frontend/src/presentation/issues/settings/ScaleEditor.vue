@@ -35,7 +35,7 @@ const emit = defineEmits<{ pick: [scale: string] }>();
       >
         <input
           v-model="o.name"
-          class="input h-7!"
+          class="input input-sm"
           maxlength="60"
           :aria-label="`Step ${n + 1} label`"
         />
@@ -43,7 +43,7 @@ const emit = defineEmits<{ pick: [scale: string] }>();
           v-model.number="o.value"
           type="number"
           step="any"
-          class="input h-7!"
+          class="input input-sm"
           :aria-label="`Step ${n + 1} value`"
         />
         <UiButton
@@ -80,6 +80,6 @@ const emit = defineEmits<{ pick: [scale: string] }>();
         Values that aren’t on the new scale are cleared.</template
       >
     </p>
-    <p v-if="error" class="mt-1 text-sm text-danger">{{ error }}</p>
+    <p v-if="error" class="mt-1 error-text" role="alert">{{ error }}</p>
   </div>
 </template>

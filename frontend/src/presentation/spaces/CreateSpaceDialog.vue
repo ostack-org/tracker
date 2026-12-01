@@ -41,7 +41,9 @@ const { form, keyTouched, create } = useCreateSpace(
           <option value="private">Private: only members</option>
         </select>
       </UiField>
-      <p v-if="create.error.value" class="text-sm text-danger">{{ create.error.value.message }}</p>
+      <p v-if="create.error.value" class="error-text" role="alert">
+        {{ create.error.value.message }}
+      </p>
     </form>
     <template #footer="{ close }">
       <UiButton variant="subtle" @click="close">Cancel</UiButton>

@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { PanelLeft } from 'lucide-vue-next';
-import { LogoMark, UiButton } from '@/shared/ui';
+import { UiButton } from '@/shared/ui';
+import { OrgLogo } from '@/presentation/identity';
 import GlobalSearch from './GlobalSearch.vue';
 import ProfileMenu from './ProfileMenu.vue';
 import SettingsMenu from './SettingsMenu.vue';
 
-defineProps<{ org: string; orgName: string }>();
+defineProps<{ org: string; orgName: string; orgLogo?: string | null }>();
 const emit = defineEmits<{ toggleSidebar: [] }>();
 </script>
 
@@ -19,9 +20,10 @@ const emit = defineEmits<{ toggleSidebar: [] }>();
         :to="`/${org}`"
         class="flex min-w-0 items-center gap-2 rounded-md px-1.5 py-1 hover:bg-hover"
       >
-        <LogoMark :size="24" /><span class="truncate text-[15px] font-semibold text-text">{{
-          orgName
-        }}</span>
+        <OrgLogo :logo="orgLogo" :size="24" /><span
+          class="truncate text-lead font-semibold text-text"
+          >{{ orgName }}</span
+        >
       </RouterLink>
     </div>
 

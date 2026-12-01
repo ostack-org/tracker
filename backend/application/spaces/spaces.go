@@ -2,7 +2,7 @@ package spaces
 
 import (
 	"context"
-	"errors"
+	"strings"
 
 	"github.com/google/uuid"
 
@@ -16,7 +16,7 @@ func (s *Service) List(ctx context.Context, m identity.Member, archived bool) ([
 	err := s.store.InTenant(ctx, m, func(repo spaces.Repository) error {
 		records, err := repo.List(ctx, archived)
 		for _, r := range records {
-			out = append(out, r.View(r.LevelFor(m)))
+			out = append(out, r.View(m, r.LevelFor(m)))
 		}
 		return err
 	})
@@ -26,7 +26,7 @@ func (s *Service) List(ctx context.Context, m identity.Member, archived bool) ([
 // view reads a space as m sees it, requiring at least need.
 func view(ctx context.Context, repo spaces.Repository, m identity.Member, key string, need spaces.Level) (spaces.Space, error) {
 	r, l, err := spaces.Load(ctx, repo, m, key, need)
-	return r.View(l), err
+	return r.View(m, l), err
 }
 
 func (s *Service) Get(ctx context.Context, m identity.Member, key string) (spaces.Space, error) {
@@ -130,9 +130,6 @@ func (s *Service) AddMember(ctx context.Context, m identity.Member, key string, 
 			return err
 		}
 		role, err := repo.Role(ctx, r.ID, in.Role)
-		if errors.Is(err, apperr.ErrNotFound) {
-			return apperr.InvalidError("role must be Administrator, Member or Viewer")
-		}
 		if err != nil {
 			return err
 		}
@@ -140,6 +137,25 @@ func (s *Service) AddMember(ctx context.Context, m identity.Member, key string, 
 		return err
 	})
 	return id, err
+}
+
+// SetMemberRole gives a member another of the fixed roles.
+func (s *Service) SetMemberRole(ctx context.Context, m identity.Member, key string, id uuid.UUID, role string) error {
+	if err := spaces.CheckRole(role); err != nil {
+		return err
+	}
+	return s.store.InTenant(ctx, m, func(repo spaces.Repository) error {
+		r, _, err := spaces.LoadWritable(ctx, repo, m, key, spaces.Admin)
+		if err != nil {
+			return err
+		}
+		roleID, err := repo.Role(ctx, r.ID, role)
+		if err != nil {
+			return err
+		}
+		found, err := repo.SetMemberRole(ctx, r.ID, id, roleID)
+		return found404(found, err)
+	})
 }
 
 func (s *Service) RemoveMember(ctx context.Context, m identity.Member, key string, id uuid.UUID) error {
@@ -151,6 +167,53 @@ func (s *Service) RemoveMember(ctx context.Context, m identity.Member, key strin
 		found, err := repo.RemoveMember(ctx, r.ID, id)
 		return found404(found, err)
 	})
+}
+
+// Join adds m to an open or limited space with the role spaces.JoinRole gives.
+func (s *Service) Join(ctx context.Context, m identity.Member, key string) (spaces.Space, error) {
+	var out spaces.Space
+	err := s.store.InTenant(ctx, m, func(repo spaces.Repository) error {
+		r, err := repo.Find(ctx, strings.ToUpper(key))
+		if err != nil {
+			return err
+		}
+		name, err := r.JoinRole(m)
+		if err != nil {
+			return err
+		}
+		role, err := repo.Role(ctx, r.ID, name)
+		if err != nil {
+			return err
+		}
+		if _, err := repo.AddMember(ctx, r.ID, role, &m.UserID, nil); err != nil {
+			return err
+		}
+		out, err = view(ctx, repo, m, r.Key, spaces.None)
+		return err
+	})
+	return out, err
+}
+
+// Leave takes away m's own role in the space. A role held through a group
+// stays until an admin removes the group or m leaves it.
+func (s *Service) Leave(ctx context.Context, m identity.Member, key string) (spaces.Space, error) {
+	var out spaces.Space
+	err := s.store.InTenant(ctx, m, func(repo spaces.Repository) error {
+		r, _, err := spaces.Load(ctx, repo, m, key, spaces.None)
+		if err != nil {
+			return err
+		}
+		left, err := repo.RemoveUser(ctx, r.ID, m.UserID)
+		if err != nil {
+			return err
+		}
+		if !left {
+			return apperr.ConflictError("you hold no role of your own in this space")
+		}
+		out, err = view(ctx, repo, m, r.Key, spaces.None)
+		return err
+	})
+	return out, err
 }
 
 // found404 turns "nothing was there" into apperr.ErrNotFound.

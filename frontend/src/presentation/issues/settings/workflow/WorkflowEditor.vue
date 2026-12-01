@@ -3,7 +3,7 @@
 // the lines between them, and a panel for whatever is selected.
 import { ArrowLeft, ChevronLeft } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
-import { UiButton, UiErrorBanner, UiFullscreenDialog, type Tone } from '@/shared/ui';
+import { UiButton, UiErrorBanner, UiFullscreenDialog, type Tone, askToConfirm } from '@/shared/ui';
 import { statusTone } from '@/domain/issues/status';
 import type { Category } from '@/domain/issues/types';
 import type { WorkflowDraft, WorkflowStatus } from '@/domain/issues/workflows';
@@ -65,8 +65,15 @@ async function create(name: string, category: Category) {
 }
 
 const dialog = ref<InstanceType<typeof UiFullscreenDialog>>();
-const canClose = () =>
-  props.readonly || !editor.dirty.value || confirm('Discard your changes to this workflow?');
+const canClose = async () =>
+  props.readonly ||
+  !editor.dirty.value ||
+  (await askToConfirm({
+    title: 'Discard your changes?',
+    message: 'Your changes to this workflow will be lost.',
+    action: 'Discard',
+    danger: true,
+  }));
 const saving = ref(false);
 async function save() {
   saving.value = true;

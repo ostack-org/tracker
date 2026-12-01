@@ -1,10 +1,20 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { LogoMark, UiButton, UiField } from '@/shared/ui';
+import { Bot, Brain, KanbanSquare } from 'lucide-vue-next';
+import { UiButton, UiField, UiOnboarding } from '@/shared/ui';
 import { ApiError, errorMessage } from '@/shared/domain/errors';
 import { useSession } from '@/application/identity/session';
 
+const pitch = {
+  title: 'Welcome back.',
+  about: 'Your team and its coding agents pick up where they left off.',
+  points: [
+    { icon: KanbanSquare, text: 'Spaces, boards, sprints and projects' },
+    { icon: Bot, text: 'Agents take issues and report progress over MCP' },
+    { icon: Brain, text: 'Decisions and lessons remembered across sessions' },
+  ],
+};
 const session = useSession();
 const router = useRouter();
 const route = useRoute();
@@ -37,26 +47,18 @@ async function submit() {
 </script>
 
 <template>
-  <div class="flex min-h-full items-center justify-center bg-sunken p-4">
-    <form
-      class="w-full max-w-[400px] rounded-md bg-overlay px-10 py-8 shadow-overlay max-sm:px-6"
-      @submit.prevent="submit"
-    >
-      <div class="mb-6 flex flex-col items-center gap-3 text-center">
-        <LogoMark :size="40" />
-        <h1 class="text-base font-semibold text-text">
-          {{ mode === 'login' ? 'Log in to continue' : 'Sign up to continue' }}
-        </h1>
-      </div>
+  <UiOnboarding :pitch="pitch">
+    <form @submit.prevent="submit">
+      <h1 class="page-title mb-5">{{ mode === 'login' ? 'Log in' : 'Create your account' }}</h1>
       <div class="space-y-4">
         <UiField v-if="mode === 'register'" label="Full name"
-          ><input v-model="name" class="input h-10" required autocomplete="name"
+          ><input v-model="name" class="input input-lg" required autocomplete="name"
         /></UiField>
         <UiField label="Email"
           ><input
             v-model="email"
             type="email"
-            class="input h-10"
+            class="input input-lg"
             required
             autocomplete="email"
             autofocus
@@ -66,19 +68,19 @@ async function submit() {
           <input
             v-model="password"
             type="password"
-            class="input h-10"
+            class="input input-lg"
             required
             :minlength="mode === 'register' ? 12 : undefined"
             :autocomplete="mode === 'login' ? 'current-password' : 'new-password'"
             placeholder="Enter password"
           />
         </UiField>
-        <p v-if="error" class="text-sm text-danger">{{ error }}</p>
-        <UiButton type="submit" variant="primary" class="h-10 w-full" :disabled="busy">{{
+        <p v-if="error" class="error-text" role="alert">{{ error }}</p>
+        <UiButton type="submit" variant="primary" size="lg" class="w-full" :disabled="busy">{{
           mode === 'login' ? 'Log in' : 'Sign up'
         }}</UiButton>
       </div>
-      <div class="mt-6 border-t border-border pt-4 text-center text-sm">
+      <div class="mt-6 border-t border-border pt-4 text-sm">
         <button v-if="mode === 'login'" type="button" class="link" @click="mode = 'register'">
           Create an account
         </button>
@@ -87,5 +89,5 @@ async function submit() {
         </button>
       </div>
     </form>
-  </div>
+  </UiOnboarding>
 </template>

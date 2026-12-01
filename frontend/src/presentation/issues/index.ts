@@ -10,3 +10,4 @@ export { default as FilterBar } from './lists/FilterBar.vue';
 export { default as IssueTable } from './lists/IssueTable.vue';
 export { default as IssueDialog } from './dialog/IssueDialog.vue';
 export type { ItemSlotProps, PlanningSlotProps } from './dialog/context';
+export { default as WorkSettings } from './settings/SettingsView.vue';

@@ -50,3 +50,29 @@
     transition-duration: 1ms !important;
   }
 }
+
+/* Onboarding's pitch fades in line by line; it leaves all at once. */
+.pitch-enter-active .pitch-line {
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s ease,
+    filter 0.7s ease;
+  transition-delay: calc(var(--i, 0) * 150ms + 100ms);
+}
+.pitch-enter-from .pitch-line {
+  opacity: 0;
+  transform: translateY(10px);
+  filter: blur(4px);
+}
+.pitch-leave-active {
+  transition: opacity 0.3s ease;
+}
+.pitch-leave-to {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pitch-enter-active .pitch-line,
+  .pitch-leave-active {
+    transition: none;
+  }
+}

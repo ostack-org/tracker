@@ -83,6 +83,16 @@ func (r Repository) AddMember(ctx context.Context, space, role uuid.UUID, user, 
 	return r.q.AddSpaceMember(ctx, store.AddSpaceMemberParams{SpaceID: space, RoleID: role, UserID: user, GroupID: group})
 }
 
+func (r Repository) SetMemberRole(ctx context.Context, space, member, role uuid.UUID) (bool, error) {
+	n, err := r.q.SetSpaceMemberRole(ctx, store.SetSpaceMemberRoleParams{ID: member, SpaceID: space, RoleID: role})
+	return n > 0, err
+}
+
+func (r Repository) RemoveUser(ctx context.Context, space, user uuid.UUID) (bool, error) {
+	n, err := r.q.RemoveSpaceUser(ctx, store.RemoveSpaceUserParams{SpaceID: space, UserID: &user})
+	return n > 0, err
+}
+
 func (r Repository) RemoveMember(ctx context.Context, space, member uuid.UUID) (bool, error) {
 	n, err := r.q.RemoveSpaceMember(ctx, store.RemoveSpaceMemberParams{ID: member, SpaceID: space})
 	return n > 0, err

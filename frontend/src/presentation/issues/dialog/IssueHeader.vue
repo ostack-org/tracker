@@ -2,7 +2,7 @@
 // Breadcrumb and actions.
 import { Ellipsis, Eye, Link2, Share2, Trash2, X } from 'lucide-vue-next';
 import { computed } from 'vue';
-import { UiButton, UiMenuItem, UiPopover } from '@/shared/ui';
+import { UiButton, UiMenuItem, UiPopover, askToConfirm } from '@/shared/ui';
 import { useCopyLink } from '@/shared/composables/useClipboard';
 import { deleteIssue } from '@/application/issues/commands';
 import TypeIcon from '../marks/TypeIcon.vue';
@@ -15,8 +15,16 @@ const i = computed(() => work.item.value);
 const canEdit = computed(() => work.canEdit.value);
 const { copied, copy } = useCopyLink();
 const remove = work.command(() => deleteIssue(work.org(), work.key()).then(() => emit('close')));
-function confirmDelete() {
-  if (confirm(`Delete ${work.key()}? This cannot be undone.`)) remove.mutate();
+async function confirmDelete() {
+  if (
+    await askToConfirm({
+      title: `Delete ${work.key()}?`,
+      message: 'This cannot be undone.',
+      action: 'Delete',
+      danger: true,
+    })
+  )
+    remove.mutate();
 }
 </script>
 

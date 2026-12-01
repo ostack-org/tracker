@@ -18,7 +18,7 @@ function toggle(v: string) {
         {{ label
         }}<span
           v-if="model.length"
-          class="rounded-full bg-brand px-1.5 text-[11px] font-bold leading-4 text-on-brand"
+          class="rounded-full bg-brand px-1.5 text-micro font-bold leading-4 text-on-brand"
           >{{ model.length }}</span
         >
         <ChevronDown :size="16" />

@@ -1,7 +1,8 @@
 <script setup lang="ts">
-// The foldable list of spaces, each with its views.
+// The foldable list of the spaces you belong to (and the one open), each with
+// its views.
 import { ChevronDown, ChevronRight, LayoutGrid, Plus } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { useBoards } from '@/application/boards';
 import { useSpaces } from '@/application/spaces';
@@ -16,6 +17,9 @@ const spaces = useSpaces(() => props.org);
 const boards = useBoards(() => props.org);
 const spacesOpen = ref(true);
 const expanded = ref<Record<string, boolean>>({});
+const yours = computed(() =>
+  (spaces.data.value ?? []).filter((s) => s.member || s.key === route.params.space),
+);
 const isOpen = (key: string) => expanded.value[key] ?? route.params.space === key;
 </script>
 
@@ -52,9 +56,12 @@ const isOpen = (key: string) => expanded.value[key] ?? route.params.space === ke
     </UiButton>
   </div>
   <div v-if="spacesOpen" class="ml-3">
-    <div class="px-3 pb-1 pt-3 text-xs font-semibold text-subtlest">Recent</div>
+    <div class="px-3 pb-1 pt-3 text-xs font-semibold text-subtlest">Your spaces</div>
+    <p v-if="spaces.data.value && !yours.length" class="px-3 py-1 text-xs text-subtlest">
+      Join a space to keep it here.
+    </p>
     <SideNavSpace
-      v-for="s in spaces.data.value"
+      v-for="s in yours"
       :key="s.key"
       :org="org"
       :space="s"
@@ -63,7 +70,7 @@ const isOpen = (key: string) => expanded.value[key] ?? route.params.space === ke
       @toggle="expanded[s.key] = !isOpen(s.key)"
     />
     <SideNavLink :to="`/${org}/spaces`" exact class="mt-1"
-      ><span class="w-5" /> View all spaces</SideNavLink
+      ><span class="w-5" /> Browse spaces</SideNavLink
     >
   </div>
 </template>

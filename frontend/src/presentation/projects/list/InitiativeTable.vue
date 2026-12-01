@@ -39,7 +39,7 @@ const router = useRouter();
               <div class="min-w-0">
                 <RouterLink
                   :to="`/${org}/initiatives/${n.id}`"
-                  class="block truncate font-medium text-text hover:underline"
+                  class="row-link block truncate"
                   @click.stop
                   >{{ n.name }}</RouterLink
                 >
@@ -58,7 +58,7 @@ const router = useRouter();
           <td class="px-2"><ProgressBar :progress="n.progress" /></td>
         </tr>
         <tr v-if="!initiatives.length">
-          <td colspan="7" class="p-10 text-center text-subtlest">{{ empty }}</td>
+          <td colspan="7" class="empty">{{ empty }}</td>
         </tr>
       </tbody>
     </table>

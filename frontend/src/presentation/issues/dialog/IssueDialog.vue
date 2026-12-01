@@ -87,7 +87,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey));
           <IssueHeader :issue-key="issueKey" @close="close" />
 
           <div v-if="query.isPending.value" class="p-6 text-subtlest">Loading…</div>
-          <div v-else-if="query.isError.value" class="p-6 text-danger">
+          <div v-else-if="query.isError.value" class="p-6 error-text" role="alert">
             {{ query.error.value?.message }}
           </div>
           <!-- Recreated for each item, so no draft or pending edit carries over. -->

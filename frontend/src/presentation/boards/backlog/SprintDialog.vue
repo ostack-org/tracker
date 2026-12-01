@@ -10,7 +10,7 @@ const name = m.sprint?.name; // kept while the dialog closes
 <template>
   <UiModal
     :title="m.editing ? `Edit sprint: ${name}` : 'Start sprint'"
-    width="520px"
+    size="sm"
     @close="m.close()"
   >
     <form id="start-sprint" class="space-y-4" @submit.prevent="m.save.mutate()">
@@ -30,7 +30,7 @@ const name = m.sprint?.name; // kept while the dialog closes
       <UiField label="Sprint goal">
         <textarea v-model="m.form.goal" rows="3" class="input" />
       </UiField>
-      <p v-if="m.save.error" class="text-sm text-danger">{{ m.save.error.message }}</p>
+      <p v-if="m.save.error" class="error-text" role="alert">{{ m.save.error.message }}</p>
     </form>
     <template #footer="{ close }">
       <UiButton variant="subtle" @click="close">Cancel</UiButton>

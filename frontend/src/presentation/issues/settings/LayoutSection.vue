@@ -1,9 +1,9 @@
 <script setup lang="ts">
-// The order and visibility of a work item's optional fields.
-import { ArrowDown, ArrowUp, Eye, EyeOff, RotateCcw } from 'lucide-vue-next';
+// The order, visibility and required marks of a work item's optional fields.
+import { Asterisk, ArrowDown, ArrowUp, Eye, EyeOff, RotateCcw } from 'lucide-vue-next';
 import { computed } from 'vue';
-import { UiButton } from '@/shared/ui';
-import { fieldTypeNames, layoutKeys } from '@/domain/issues/fields';
+import { UiButton, askToConfirm } from '@/shared/ui';
+import { canRequire, fieldTypeNames, layoutKeys } from '@/domain/issues/fields';
 import { useSettings } from './context';
 
 const settings = useSettings();
@@ -23,13 +23,20 @@ function move(i: number, by: number) {
   next[i + by] = t;
   settings.saveLayout(next);
 }
+// A hidden field can't be required, since nobody could fill it in.
 const toggle = (i: number) =>
-  settings.saveLayout(items.value.map((x, n) => (n === i ? { ...x, hidden: !x.hidden } : x)));
-function reset() {
+  settings.saveLayout(
+    items.value.map((x, n) => (n === i ? { ...x, hidden: !x.hidden, required: false } : x)),
+  );
+const toggleRequired = (i: number) =>
+  settings.saveLayout(items.value.map((x, n) => (n === i ? { ...x, required: !x.required } : x)));
+async function reset() {
   if (
-    confirm(
-      'Use the organization’s layout again? This space’s order and hidden fields are dropped.',
-    )
+    await askToConfirm({
+      title: 'Use the organization’s layout again?',
+      message: 'This space’s order and hidden fields are dropped.',
+      action: 'Reset layout',
+    })
   )
     settings.resetLayout();
 }
@@ -38,7 +45,7 @@ function reset() {
 <template>
   <section class="mb-10">
     <div class="mb-1 flex items-center gap-2">
-      <h2 class="text-base font-semibold text-text">Work item layout</h2>
+      <h2 class="section-title">Work item layout</h2>
       <span
         v-if="space() && layout.data.value"
         class="lozenge"
@@ -56,7 +63,8 @@ function reset() {
     </div>
     <p class="mb-3 text-sm text-subtle">
       The order of a work item’s details. Hidden fields stay out of the details and the create form;
-      their values are kept. Title, description, status and assignee always show.
+      their values are kept. Required fields must be filled to create a work item, by people and
+      agents alike. Title, description, status and assignee always show.
     </p>
     <ol class="overflow-hidden rounded-lg border border-border">
       <li
@@ -71,6 +79,7 @@ function reset() {
           :class="it.hidden ? 'text-subtlest line-through' : 'text-text'"
           >{{ itemName(it.key) }}</span
         >
+        <span v-if="it.required" class="lozenge bg-neutral text-subtle">Required</span>
         <span class="text-xs text-subtlest">{{ typeName(it.key) }}</span>
         <template v-if="canWrite">
           <UiButton
@@ -90,6 +99,20 @@ function reset() {
             :aria-label="`Move ${itemName(it.key)} down`"
             @click="move(i, 1)"
             ><ArrowDown :size="14"
+          /></UiButton>
+          <UiButton
+            variant="subtle"
+            icon
+            compact
+            :class="it.required && 'text-text'"
+            :disabled="!canRequire(it.key) || it.hidden"
+            :aria-pressed="!!it.required"
+            :aria-label="`${it.required ? 'Make optional' : 'Require'} ${itemName(it.key)}`"
+            :title="
+              canRequire(it.key) ? (it.required ? 'Make optional' : 'Require') : 'Can’t be required'
+            "
+            @click="toggleRequired(i)"
+            ><Asterisk :size="14"
           /></UiButton>
           <UiButton
             variant="subtle"

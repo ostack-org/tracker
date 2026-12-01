@@ -27,7 +27,7 @@ const renaming = ref('');
 <template>
   <section>
     <div class="mb-1 flex items-center gap-2">
-      <h2 class="text-base font-semibold text-text">{{ title }}</h2>
+      <h2 class="section-title">{{ title }}</h2>
       <UiButton v-if="canWrite" variant="primary" size="sm" class="ml-auto" @click="adding = kind"
         ><Plus :size="14" /> Add</UiButton
       >

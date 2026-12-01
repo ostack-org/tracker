@@ -19,7 +19,7 @@ const model = defineModel<string>({ required: true });
     <input
       v-model="model"
       class="input"
-      :class="size === 'sm' ? 'h-7 pl-7 text-[13px]' : 'pl-8'"
+      :class="size === 'sm' ? 'input-sm pl-7 text-compact' : 'pl-8'"
       :placeholder="placeholder ?? label"
       :aria-label="label"
     />

@@ -24,12 +24,12 @@
   --border: #222327;
   --border-input: #2e3035;
   --border-bold: #484b52;
-  --focus: #7c86ee;
-  --brand: #5e6ad2;
-  --brand-hover: #6e7ae0;
+  --focus: #9b86f7;
+  --brand: #7656e8;
+  --brand-hover: #8466f0;
   --on-brand: #ffffff;
-  --link: #8b94f0;
-  --brand-2: #9d7cf4;
+  --link: #a491f8;
+  --brand-2: #34d399;
   --text-selection: #7c86ee66;
   --selected: #1f2023;
   --selected-hover: #26272b;
@@ -68,6 +68,8 @@
   --on-palette: #0e0f10;
   --agent: var(--brand-2);
   --on-accent: #0e0f10;
+  /* The primary button: a lit top edge and a small drop. */
+  --shadow-button: 0 1px 0 #ffffff26 inset, 0 1px 2px #0000001f;
   --shadow-raised: 0 0 0 1px #ffffff0d, 0 1px 2px #00000099;
   --shadow-overlay: 0 0 0 1px #ffffff14, 0 16px 40px -8px #000000cc;
   --blanket: #000000b3;

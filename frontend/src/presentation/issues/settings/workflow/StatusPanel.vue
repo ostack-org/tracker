@@ -37,7 +37,7 @@ const sources = (from: string[]) => (from.length ? from.map(props.nameOf).join('
   <div class="flex h-full flex-col">
     <div class="min-h-0 flex-1 space-y-5 overflow-y-auto p-5">
       <div>
-        <h2 class="text-lg font-semibold text-text">Status</h2>
+        <h2 class="section-title">Status</h2>
         <p class="text-sm text-subtle">Where work items stand. Rename it in Statuses.</p>
       </div>
       <div class="flex items-center gap-2">
@@ -85,7 +85,7 @@ const sources = (from: string[]) => (from.length ? from.map(props.nameOf).join('
         ]"
         :key="group.title"
       >
-        <h3 class="mb-1.5 text-xs font-semibold uppercase tracking-wide text-subtle">
+        <h3 class="eyebrow mb-1.5">
           {{ group.title }}
         </h3>
         <ul v-if="group.list.length" class="space-y-1">

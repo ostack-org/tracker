@@ -37,10 +37,10 @@ async function create() {
 
 <template>
   <div class="min-h-full bg-sunken p-4 pt-[10vh]">
-    <div class="mx-auto max-w-[480px] rounded-md bg-overlay p-8 shadow-overlay max-sm:p-5">
+    <div class="mx-auto max-w-[480px] rounded-xl bg-overlay p-8 shadow-overlay max-sm:p-5">
       <div class="mb-6 flex items-center gap-3">
         <LogoMark :size="32" />
-        <h1 class="flex-1 text-xl font-medium text-text">Choose an organization</h1>
+        <h1 class="page-title flex-1">Choose an organization</h1>
         <UiButton variant="subtle" @click="session.logout()">Log out</UiButton>
       </div>
       <div v-if="loading" class="text-subtlest">Loading…</div>
@@ -59,7 +59,7 @@ async function create() {
           <ChevronRight :size="16" class="text-subtle" />
         </RouterLink>
         <form class="mt-6 space-y-4 border-t border-border pt-6" @submit.prevent="create">
-          <h2 class="font-semibold text-text">Create an organization</h2>
+          <h2 class="section-title">Create an organization</h2>
           <UiField label="Name"
             ><input v-model="name" class="input" required placeholder="Acme"
           /></UiField>
@@ -71,7 +71,7 @@ async function create() {
               pattern="[a-z0-9]([a-z0-9\-]{0,61}[a-z0-9])?"
               placeholder="acme"
           /></UiField>
-          <p v-if="error" class="text-sm text-danger">{{ error }}</p>
+          <p v-if="error" class="error-text" role="alert">{{ error }}</p>
           <UiButton type="submit" variant="primary">Create</UiButton>
         </form>
       </template>

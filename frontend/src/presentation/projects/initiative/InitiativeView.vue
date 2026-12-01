@@ -5,7 +5,7 @@ import { Box, MessageSquare } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useOrgRole } from '@/application/identity';
-import { UiDetailLayout, UiPropertyList, UiTabs } from '@/shared/ui';
+import { UiDetailLayout, UiPropertyList, UiTabs, askToConfirm } from '@/shared/ui';
 import { useCollapse } from '@/shared/composables/useCollapse';
 import { useInitiative } from '@/application/projects/queries';
 import { usePlanEditor } from '@/application/projects/usePlanEditor';
@@ -55,7 +55,13 @@ const { open: panels } = useCollapse({ details: true, progress: true });
 const creating = ref(false);
 
 async function remove() {
-  if (!confirm(`Delete the initiative “${n.value!.name}”? Its projects stay.`)) return;
+  const sure = await askToConfirm({
+    title: `Delete the initiative “${n.value!.name}”?`,
+    message: 'Its projects stay.',
+    action: 'Delete',
+    danger: true,
+  });
+  if (!sure) return;
   await editor.remove();
   router.replace(`/${props.org}/initiatives`);
 }
@@ -81,7 +87,7 @@ async function remove() {
       hint="Add a description… Why this matters and how you will know it worked"
     />
     <UiTabs v-model="tab" :tabs="tabs" class="mb-4" />
-    <p v-if="error" class="mb-3 text-sm text-danger" role="alert">{{ error }}</p>
+    <p v-if="error" class="mb-3 error-text" role="alert">{{ error }}</p>
 
     <ProjectsTab
       v-if="tab === 'projects'"

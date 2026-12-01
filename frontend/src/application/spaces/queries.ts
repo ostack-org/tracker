@@ -8,6 +8,10 @@ export function useSpaces(org: MaybeRefOrGetter<string>) {
     queryFn: () => spacesApi.list(toValue(org)),
   });
 }
+/** The spaces list outside a component, through the same cache as useSpaces. */
+export function fetchSpaces(qc: QueryClient, org: string) {
+  return qc.fetchQuery({ queryKey: ['spaces', org], queryFn: () => spacesApi.list(org) });
+}
 export function useSpace(org: MaybeRefOrGetter<string>, key: MaybeRefOrGetter<string>) {
   return useQuery({
     queryKey: computed(() => ['space', toValue(org), toValue(key)]),
