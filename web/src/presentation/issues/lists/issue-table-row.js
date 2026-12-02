@@ -1,6 +1,7 @@
 // @ts-check
 // A row of the work item table. Not an element: a <tr> can't live inside one.
 import { html } from '@/shared/reactive/index.js';
+import { issueHref } from '@/shared/composables/issueLink.js';
 import { shortDate } from '@/shared/lib/format.js';
 import '@/shared/ui/index.js';
 import '../marks/parent-chip.js';
@@ -23,7 +24,7 @@ export function issueTableRow(card, open) {
     </td>
     <td class="px-3">
       <div class="flex min-w-0 items-center gap-2">
-        <span class=${`truncate font-medium ${done ? 'text-subtle' : 'text-text'}`}>${card.title}</span>
+        <a href=${issueHref(card.key)} class=${`row-link truncate ${done ? 'text-subtle' : ''}`} @click=${(/** @type {Event} */ e) => e.stopPropagation()}>${card.title}</a>
         ${card.parent ? html`<parent-chip .parent=${card.parent} class="max-w-48 shrink-0"></parent-chip>` : null}
       </div>
     </td>

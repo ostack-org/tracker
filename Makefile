@@ -39,7 +39,8 @@ test: ## integration tests in a throwaway Postgres
 web: ## serve web/ from the working tree: edit, reload, no build
 	docker compose -f docker-compose.yml -f deploy/compose.web-dev.yml up -d --build server
 
-web-check: ## architecture and whitespace checks, unit tests, and types if tsc is installed
+web-check: ## architecture, whitespace and accessibility checks, unit tests (including theme contrast), and types if tsc is installed
 	node web/scripts/check-architecture.mjs
+	node web/scripts/check-a11y.mjs
 	node --import ./web/scripts/resolve.mjs --test 'web/src/**/*.test.js'
 	@if command -v tsc >/dev/null; then tsc -p web/jsconfig.json; else echo "tsc not found: skipping the web app's type check"; fi

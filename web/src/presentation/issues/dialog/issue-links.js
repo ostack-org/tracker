@@ -1,6 +1,7 @@
 // @ts-check
 // Linked work items and web links.
 import { Component, computed, define, each, html, when } from '@/shared/reactive/index.js';
+import { issueHref } from '@/shared/composables/issueLink.js';
 import { btn } from '@/shared/ui/index.js';
 import '../marks/status-pill.js';
 import { useDialog } from './context.js';
@@ -49,7 +50,7 @@ class IssueLinks extends Component {
                       <span class=${`key shrink-0 text-subtlest ${l.status_category === 'done' ? 'line-through' : ''}`}
                         >${l.key}</span
                       >
-                      <span class="flex-1 truncate text-text">${l.title}</span>
+                      <a href=${issueHref(l.key)} class="row-link flex-1 truncate" @click=${(/** @type {Event} */ e) => e.stopPropagation()}>${l.title}</a>
                       <status-pill name=${l.status} category=${l.status_category} .color=${l.status_color ?? null}></status-pill>
                       ${when(
                         work.canEdit,

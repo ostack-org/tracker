@@ -27,7 +27,7 @@
   --subtlest: #6b6f76;
   --disabled: #00000040;
   --border: #e6e6e9;
-  --border-input: #d4d5d9;
+  --border-input: #8a8b8f;
   --border-bold: #a0a3a9;
   --focus: #6d4ae0;
   --brand: #6d4ae0;
@@ -39,21 +39,21 @@
   --selected: #ededf0;
   --selected-hover: #e4e4e8;
   --selected-text: #0f1011;
-  --danger: #d0343f;
+  --danger: #c22f3a;
   --danger-bg: #fdecec;
-  --warning: #c27c00;
-  --success: #1f8a52;
+  --warning: #9d6400;
+  --success: #1d824d;
   --todo-bg: #efeff1;
   --todo-text: #3c3f45;
   --todo-bold: #efeff1;
   --todo-bold-text: #0f1011;
   --prog-bg: #e4edfc;
   --prog-text: #1f5bb8;
-  --prog-bold: #3b7be0;
+  --prog-bold: #3774d3;
   --prog-bold-text: #ffffff;
   --done-bg: #e0f3e8;
   --done-text: #1b6e42;
-  --done-bold: #2f9e64;
+  --done-bold: #288655;
   --done-bold-text: #ffffff;
   --bar-done: #2f9e64;
   --bar-prog: #3b7be0;
@@ -68,7 +68,7 @@
   --c-yellow: #b88400;
   --c-teal: #0f8a7c;
   --c-pink: #c43f95;
-  --c-slate: #8b8e95;
+  --c-slate: #7e8189;
   /* Text on a solid palette colour. */
   --on-palette: #ffffff;
   --agent: var(--brand-2);

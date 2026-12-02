@@ -43,7 +43,16 @@ class AppShell extends Component {
     const orgName = computed(() => current()?.name ?? org());
     const orgLogo = computed(() => current()?.logo ?? null);
 
-    return html`<top-nav
+    /** Lets a keyboard user past the navigation straight to the page. @param {Event} e */
+    const skip = (e) => {
+      e.preventDefault();
+      const main = document.querySelector('main');
+      main?.setAttribute('tabindex', '-1');
+      main?.focus();
+    };
+
+    return html`<a href="#main" class="skip-link" @click=${skip}>Skip to content</a>
+      <top-nav
         org=${org}
         .orgName=${orgName}
         .orgLogo=${orgLogo}

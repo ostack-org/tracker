@@ -19,14 +19,14 @@
   --input-hover: #ffffff0d;
   --text: #f7f8f8;
   --subtle: #b4b7bd;
-  --subtlest: #7c8089;
+  --subtlest: #868a92;
   --disabled: #4b4f56;
   --border: #222327;
-  --border-input: #2e3035;
+  --border-input: #6c6e73;
   --border-bold: #484b52;
   --focus: #9b86f7;
   --brand: #7656e8;
-  --brand-hover: #8466f0;
+  --brand-hover: #6a49dc;
   --on-brand: #ffffff;
   --link: #a491f8;
   --brand-2: #34d399;
@@ -63,7 +63,7 @@
   --c-yellow: #f2c94c;
   --c-teal: #4fc7b5;
   --c-pink: #e97fc5;
-  --c-slate: #5b5f67;
+  --c-slate: #70747c;
   /* Text on a solid palette colour. */
   --on-palette: #0e0f10;
   --agent: var(--brand-2);

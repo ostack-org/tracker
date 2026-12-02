@@ -44,6 +44,7 @@ Don't add abstractions with no current use; SOLID is not a reason for speculativ
 - Tenant data goes through `db.InTenant`.
 - After changing a `.sql` query, run `make generate`. Never hand-edit `backend/infrastructure/postgres/store`.
 - Errors callers may see come from `shared/apperr`.
+- Accessibility is a requirement (WCAG 2.2 AA, for public-sector buyers): see Accessibility in `web/ARCHITECTURE.md`. A UI change is not done until it works by keyboard and passes `make web-check`.
 - UI uses the kit in `@/shared/ui` and theme tokens, not colour literals. Colours picked by people are `#RRGGBB`.
 - The web app has no npm packages and no build step; adding one needs a reason the platform cannot meet, so ask first. Format in your editor with `web/.prettierrc.json` and `web/.editorconfig`; Prettier is not installed.
 - Update the architecture files and the roadmap when a change makes them wrong.
@@ -53,7 +54,7 @@ Don't add abstractions with no current use; SOLID is not a reason for speculativ
 ```sh
 make lint        # gofmt and vet
 make test        # integration and architecture tests (needs Docker)
-make web-check   # architecture and whitespace checks, unit tests, and types if tsc is installed
+make web-check   # architecture, whitespace and accessibility checks, unit tests, and types if tsc is installed
 ```
 
 Run those that cover what changed, and report any failure.

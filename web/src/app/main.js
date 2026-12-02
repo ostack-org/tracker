@@ -9,6 +9,7 @@ import '@/shared/ui/index.js';
 import { useSession } from '@/application/identity/index.js';
 import { pageLoaded, reloadInto } from './bootstrap/chunkReload.js';
 import { subscribeModules } from './bootstrap/events.js';
+import { announcePages } from './bootstrap/pageFocus.js';
 import { guard, routes } from './router.js';
 
 configureQueries({
@@ -28,6 +29,7 @@ const router = createRouter({
   },
 });
 subscribeModules();
+announcePages(router);
 
 class AppRoot extends Component {
   setup() {

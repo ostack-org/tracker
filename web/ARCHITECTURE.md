@@ -85,3 +85,15 @@ A theme is a set of values for the design tokens. To add one:
 3. Add it to `shared/ui/theme/registry.js`; the theme menu is built from that list.
 
 The architecture check fails if a theme lacks a token another one defines.
+
+## Accessibility
+
+The target is WCAG 2.2 level AA (the core of Section 508, EN 301 549 and the European Accessibility Act). A component or screen is not done until it meets these:
+
+- **Keyboard:** everything a pointer can do, a keyboard can. Use `<button>` and `<a href>`, never a `div` with `@click`. A clickable table row holds a real link for the same action (`issueHref(key)` for work items). Drag and drop always has a non-drag alternative.
+- **Names:** an icon-only button has `aria-label`; an input has a `<label>` or `aria-label`; an image has `alt`. Colour never carries meaning alone: pair it with text or a distinct icon.
+- **Contrast:** theme tokens must keep 4.5:1 for text and 3:1 for control borders and focus. `shared/ui/theme/contrast.js` lists the pairs and `contrast.test.js` holds every theme to them, so a new theme or token change fails the build rather than a user.
+- **Focus:** the focus ring (`:focus-visible`) is never removed without a replacement the user can see; dialogs use native `<dialog>` so focus is trapped and returned.
+- **Motion:** respect `prefers-reduced-motion`.
+- `scripts/check-a11y.mjs` catches nameless icon buttons, images without alt, positive tabindex and clickable non-controls. It runs in `make web-check`. It does not replace testing with a keyboard and a screen reader; the test matrix and the conformance report are in `documentation/accessibility.md`.
+
