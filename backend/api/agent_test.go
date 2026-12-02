@@ -7,9 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/modelcontextprotocol/go-sdk/mcp"
-
 	"app/cli"
+	"app/cli/mcp/mcptest"
 )
 
 // TestAgentMCP drives the MCP server, as an agent would, against the real
@@ -33,27 +32,18 @@ func TestAgentMCP(t *testing.T) {
 		t.Fatal(err)
 	}
 	ctx := context.Background()
-	st, ct := mcp.NewInMemoryTransports()
-	if _, err := cli.NewServer(cl, "PAY").Connect(ctx, st, nil); err != nil {
-		t.Fatal(err)
-	}
-	sess, err := mcp.NewClient(&mcp.Implementation{Name: "test", Version: "0"}, nil).Connect(ctx, ct, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { _ = sess.Close() })
+	sess := mcptest.Pipe(t, cli.NewServer(cl, "PAY"), "test")
 
 	call := func(name string, args map[string]any, wantErr bool) string {
 		t.Helper()
-		res, err := sess.CallTool(ctx, &mcp.CallToolParams{Name: name, Arguments: args})
+		res, err := sess.CallTool(ctx, name, args)
 		if err != nil {
 			t.Fatalf("%s: %v", name, err)
 		}
-		out := res.Content[0].(*mcp.TextContent).Text
 		if res.IsError != wantErr {
-			t.Fatalf("%s: error=%v: %s", name, res.IsError, out)
+			t.Fatalf("%s: error=%v: %s", name, res.IsError, res.Text)
 		}
-		return out
+		return res.Text
 	}
 
 	out := call("create_task", map[string]any{"title": "Replay protection", "subtasks": []string{"Nonce", "Window"}, "assign_to_me": true, "idempotency_key": "k1"}, false)
@@ -92,18 +82,17 @@ func TestAgentMCP(t *testing.T) {
 		t.Fatalf("board: %s", out)
 	}
 
-	res, err := sess.ReadResource(ctx, &mcp.ReadResourceParams{URI: "board://" + board["id"].(string)})
-	if err != nil || !strings.Contains(res.Contents[0].Text, "Board \"Flow\"") {
+	res, err := sess.ReadResource(ctx, "board://"+board["id"].(string))
+	if err != nil || !strings.Contains(res, "Board \"Flow\"") {
 		t.Fatalf("board resource: %v %v", res, err)
 	}
-	if _, err := sess.ReadResource(ctx, &mcp.ReadResourceParams{URI: "issue://SEC-1"}); err == nil {
+	if _, err := sess.ReadResource(ctx, "issue://SEC-1"); err == nil {
 		t.Fatal("hidden issue readable as a resource")
 	}
-	p, err := sess.GetPrompt(ctx, &mcp.GetPromptParams{Name: "workflow", Arguments: map[string]string{"task": "PAY-1"}})
+	text, err := sess.GetPrompt(ctx, "workflow", map[string]string{"task": "PAY-1"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	text := p.Messages[0].Content.(*mcp.TextContent).Text
 	if !strings.Contains(text, "PAY (Payments)") || strings.Contains(text, "SEC") || !strings.Contains(text, "Your current task:\nPAY-1") {
 		t.Fatalf("prompt: %s", text)
 	}
@@ -138,10 +127,8 @@ func TestRemoteMCP(t *testing.T) {
 	srv := httptest.NewServer(c.h)
 	t.Cleanup(srv.Close)
 	ctx := context.Background()
-	connect := func(path, token string) (*mcp.ClientSession, error) {
-		tr := &mcp.StreamableClientTransport{Endpoint: srv.URL + path, MaxRetries: -1,
-			HTTPClient: &http.Client{Transport: bearer{token}}}
-		return mcp.NewClient(&mcp.Implementation{Name: "test", Version: "0"}, nil).Connect(ctx, tr, nil)
+	connect := func(path, token string) (*mcptest.Session, error) {
+		return mcptest.HTTP(srv.URL+path, &http.Client{Transport: bearer{token}}, "test")
 	}
 
 	// Without a valid token, for another organization, or without issues:read,
@@ -149,8 +136,7 @@ func TestRemoteMCP(t *testing.T) {
 	for _, bad := range []struct{ path, token string }{
 		{base + "/mcp", ""}, {base + "/mcp", "nope"}, {"/v1/orgs/other/mcp", tok}, {base + "/mcp", readOnly},
 	} {
-		if s, err := connect(bad.path, bad.token); err == nil {
-			_ = s.Close()
+		if _, err := connect(bad.path, bad.token); err == nil {
 			t.Fatalf("connected to %s with token %q", bad.path, bad.token)
 		}
 	}
@@ -159,18 +145,16 @@ func TestRemoteMCP(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _ = sess.Close() })
 	call := func(name string, args map[string]any, wantErr bool) string {
 		t.Helper()
-		res, err := sess.CallTool(ctx, &mcp.CallToolParams{Name: name, Arguments: args})
+		res, err := sess.CallTool(ctx, name, args)
 		if err != nil {
 			t.Fatalf("%s: %v", name, err)
 		}
-		out := res.Content[0].(*mcp.TextContent).Text
 		if res.IsError != wantErr {
-			t.Fatalf("%s: error=%v: %s", name, res.IsError, out)
+			t.Fatalf("%s: error=%v: %s", name, res.IsError, res.Text)
 		}
-		return out
+		return res.Text
 	}
 
 	// The default space comes from the URL.
@@ -184,11 +168,10 @@ func TestRemoteMCP(t *testing.T) {
 		t.Fatalf("private space leaked: %s", out)
 	}
 	call("get_issue", map[string]any{"key": "SEC-1"}, true)
-	if _, err := sess.ReadResource(ctx, &mcp.ReadResourceParams{URI: "issue://PAY-1"}); err != nil {
+	if _, err := sess.ReadResource(ctx, "issue://PAY-1"); err != nil {
 		t.Fatalf("issue resource: %v", err)
 	}
-	p, err := sess.GetPrompt(ctx, &mcp.GetPromptParams{Name: "workflow"})
-	if err != nil || strings.Contains(p.Messages[0].Content.(*mcp.TextContent).Text, "SEC") {
+	if p, err := sess.GetPrompt(ctx, "workflow", nil); err != nil || strings.Contains(p, "SEC") {
 		t.Fatalf("prompt: %v %v", p, err)
 	}
 }

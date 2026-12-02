@@ -8,12 +8,11 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/google/uuid"
-
 	identity "app/domain/identity"
 	domain "app/domain/issues"
 	spaces "app/domain/spaces"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // Create adds an issue to a space. With an idempotency key, a repeat of the

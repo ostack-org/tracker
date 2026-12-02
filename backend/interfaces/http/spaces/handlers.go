@@ -5,14 +5,13 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/google/uuid"
-
 	application "app/application/spaces"
 	identity "app/domain/identity"
 	spaces "app/domain/spaces"
 	"app/interfaces/http/httpx"
 	identityhttp "app/interfaces/http/identity"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // Routes registers the space and group endpoints. guard authenticates.

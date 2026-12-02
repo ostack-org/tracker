@@ -6,10 +6,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/google/uuid"
-
 	identity "app/domain/identity"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // Registration is what a new user gives. They may hold an email invite or an

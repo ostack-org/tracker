@@ -44,7 +44,7 @@ func allowed(dir, path string) string {
 	}
 	std := !ours && !strings.Contains(strings.Split(path, "/")[0], ".")
 	// What the inner layers may use besides our own packages.
-	pure := std && !slices.Contains([]string{"net/http", "database/sql", "os", "log"}, path) || path == "github.com/google/uuid"
+	pure := std && !slices.Contains([]string{"net/http", "database/sql", "os", "log"}, path)
 
 	if slices.Contains(technical, dir) && ours && target != "shared" && !slices.Contains(technical, internal) {
 		return "technical packages know nothing about contexts"

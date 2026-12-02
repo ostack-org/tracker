@@ -7,13 +7,13 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 
 	db "app/infrastructure/postgres"
 	"app/infrastructure/postgres/dbtest"
 	"app/infrastructure/postgres/store"
+	"app/shared/uuid"
 )
 
 type tenant struct{ org, user, peer, space, typ, status, issue, chat, agent uuid.UUID }

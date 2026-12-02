@@ -7,10 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/google/uuid"
-
 	identity "app/domain/identity"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // Member resolves the caller's membership. Non-members cannot tell whether the organization exists.

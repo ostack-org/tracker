@@ -8,9 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/modelcontextprotocol/go-sdk/mcp"
-
 	"app/cli"
+	"app/cli/mcp/mcptest"
 )
 
 // TestMemory has Claude Code remember a decision over MCP and a later session
@@ -39,26 +38,17 @@ func TestMemory(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		st, ct := mcp.NewInMemoryTransports()
-		if _, err := cli.NewServer(cl, "PAY").Connect(ctx, st, nil); err != nil {
-			t.Fatal(err)
-		}
-		sess, err := mcp.NewClient(&mcp.Implementation{Name: "claude-code", Version: "2.1"}, nil).Connect(ctx, ct, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
-		t.Cleanup(func() { _ = sess.Close() })
+		sess := mcptest.Pipe(t, cli.NewServer(cl, "PAY"), "claude-code")
 		return func(name string, args map[string]any, wantErr bool) string {
 			t.Helper()
-			res, err := sess.CallTool(ctx, &mcp.CallToolParams{Name: name, Arguments: args})
+			res, err := sess.CallTool(ctx, name, args)
 			if err != nil {
 				t.Fatalf("%s: %v", name, err)
 			}
-			out := res.Content[0].(*mcp.TextContent).Text
 			if res.IsError != wantErr {
-				t.Fatalf("%s: error=%v: %s", name, res.IsError, out)
+				t.Fatalf("%s: error=%v: %s", name, res.IsError, res.Text)
 			}
-			return out
+			return res.Text
 		}
 	}
 	idIn := func(s string) string {

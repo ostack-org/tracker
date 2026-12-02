@@ -11,9 +11,6 @@ import (
 	"os"
 	"slices"
 	"strings"
-
-	"github.com/spf13/cobra"
-	"golang.org/x/term"
 )
 
 // Execute runs the command line.
@@ -26,13 +23,8 @@ func Execute() int {
 }
 
 // Root builds the command tree.
-func Root() *cobra.Command {
-	root := &cobra.Command{
-		Use:           "tm",
-		Short:         "Agentic-first task manager, from the terminal",
-		SilenceUsage:  true,
-		SilenceErrors: true,
-	}
+func Root() *Command {
+	root := &Command{Use: "tm", Short: "Agentic-first task manager, from the terminal"}
 	root.AddCommand(initCmd(), taskCmd(), statusCmd(), showCmd(), transitionCmd(), startCmd(), doneCmd(),
 		commentCmd(), searchCmd(), promptCmd(), mcpCmd(), hookCmd())
 	return root
@@ -56,15 +48,15 @@ func newKey() string {
 
 // --- init ---
 
-func initCmd() *cobra.Command {
+func initCmd() *Command {
 	var server, email, org, token, space string
-	cmd := &cobra.Command{
+	cmd := &Command{
 		Use:   "init",
 		Short: "Sign in and save an API token for this machine",
 		Long: `Signs in with your email and password, creates an API token limited to
 spaces and issues, and saves it (not your password) in the config file.
 Pass --token to use an existing API token instead.`,
-		RunE: func(cmd *cobra.Command, _ []string) error {
+		RunE: func(cmd *Command, _ []string) error {
 			ctx := cmd.Context()
 			in := bufio.NewReader(os.Stdin)
 			c, _ := loadConfig()
@@ -174,30 +166,29 @@ func password(in *bufio.Reader) (string, error) {
 	if v := os.Getenv("TM_PASSWORD"); v != "" {
 		return v, nil
 	}
-	fd := int(os.Stdin.Fd())
-	if !term.IsTerminal(fd) {
+	if !isTerminal(os.Stdin) {
 		return prompt(in, ""), nil
 	}
 	fmt.Fprint(os.Stderr, "Password: ")
-	b, err := term.ReadPassword(fd)
+	pw, err := readHidden(in)
 	fmt.Fprintln(os.Stderr)
-	return string(b), err
+	return pw, err
 }
 
 // --- task ---
 
-func taskCmd() *cobra.Command {
+func taskCmd() *Command {
 	var in CreateInput
 	var desc, priority, parent string
 	var subs []string
 	var assignMe, start bool
-	cmd := &cobra.Command{
+	cmd := &Command{
 		Use:   `task "title"`,
 		Short: "Create a task and print its key",
 		Example: `  tm task "Build the export"
   tm task "Checkout v2" -t Story --sub "API" --sub "UI" --start`,
-		Args: cobra.ExactArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
+		Args: ExactArgs(1),
+		RunE: func(cmd *Command, args []string) error {
 			ctx := cmd.Context()
 			c, cl, err := session()
 			if err != nil {
@@ -265,14 +256,14 @@ func opt(s string) *string {
 
 // --- status ---
 
-func statusCmd() *cobra.Command {
+func statusCmd() *Command {
 	var all, done bool
 	var space string
-	cmd := &cobra.Command{
+	cmd := &Command{
 		Use:   "status",
 		Short: "Show your open tasks as a tree",
-		Args:  cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, _ []string) error {
+		Args:  NoArgs,
+		RunE: func(cmd *Command, _ []string) error {
 			c, cl, err := session()
 			if err != nil {
 				return err
@@ -387,12 +378,12 @@ func line(c Card, active string, who bool) string {
 
 // --- show, transition, start, done, comment, search ---
 
-func showCmd() *cobra.Command {
-	return &cobra.Command{
+func showCmd() *Command {
+	return &Command{
 		Use:   "show KEY",
 		Short: "Show an issue with its sub-tasks and latest comments",
-		Args:  cobra.ExactArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
+		Args:  ExactArgs(1),
+		RunE: func(cmd *Command, args []string) error {
 			_, cl, err := session()
 			if err != nil {
 				return err
@@ -407,15 +398,15 @@ func showCmd() *cobra.Command {
 	}
 }
 
-func transitionCmd() *cobra.Command {
+func transitionCmd() *Command {
 	var note string
-	cmd := &cobra.Command{
+	cmd := &Command{
 		Use:   `transition KEY "Status"`,
 		Short: "Move an issue to another status",
 		Example: `  tm transition PAY-1 "In Progress"
   tm transition PAY-1 Done -m "Shipped behind the flag"`,
-		Args: cobra.ExactArgs(2),
-		RunE: func(cmd *cobra.Command, args []string) error {
+		Args: ExactArgs(2),
+		RunE: func(cmd *Command, args []string) error {
 			_, cl, err := session()
 			if err != nil {
 				return err
@@ -432,12 +423,12 @@ func transitionCmd() *cobra.Command {
 	return cmd
 }
 
-func startCmd() *cobra.Command {
-	return &cobra.Command{
+func startCmd() *Command {
+	return &Command{
 		Use:   "start KEY",
 		Short: "Assign an issue to you, move it to in progress and make it the active task",
-		Args:  cobra.ExactArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
+		Args:  ExactArgs(1),
+		RunE: func(cmd *Command, args []string) error {
 			ctx := cmd.Context()
 			c, cl, err := session()
 			if err != nil {
@@ -469,13 +460,13 @@ func startCmd() *cobra.Command {
 	}
 }
 
-func doneCmd() *cobra.Command {
+func doneCmd() *Command {
 	var note string
-	cmd := &cobra.Command{
+	cmd := &Command{
 		Use:   "done [KEY]",
 		Short: "Finish an issue (default: the active one)",
-		Args:  cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
+		Args:  MaximumArgs(1),
+		RunE: func(cmd *Command, args []string) error {
 			ctx := cmd.Context()
 			c, cl, err := session()
 			if err != nil {
@@ -509,12 +500,12 @@ func doneCmd() *cobra.Command {
 	return cmd
 }
 
-func commentCmd() *cobra.Command {
-	return &cobra.Command{
+func commentCmd() *Command {
+	return &Command{
 		Use:   `comment KEY "text"`,
 		Short: "Comment on an issue (markdown)",
-		Args:  cobra.ExactArgs(2),
-		RunE: func(cmd *cobra.Command, args []string) error {
+		Args:  ExactArgs(2),
+		RunE: func(cmd *Command, args []string) error {
 			_, cl, err := session()
 			if err != nil {
 				return err
@@ -524,16 +515,16 @@ func commentCmd() *cobra.Command {
 	}
 }
 
-func searchCmd() *cobra.Command {
+func searchCmd() *Command {
 	var cr Criteria
 	var mine bool
 	var limit int
-	cmd := &cobra.Command{
+	cmd := &Command{
 		Use:   "search [words]",
 		Short: "Find issues across spaces, newest first",
 		Example: `  tm search refund
   tm search --type Bug --category todo,in_progress --mine`,
-		RunE: func(cmd *cobra.Command, args []string) error {
+		RunE: func(cmd *Command, args []string) error {
 			_, cl, err := session()
 			if err != nil {
 				return err

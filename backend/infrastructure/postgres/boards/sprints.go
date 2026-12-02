@@ -4,12 +4,11 @@ import (
 	"context"
 	"time"
 
-	"github.com/google/uuid"
-
 	domain "app/domain/boards"
 	db "app/infrastructure/postgres"
 	"app/infrastructure/postgres/store"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 func sprint(s store.GetSprintRow) *domain.Sprint {

@@ -9,25 +9,24 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/spf13/cobra"
+	"app/cli/mcp"
 )
 
-func mcpCmd() *cobra.Command {
-	return &cobra.Command{
+func mcpCmd() *Command {
+	return &Command{
 		Use:   "mcp",
 		Short: "Serve the Model Context Protocol over stdio, for coding agents",
 		Long: `Runs an MCP server on stdin/stdout with the saved API token. Add it to an
 agent, for example Claude Code:
 
   claude mcp add tasks -- tm mcp`,
-		Args: cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, _ []string) error {
+		Args: NoArgs,
+		RunE: func(cmd *Command, _ []string) error {
 			c, cl, err := session()
 			if err != nil {
 				return err
 			}
-			return NewServer(cl, c.Space).Run(cmd.Context(), &mcp.StdioTransport{})
+			return NewServer(cl, c.Space).Serve(cmd.Context(), os.Stdin, os.Stdout)
 		},
 	}
 }
@@ -52,8 +51,8 @@ func NewServer(cl *Client, defaultSpace string) *mcp.Server { return newServer(c
 // newServer names the agent after the client's initialize message or, without
 // one, agent.
 func newServer(cl *Client, defaultSpace, agent string) *mcp.Server {
-	s := mcp.NewServer(&mcp.Implementation{Name: "tasks", Version: "0.1.0"}, &mcp.ServerOptions{Instructions: instructions})
-	s.AddReceivingMiddleware(tracking(cl, agent))
+	s := mcp.NewServer(&mcp.Implementation{Name: "tasks", Version: "0.1.0"},
+		&mcp.ServerOptions{Instructions: instructions, OnRequest: tracking(cl, agent)})
 	t := tools{cl: cl, space: defaultSpace}
 
 	mcp.AddTool(s, &mcp.Tool{Name: "search_issues", Description: `Find issues across spaces. Fields combine with AND; values in a field with OR.
@@ -509,14 +508,14 @@ func WorkflowPrompt(ctx context.Context, cl *Client, space, task, fallbackSpace 
 	return b.String(), nil
 }
 
-func promptCmd() *cobra.Command {
+func promptCmd() *Command {
 	var space, task string
 	var tokens bool
-	cmd := &cobra.Command{
+	cmd := &Command{
 		Use:   "prompt",
 		Short: "Print a system prompt for an agent working in this task manager",
-		Args:  cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, _ []string) error {
+		Args:  NoArgs,
+		RunE: func(cmd *Command, _ []string) error {
 			c, cl, err := session()
 			if err != nil {
 				return err

@@ -4,7 +4,6 @@ package agents
 import (
 	"context"
 
-	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
@@ -17,6 +16,7 @@ import (
 	spacespg "app/infrastructure/postgres/spaces"
 	"app/infrastructure/postgres/store"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 type Store struct{ pool *pgxpool.Pool }

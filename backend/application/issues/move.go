@@ -6,12 +6,11 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/google/uuid"
-
 	identity "app/domain/identity"
 	domain "app/domain/issues"
 	spaces "app/domain/spaces"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // Move gives an issue, and its sub-tasks, a new key in another space. The old

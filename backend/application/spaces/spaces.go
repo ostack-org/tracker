@@ -4,11 +4,10 @@ import (
 	"context"
 	"strings"
 
-	"github.com/google/uuid"
-
 	identity "app/domain/identity"
 	spaces "app/domain/spaces"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 func (s *Service) List(ctx context.Context, m identity.Member, archived bool) ([]spaces.Space, error) {

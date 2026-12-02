@@ -8,11 +8,10 @@ package projects
 import (
 	"time"
 
-	"github.com/google/uuid"
-
 	identity "app/domain/identity"
 	issues "app/domain/issues"
 	spaces "app/domain/spaces"
+	"app/shared/uuid"
 )
 
 // Ref points at an initiative.

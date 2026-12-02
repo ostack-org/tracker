@@ -4,9 +4,8 @@ import (
 	"context"
 	"io"
 
-	"github.com/google/uuid"
-
 	spaces "app/domain/spaces"
+	"app/shared/uuid"
 )
 
 // The repositories below work for the current tenant user. A method that finds

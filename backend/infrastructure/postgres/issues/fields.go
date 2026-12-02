@@ -4,11 +4,10 @@ import (
 	"context"
 	"encoding/json"
 
-	"github.com/google/uuid"
-
 	domain "app/domain/issues"
 	db "app/infrastructure/postgres"
 	"app/infrastructure/postgres/store"
+	"app/shared/uuid"
 )
 
 func (r repository) Fields(ctx context.Context, space *uuid.UUID) ([]domain.Field, error) {

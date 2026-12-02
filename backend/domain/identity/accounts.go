@@ -3,7 +3,7 @@ package identity
 import (
 	"time"
 
-	"github.com/google/uuid"
+	"app/shared/uuid"
 )
 
 // User is a user's own profile.

@@ -5,13 +5,12 @@ import (
 	"errors"
 	"strconv"
 
-	"github.com/google/uuid"
-
 	identity "app/domain/identity"
 	issues "app/domain/issues"
 	domain "app/domain/projects"
 	spaces "app/domain/spaces"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // ListFilter narrows a project list.

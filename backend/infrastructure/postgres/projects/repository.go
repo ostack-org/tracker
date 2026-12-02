@@ -3,13 +3,12 @@ package projects
 import (
 	"context"
 
-	"github.com/google/uuid"
-
 	issues "app/domain/issues"
 	domain "app/domain/projects"
 	spaces "app/domain/spaces"
 	db "app/infrastructure/postgres"
 	"app/infrastructure/postgres/store"
+	"app/shared/uuid"
 )
 
 func (r repository) IsMember(ctx context.Context, user uuid.UUID) (bool, error) {

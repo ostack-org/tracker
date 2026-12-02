@@ -3,42 +3,15 @@ package postgres
 
 import (
 	"context"
-	"database/sql"
-	"embed"
 	"errors"
 	"fmt"
-	"io/fs"
 
-	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
-	_ "github.com/jackc/pgx/v5/stdlib"
-	"github.com/pressly/goose/v3"
 
 	"app/infrastructure/postgres/store"
+	"app/shared/uuid"
 )
-
-//go:embed migrations/*.sql
-var migrations embed.FS
-
-// Migrate applies pending migrations. The URL must belong to the schema owner.
-func Migrate(ctx context.Context, url string) error {
-	conn, err := sql.Open("pgx", url)
-	if err != nil {
-		return err
-	}
-	defer conn.Close()
-	dir, err := fs.Sub(migrations, "migrations")
-	if err != nil {
-		return err
-	}
-	p, err := goose.NewProvider(goose.DialectPostgres, conn, dir)
-	if err != nil {
-		return err
-	}
-	_, err = p.Up(ctx)
-	return err
-}
 
 // CheckRestricted refuses roles that would silently bypass row-level security.
 func CheckRestricted(ctx context.Context, pool *pgxpool.Pool) error {

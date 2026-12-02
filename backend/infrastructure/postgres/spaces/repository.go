@@ -4,11 +4,10 @@ import (
 	"context"
 	"strings"
 
-	"github.com/google/uuid"
-
 	spaces "app/domain/spaces"
 	db "app/infrastructure/postgres"
 	"app/infrastructure/postgres/store"
+	"app/shared/uuid"
 )
 
 // Repository implements spaces.Repository inside a tenant transaction. Other

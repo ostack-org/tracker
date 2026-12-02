@@ -4,9 +4,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/google/uuid"
-
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // Sprints run on scrum boards. Like Jira, a board has at most one active

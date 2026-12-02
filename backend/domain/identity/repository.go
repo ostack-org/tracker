@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/google/uuid"
+	"app/shared/uuid"
 )
 
 // Users stores users and their login sessions.

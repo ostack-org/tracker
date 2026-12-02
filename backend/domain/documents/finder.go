@@ -4,9 +4,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/google/uuid"
-
 	spaces "app/domain/spaces"
+	"app/shared/uuid"
 )
 
 // Found is a document found across spaces, without its body: enough to cite

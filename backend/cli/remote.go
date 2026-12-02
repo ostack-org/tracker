@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"app/cli/mcp"
 )
 
 // RemoteHandler serves the MCP server over Streamable HTTP, for hosted agents
@@ -18,12 +18,12 @@ import (
 // call api, the API's own handler, in-process with that token, so they can do
 // exactly what the token allows and nothing more.
 func RemoteHandler(api http.Handler) http.Handler {
-	return mcp.NewStreamableHTTPHandler(func(r *http.Request) *mcp.Server {
+	return mcp.Handler(func(r *http.Request) *mcp.Server {
 		token, _ := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
 		cl := &Client{base: "http://in-process", org: r.PathValue("org"), token: token,
 			http: &http.Client{Transport: handlerTransport{api}}}
 		return newServer(cl, r.URL.Query().Get("space"), agentFromUserAgent(r.Header.Get("User-Agent")))
-	}, &mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true})
+	})
 }
 
 // handlerTransport answers requests by calling a handler, without a network.

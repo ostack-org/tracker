@@ -3,11 +3,10 @@ package issues
 import (
 	"context"
 
-	"github.com/google/uuid"
-
 	identity "app/domain/identity"
 	domain "app/domain/issues"
 	spaces "app/domain/spaces"
+	"app/shared/uuid"
 )
 
 // view assembles an issue as a caller at the given level sees it.

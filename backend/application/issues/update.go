@@ -5,13 +5,12 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/google/uuid"
-
 	identity "app/domain/identity"
 	domain "app/domain/issues"
 	spaces "app/domain/spaces"
 	"app/shared/apperr"
 	"app/shared/patch"
+	"app/shared/uuid"
 )
 
 // edit collects the new state of an issue and how it differs from the old.

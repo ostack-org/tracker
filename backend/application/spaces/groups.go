@@ -3,11 +3,10 @@ package spaces
 import (
 	"context"
 
-	"github.com/google/uuid"
-
 	identity "app/domain/identity"
 	spaces "app/domain/spaces"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // Groups are organization-wide, managed by org admins.

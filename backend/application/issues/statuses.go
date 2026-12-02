@@ -4,11 +4,10 @@ import (
 	"context"
 	"errors"
 
-	"github.com/google/uuid"
-
 	identity "app/domain/identity"
 	domain "app/domain/issues"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // CreateStatus adds a status to the default workflow, reachable from any

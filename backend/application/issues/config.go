@@ -4,12 +4,11 @@ import (
 	"context"
 	"errors"
 
-	"github.com/google/uuid"
-
 	identity "app/domain/identity"
 	domain "app/domain/issues"
 	spaces "app/domain/spaces"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // Config lists everything that applies in a space, or the organization-wide

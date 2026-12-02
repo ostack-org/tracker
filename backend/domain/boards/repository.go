@@ -4,9 +4,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/google/uuid"
-
 	issues "app/domain/issues"
+	"app/shared/uuid"
 )
 
 // Issues is what boards read about issues, which the issues context manages.

@@ -11,8 +11,6 @@ import (
 	"slices"
 	"strings"
 	"time"
-
-	"github.com/spf13/cobra"
 )
 
 // Auto-tracking: coding agents call `tm hook` from their hooks. Each file
@@ -20,8 +18,8 @@ import (
 // edits stay fast). When the agent stops, the log becomes one comment on
 // that issue listing the files touched.
 
-func hookCmd() *cobra.Command {
-	cmd := &cobra.Command{
+func hookCmd() *Command {
+	cmd := &Command{
 		Use:   "hook",
 		Short: "Handle a coding-agent hook event (reads the event JSON on stdin)",
 		Long: `Records which files an agent edits under the active task (set with
@@ -38,8 +36,8 @@ Claude Code (.claude/settings.json):
   }
 
 It never fails the agent: problems go to stderr and it exits 0.`,
-		Args: cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, _ []string) error {
+		Args: NoArgs,
+		RunE: func(cmd *Command, _ []string) error {
 			if err := handleHook(cmd.Context(), os.Stdin, os.Stdout); err != nil {
 				fmt.Fprintln(os.Stderr, "tm hook:", err)
 			}

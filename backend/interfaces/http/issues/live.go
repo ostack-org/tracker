@@ -7,12 +7,11 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/google/uuid"
-
 	identity "app/domain/identity"
 	spaces "app/domain/spaces"
 	identityhttp "app/interfaces/http/identity"
 	"app/shared/live"
+	"app/shared/uuid"
 )
 
 // SpaceLister is what the stream needs of the spaces context: the spaces the

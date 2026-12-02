@@ -7,13 +7,12 @@ import (
 	"context"
 	"errors"
 
-	"github.com/google/uuid"
-
 	identity "app/domain/identity"
 	issues "app/domain/issues"
 	domain "app/domain/memory"
 	spaces "app/domain/spaces"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // Tx is what a use case works with inside one transaction.

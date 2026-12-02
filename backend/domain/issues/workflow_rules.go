@@ -6,9 +6,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/google/uuid"
-
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // Rule is one rule of a transition. Its type names a kind from ruleKinds;

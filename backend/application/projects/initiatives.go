@@ -5,11 +5,10 @@ import (
 	"errors"
 	"strconv"
 
-	"github.com/google/uuid"
-
 	identity "app/domain/identity"
 	domain "app/domain/projects"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 func listInitiatives(ctx context.Context, repo domain.Repository, m identity.Member, f domain.InitiativeFilter) ([]domain.Initiative, error) {

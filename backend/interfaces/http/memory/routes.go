@@ -7,14 +7,13 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/google/uuid"
-
 	application "app/application/memory"
 	identity "app/domain/identity"
 	domain "app/domain/memory"
 	"app/interfaces/http/httpx"
 	identityhttp "app/interfaces/http/identity"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 func Routes(mux *http.ServeMux, guard *identityhttp.Guard, svc *application.Service) {

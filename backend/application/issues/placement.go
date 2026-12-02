@@ -5,11 +5,10 @@ import (
 	"errors"
 	"strconv"
 
-	"github.com/google/uuid"
-
 	domain "app/domain/issues"
 	"app/shared/apperr"
 	"app/shared/patch"
+	"app/shared/uuid"
 )
 
 // Projects live above spaces. An issue's descendants follow it into a

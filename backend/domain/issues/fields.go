@@ -8,9 +8,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/google/uuid"
-
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // Custom fields. As with the rest of the configuration, rows without a space

@@ -9,11 +9,10 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/google/uuid"
-
 	identity "app/domain/identity"
 	"app/shared/apperr"
 	"app/shared/patch"
+	"app/shared/uuid"
 )
 
 var (

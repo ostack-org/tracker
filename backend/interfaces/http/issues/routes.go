@@ -4,11 +4,10 @@ package issues
 import (
 	"net/http"
 
-	"github.com/google/uuid"
-
 	application "app/application/issues"
 	identityhttp "app/interfaces/http/identity"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // Routes registers the issue and issue-configuration endpoints.

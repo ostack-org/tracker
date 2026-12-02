@@ -5,7 +5,7 @@ package live
 import (
 	"sync"
 
-	"github.com/google/uuid"
+	"app/shared/uuid"
 )
 
 // Change says that something on an issue changed. It names the issue only;

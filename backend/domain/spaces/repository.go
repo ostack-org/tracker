@@ -3,7 +3,7 @@ package spaces
 import (
 	"context"
 
-	"github.com/google/uuid"
+	"app/shared/uuid"
 )
 
 // Repository stores spaces, their members and groups for the current tenant.

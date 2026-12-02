@@ -5,10 +5,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/google/uuid"
-
 	identity "app/domain/identity"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 var (

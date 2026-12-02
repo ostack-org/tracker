@@ -5,12 +5,11 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/google/uuid"
-
 	domain "app/domain/boards"
 	identity "app/domain/identity"
 	spaces "app/domain/spaces"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // counts fills in how many issues each sprint has, and how many are done.

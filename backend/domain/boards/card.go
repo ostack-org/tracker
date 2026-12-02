@@ -3,9 +3,8 @@ package boards
 import (
 	"time"
 
-	"github.com/google/uuid"
-
 	spaces "app/domain/spaces"
+	"app/shared/uuid"
 )
 
 type Card struct {

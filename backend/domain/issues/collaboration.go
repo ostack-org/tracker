@@ -4,10 +4,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/google/uuid"
-
 	spaces "app/domain/spaces"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // MaxAttachment is the largest file an issue accepts.

@@ -8,7 +8,7 @@ package store
 import (
 	"context"
 
-	"github.com/google/uuid"
+	"app/shared/uuid"
 )
 
 const addTransitionRule = `-- name: AddTransitionRule :one

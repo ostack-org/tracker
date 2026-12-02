@@ -3,12 +3,11 @@ package documents
 import (
 	"context"
 
-	"github.com/google/uuid"
-
 	documents "app/domain/documents"
 	identity "app/domain/identity"
 	spaces "app/domain/spaces"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // List returns a space's groups and documents, in order.

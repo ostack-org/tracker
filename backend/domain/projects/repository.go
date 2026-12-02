@@ -3,9 +3,8 @@ package projects
 import (
 	"context"
 
-	"github.com/google/uuid"
-
 	spaces "app/domain/spaces"
+	"app/shared/uuid"
 )
 
 // ProjectFilter narrows a project list; nil fields match anything.

@@ -3,12 +3,11 @@ package issues
 import (
 	"context"
 
-	"github.com/google/uuid"
-
 	domain "app/domain/issues"
 	spaces "app/domain/spaces"
 	db "app/infrastructure/postgres"
 	"app/infrastructure/postgres/store"
+	"app/shared/uuid"
 )
 
 func (r repository) LinkTypes(ctx context.Context) ([]domain.LinkType, error) {

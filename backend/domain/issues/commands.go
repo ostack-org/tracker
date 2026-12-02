@@ -4,11 +4,10 @@ import (
 	"encoding/json"
 	"strconv"
 
-	"github.com/google/uuid"
-
 	identity "app/domain/identity"
 	"app/shared/apperr"
 	"app/shared/patch"
+	"app/shared/uuid"
 )
 
 // NewIssue is what is given to create an issue. Its JSON form identifies a

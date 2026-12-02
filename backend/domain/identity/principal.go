@@ -5,7 +5,7 @@ package identity
 import (
 	"slices"
 
-	"github.com/google/uuid"
+	"app/shared/uuid"
 )
 
 // Scopes an API token may carry. Identity management always needs a login session.

@@ -53,6 +53,12 @@ The Go code lives in `backend/`. It is split into layers, and each layer into th
 
 The web app lives in `frontend/` (Vue 3, Vite, Pinia, TanStack Query, Tailwind). It calls the API on the same origin: through the Vite proxy in development and through nginx in Docker. `WEB_PORT` in `.env` sets its port. Like the backend, its code is split into layers and each layer into contexts, with a shared component kit and themes; see [frontend/ARCHITECTURE.md](frontend/ARCHITECTURE.md).
 
+## Dependencies
+
+The backend has one third-party module, the Postgres driver `pgx`. Tokens, password hashing, migrations, the command line and the MCP server are written on the standard library; see [backend/ARCHITECTURE.md](backend/ARCHITECTURE.md#dependencies).
+
+Passwords are hashed with PBKDF2. An install created before that change holds bcrypt hashes, which cannot be checked any more: run `make reset` on a development install, or have its people sign up again.
+
 ## Tenant isolation
 
 The server uses two restricted database roles and refuses to start with one that bypasses row-level security. `app_tenant` handles tenant data and must go through `db.InTenant`. `app_identity` handles identity and is the only role that can read credentials. A migration that adds a table must call `protect_tenant_table`; a test fails if it is forgotten.

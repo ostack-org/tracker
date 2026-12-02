@@ -3,7 +3,7 @@ package documents
 import (
 	"context"
 
-	"github.com/google/uuid"
+	"app/shared/uuid"
 )
 
 // Repository stores the documents and groups of spaces. Methods that report a

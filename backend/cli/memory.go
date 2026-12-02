@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"app/cli/mcp"
 )
 
 // AgentScopes is what a coding agent's token needs: track work and use memory.

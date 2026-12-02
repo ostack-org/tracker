@@ -3,11 +3,10 @@ package projects
 import (
 	"context"
 
-	"github.com/google/uuid"
-
 	identity "app/domain/identity"
 	domain "app/domain/projects"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // Kind says whose updates are meant.

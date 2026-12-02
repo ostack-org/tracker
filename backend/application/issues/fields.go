@@ -8,12 +8,11 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/google/uuid"
-
 	identity "app/domain/identity"
 	domain "app/domain/issues"
 	spaces "app/domain/spaces"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // setFields writes custom field values (null clears one) and returns the

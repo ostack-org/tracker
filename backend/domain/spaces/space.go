@@ -12,9 +12,8 @@ package spaces
 import (
 	"time"
 
-	"github.com/google/uuid"
-
 	identity "app/domain/identity"
+	"app/shared/uuid"
 )
 
 type Person struct {

@@ -5,10 +5,9 @@ import (
 	"errors"
 	"time"
 
-	"github.com/google/uuid"
-
 	identity "app/domain/identity"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // SetupNeeded reports whether the install still waits for its first-run

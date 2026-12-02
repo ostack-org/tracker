@@ -3,9 +3,8 @@ package issues
 import (
 	"time"
 
-	"github.com/google/uuid"
-
 	spaces "app/domain/spaces"
+	"app/shared/uuid"
 )
 
 // Change is one field of an issue going from one value to another, as history

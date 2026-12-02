@@ -4,14 +4,13 @@ package projects
 import (
 	"net/http"
 
-	"github.com/google/uuid"
-
 	application "app/application/projects"
 	identity "app/domain/identity"
 	domain "app/domain/projects"
 	"app/interfaces/http/httpx"
 	identityhttp "app/interfaces/http/identity"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // Routes registers projects, milestones, initiatives and their updates.

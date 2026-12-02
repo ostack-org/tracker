@@ -3,12 +3,11 @@ package identity
 import (
 	"net/http"
 
-	"github.com/google/uuid"
-
 	application "app/application/identity"
 	identity "app/domain/identity"
 	"app/interfaces/http/httpx"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // Routes registers identity's endpoints.

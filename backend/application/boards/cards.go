@@ -6,13 +6,12 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/google/uuid"
-
 	domain "app/domain/boards"
 	identity "app/domain/identity"
 	issues "app/domain/issues"
 	spaces "app/domain/spaces"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // cards reads the matching cards with their columns, custom field values and

@@ -6,12 +6,11 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/google/uuid"
-
 	identity "app/domain/identity"
 	domain "app/domain/issues"
 	spaces "app/domain/spaces"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 func transitions(ctx context.Context, repo domain.Repository, r domain.Record, space uuid.UUID) ([]domain.Transition, error) {

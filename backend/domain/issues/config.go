@@ -4,9 +4,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/google/uuid"
-
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // Issue configuration: types, statuses, priorities and resolutions. Rows

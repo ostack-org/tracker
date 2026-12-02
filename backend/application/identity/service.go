@@ -4,9 +4,8 @@ package identity
 import (
 	"context"
 
-	"github.com/google/uuid"
-
 	identity "app/domain/identity"
+	"app/shared/uuid"
 )
 
 // Store gives access to identity's data, alone or in a transaction.

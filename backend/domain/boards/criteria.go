@@ -6,10 +6,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/google/uuid"
-
 	identity "app/domain/identity"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // Criteria selects issues. It is the structured form of a natural-language

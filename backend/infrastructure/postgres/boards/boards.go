@@ -6,12 +6,11 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/google/uuid"
-
 	domain "app/domain/boards"
 	spaces "app/domain/spaces"
 	db "app/infrastructure/postgres"
 	"app/infrastructure/postgres/store"
+	"app/shared/uuid"
 )
 
 // A board's filter is shared with whoever can see the board.

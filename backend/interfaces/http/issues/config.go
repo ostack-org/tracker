@@ -4,13 +4,12 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/google/uuid"
-
 	identity "app/domain/identity"
 	domain "app/domain/issues"
 	"app/interfaces/http/httpx"
 	identityhttp "app/interfaces/http/identity"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 func (h handlers) issueConfig(w http.ResponseWriter, r *http.Request, m identity.Member) error {

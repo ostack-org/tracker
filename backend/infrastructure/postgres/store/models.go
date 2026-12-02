@@ -7,9 +7,8 @@ package store
 import (
 	"time"
 
-	"github.com/google/uuid"
+	"app/shared/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/pgvector/pgvector-go"
 )
 
 type Agent struct {
@@ -151,9 +150,9 @@ type ChatSession struct {
 }
 
 type ChunkEmbedding struct {
-	ChunkID   uuid.UUID        `json:"chunk_id"`
-	Model     string           `json:"model"`
-	Embedding *pgvector.Vector `json:"embedding"`
+	ChunkID   uuid.UUID `json:"chunk_id"`
+	Model     string    `json:"model"`
+	Embedding *string   `json:"embedding"`
 }
 
 type Comment struct {

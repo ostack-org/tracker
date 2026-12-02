@@ -13,8 +13,9 @@ infrastructure/      adapters and technical code
 interfaces/
   http/<context>/      routes and handlers
   http/httpx/          JSON and error responses
-shared/              errors and small types every layer may use
+shared/              errors and small types every layer may use (apperr, uuid, patch, live)
 cli/                 command line and MCP server (stdio and remote), a client of the HTTP API
+  mcp/               the Model Context Protocol itself: JSON-RPC, stdio and HTTP transports; knows nothing of tasks
 cmd/                 entry points
 ```
 
@@ -28,8 +29,8 @@ A request goes `interfaces/http` → `application` → `domain`, and the applica
 
 | Code in | May import |
 |:--|:--|
-| `shared/` | `shared/`, the standard library, `uuid` |
-| `domain/` | `shared/`, other domains, the standard library without I/O, `uuid` |
+| `shared/` | `shared/`, the standard library |
+| `domain/` | `shared/`, other domains, the standard library without I/O |
 | `application/` | what a domain may, and its own context's application |
 | `infrastructure/` | anything but `interfaces/` and `api/` |
 | `interfaces/` | anything but `infrastructure/` and `api/` |
@@ -38,6 +39,12 @@ A request goes `interfaces/http` → `application` → `domain`, and the applica
 The technical packages (`config`, `files/blob`, the root of `postgres` with `store` and `dbtest`, and `httpx`) import only `shared/` and each other.
 
 Contexts must not depend on each other in a cycle. The order, lowest first: identity, spaces, issues, then boards, documents, projects and agents, then memory.
+
+## Dependencies
+
+The only third-party module is `pgx`, the Postgres driver; writing one is not worth it. Everything else is the standard library or ours: identifiers (`shared/uuid`), access tokens (HMAC-signed JWTs in `infrastructure/security`), password hashes (PBKDF2-HMAC-SHA256, `pbkdf2-sha256$iterations$salt$key`, the cost stored in each hash), the migration runner (`infrastructure/postgres/migrate.go`, which keeps goose's `goose_db_version` history table and its `-- +goose` markers so installs migrated before carry on), the command line (`cli/command.go`, on `flag`) and MCP (`cli/mcp`). Adding a module needs a reason that the standard library cannot meet; ask first.
+
+The MCP server speaks revisions 2024-11-05 to 2025-11-25, which open with `initialize`. The newest revision replaces that with `server/discover`; a client that finds it missing falls back to `initialize`, so nothing is lost until `initialize` is retired.
 
 ## Conventions
 

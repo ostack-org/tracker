@@ -8,9 +8,8 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/google/uuid"
-
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // ErrStale means the issue changed since the caller read it.

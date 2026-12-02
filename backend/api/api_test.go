@@ -11,6 +11,7 @@ import (
 	"app/api"
 	"app/infrastructure/files/blob"
 	"app/infrastructure/postgres/dbtest"
+	"app/infrastructure/security"
 )
 
 type client struct {
@@ -76,10 +77,12 @@ func setup(t *testing.T, open bool) (*client, dbtest.DB) {
 }
 
 func withRegistration(t *testing.T, d dbtest.DB, open bool) *client {
-	s, err := api.NewIdentity(d.Auth, d.App, bytes.Repeat([]byte("k"), 32), open)
+	// A low cost: hashing at the real one would dominate the suite.
+	passwords, err := security.NewPasswordsWithCost(1000)
 	if err != nil {
 		t.Fatal(err)
 	}
+	s := api.NewIdentity(d.Auth, d.App, passwords, bytes.Repeat([]byte("k"), 32), open)
 	return &client{t: t, h: api.New(t.Context(), s, d.App, blob.Dir(t.TempDir()))}
 }
 

@@ -6,12 +6,11 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/google/uuid"
-
 	identity "app/domain/identity"
 	domain "app/domain/issues"
 	spaces "app/domain/spaces"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 func (s *Service) Attachments(ctx context.Context, m identity.Member, key string) ([]domain.Attachment, error) {

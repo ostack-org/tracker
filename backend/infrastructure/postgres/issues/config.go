@@ -4,13 +4,13 @@ import (
 	"context"
 	"errors"
 
-	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgconn"
 
 	domain "app/domain/issues"
 	db "app/infrastructure/postgres"
 	"app/infrastructure/postgres/store"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // deleted reports a delete's outcome; a foreign key violation means the row is

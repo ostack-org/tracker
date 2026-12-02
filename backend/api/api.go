@@ -47,12 +47,8 @@ import (
 // NewIdentity builds the identity use cases. auth is the pool that may read
 // credentials, tenant the one bound by row-level security, and secret signs
 // access tokens.
-func NewIdentity(auth, tenant *pgxpool.Pool, secret []byte, allowRegistration bool) (*identityapp.Service, error) {
-	passwords, err := security.NewPasswords()
-	if err != nil {
-		return nil, err
-	}
-	return identityapp.New(identitypg.New(auth, tenant), passwords, security.JWT{Secret: secret}, security.Secrets{}, allowRegistration), nil
+func NewIdentity(auth, tenant *pgxpool.Pool, passwords security.Passwords, secret []byte, allowRegistration bool) *identityapp.Service {
+	return identityapp.New(identitypg.New(auth, tenant), passwords, security.JWT{Secret: secret}, security.Secrets{}, allowRegistration)
 }
 
 // New builds the router. id serves identity and authenticates every request;

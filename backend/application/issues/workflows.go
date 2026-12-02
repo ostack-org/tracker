@@ -5,12 +5,11 @@ import (
 	"errors"
 	"slices"
 
-	"github.com/google/uuid"
-
 	identity "app/domain/identity"
 	domain "app/domain/issues"
 	spaces "app/domain/spaces"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // WorkflowList is the workflows that apply in a scope and, in a space, the

@@ -9,9 +9,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/google/uuid"
-
 	spaces "app/domain/spaces"
+	"app/shared/uuid"
 )
 
 const DateLayout = "2006-01-02"

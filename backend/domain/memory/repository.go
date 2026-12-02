@@ -3,11 +3,10 @@ package memory
 import (
 	"context"
 
-	"github.com/google/uuid"
-
 	agents "app/domain/agents"
 	documents "app/domain/documents"
 	issues "app/domain/issues"
+	"app/shared/uuid"
 )
 
 // Filter narrows what is recalled.

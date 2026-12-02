@@ -3,10 +3,9 @@ package memory
 import (
 	"testing"
 
-	"github.com/google/uuid"
-
 	identity "app/domain/identity"
 	spaces "app/domain/spaces"
+	"app/shared/uuid"
 )
 
 func TestCheckState(t *testing.T) {

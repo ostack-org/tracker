@@ -4,12 +4,11 @@ import (
 	"context"
 	"slices"
 
-	"github.com/google/uuid"
-
 	domain "app/domain/boards"
 	identity "app/domain/identity"
 	spaces "app/domain/spaces"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // Rank places issues just above or below another one.

@@ -4,14 +4,13 @@ package documents
 import (
 	"net/http"
 
-	"github.com/google/uuid"
-
 	application "app/application/documents"
 	documents "app/domain/documents"
 	identity "app/domain/identity"
 	"app/interfaces/http/httpx"
 	identityhttp "app/interfaces/http/identity"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // Routes registers documents and their groups under a space.

@@ -5,12 +5,11 @@ package boards
 import (
 	"context"
 
-	"github.com/google/uuid"
-
 	domain "app/domain/boards"
 	identity "app/domain/identity"
 	issues "app/domain/issues"
 	spaces "app/domain/spaces"
+	"app/shared/uuid"
 )
 
 // Tx is what a use case works with inside one transaction.

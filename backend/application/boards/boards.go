@@ -5,12 +5,11 @@ import (
 	"errors"
 	"slices"
 
-	"github.com/google/uuid"
-
 	domain "app/domain/boards"
 	identity "app/domain/identity"
 	spaces "app/domain/spaces"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // settings falls back to the default card fields, plus story points while the

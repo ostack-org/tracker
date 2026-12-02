@@ -9,7 +9,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/google/uuid"
+	"app/shared/uuid"
 )
 
 const addProjectMember = `-- name: AddProjectMember :exec

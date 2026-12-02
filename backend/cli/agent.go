@@ -4,7 +4,7 @@ import (
 	"context"
 	"strings"
 
-	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"app/cli/mcp"
 )
 
 // The server marks what a coding agent does with the agent's name, sent in the
@@ -38,20 +38,16 @@ func agentFromUserAgent(ua string) string {
 
 // tracking names each request after the client agent and, on every tool call,
 // tells the server the agent is still at work, so its runs don't show idle.
-func tracking(cl *Client, fallback string) mcp.Middleware {
-	return func(next mcp.MethodHandler) mcp.MethodHandler {
-		return func(ctx context.Context, method string, req mcp.Request) (mcp.Result, error) {
-			name := fallback
-			if r, ok := req.(interface{ ClientInfo() *mcp.Implementation }); ok {
-				if info := r.ClientInfo(); info != nil && info.Name != "" {
-					name = info.Name
-				}
-			}
-			ctx = withAgent(ctx, name)
-			if method == "tools/call" && name != "" {
-				_ = cl.do(ctx, "POST", "org/agents/heartbeat", nil, nil) // best effort
-			}
-			return next(ctx, method, req)
+func tracking(cl *Client, fallback string) func(ctx context.Context, method string, client *mcp.Implementation) context.Context {
+	return func(ctx context.Context, method string, client *mcp.Implementation) context.Context {
+		name := fallback
+		if client != nil && client.Name != "" {
+			name = client.Name
 		}
+		ctx = withAgent(ctx, name)
+		if method == "tools/call" && name != "" {
+			_ = cl.do(ctx, "POST", "org/agents/heartbeat", nil, nil) // best effort
+		}
+		return ctx
 	}
 }

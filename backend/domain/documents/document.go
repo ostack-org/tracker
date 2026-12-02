@@ -7,11 +7,10 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/google/uuid"
-
 	spaces "app/domain/spaces"
 	"app/shared/apperr"
 	"app/shared/patch"
+	"app/shared/uuid"
 )
 
 // ErrStale means the document changed since the caller read it.

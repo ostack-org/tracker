@@ -5,9 +5,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/google/uuid"
-
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // LayoutKeys are the built-in fields a layout can order or hide. Title,

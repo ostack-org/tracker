@@ -18,6 +18,7 @@ import (
 	"app/infrastructure/config"
 	"app/infrastructure/files/blob"
 	db "app/infrastructure/postgres"
+	"app/infrastructure/security"
 )
 
 func main() {
@@ -64,10 +65,11 @@ func serve(ctx context.Context) error {
 		return err
 	}
 	defer authPool.Close()
-	svc, err := api.NewIdentity(authPool, app, cfg.JWTSecret, cfg.AllowRegistration)
+	passwords, err := security.NewPasswords()
 	if err != nil {
 		return err
 	}
+	svc := api.NewIdentity(authPool, app, passwords, cfg.JWTSecret, cfg.AllowRegistration)
 	srv := &http.Server{Addr: cfg.Addr, Handler: api.New(ctx, svc, app, blob.Dir(cfg.FilesDir)),
 		ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 30 * time.Second, IdleTimeout: 2 * time.Minute}
 	done := make(chan error, 1)

@@ -6,10 +6,10 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"app/shared/live"
+	"app/shared/uuid"
 )
 
 // Channel is where the notify_change trigger announces committed changes.

@@ -4,12 +4,11 @@ import (
 	"context"
 	"time"
 
-	"github.com/google/uuid"
-
 	identity "app/domain/identity"
 	db "app/infrastructure/postgres"
 	"app/infrastructure/postgres/store"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // repository implements identity.Repository on a connection or a transaction.

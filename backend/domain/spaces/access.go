@@ -4,10 +4,9 @@ import (
 	"context"
 	"strings"
 
-	"github.com/google/uuid"
-
 	identity "app/domain/identity"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // Level is what the caller may do in a space. Each level includes the ones below.

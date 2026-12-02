@@ -5,13 +5,13 @@ import (
 	"encoding/json"
 	"errors"
 
-	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
 	domain "app/domain/issues"
 	db "app/infrastructure/postgres"
 	"app/infrastructure/postgres/store"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // Rules are stored as rows of workflow_rules: one condition_group holding the

@@ -5,14 +5,13 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/google/uuid"
-
 	application "app/application/boards"
 	domain "app/domain/boards"
 	identity "app/domain/identity"
 	"app/interfaces/http/httpx"
 	identityhttp "app/interfaces/http/identity"
 	"app/shared/apperr"
+	"app/shared/uuid"
 )
 
 // Routes registers boards, sprints, the backlog and ranking.
