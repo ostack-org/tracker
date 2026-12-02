@@ -70,7 +70,13 @@ func serve(ctx context.Context) error {
 		return err
 	}
 	svc := api.NewIdentity(authPool, app, passwords, cfg.JWTSecret, cfg.AllowRegistration)
-	srv := &http.Server{Addr: cfg.Addr, Handler: api.New(ctx, svc, app, blob.Dir(cfg.FilesDir)),
+	handler := api.New(ctx, svc, app, blob.Dir(cfg.FilesDir))
+	if cfg.WebDir != "" {
+		if handler, err = api.WithWeb(handler, cfg.WebDir); err != nil {
+			return err
+		}
+	}
+	srv := &http.Server{Addr: cfg.Addr, Handler: handler,
 		ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 30 * time.Second, IdleTimeout: 2 * time.Minute}
 	done := make(chan error, 1)
 	go func() { done <- srv.ListenAndServe() }()

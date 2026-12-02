@@ -1,0 +1,51 @@
+@layer base {
+  html,
+  body,
+  app-root {
+    height: 100%;
+  }
+  app-root {
+    display: block;
+  }
+  body {
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 20px;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: 'ss01';
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-bold) transparent;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+  }
+  /* Fields show focus with their caret and background, never an outline. */
+  :is(input:not([type='checkbox'], [type='radio']), textarea, select):focus-visible {
+    outline: none;
+  }
+  /* Selected text: a brand tint strong enough to read on any surface. */
+  ::selection {
+    background: var(--text-selection);
+  }
+  /* Anything that acts on click shows the pointer: link-styled and plain buttons
+     too, which default to the arrow. A cursor utility still overrides this. */
+  a[href],
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  select:not(:disabled),
+  summary,
+  input:is([type='checkbox'], [type='radio']):not(:disabled),
+  label:has(> input:is([type='checkbox'], [type='radio']):not(:disabled)) {
+    cursor: pointer;
+  }
+  /* Custom elements are inline by default; the kit's lay out as blocks unless
+     they say otherwise. */
+  ui-icon {
+    display: inline-block;
+    flex: none;
+  }
+}

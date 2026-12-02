@@ -1,0 +1,102 @@
+/* Motion: modals fade the backdrop and rise the dialog; menus pop in. Native
+   <dialog> and popover elements animate in from @starting-style and out by
+   keeping display and overlay until their transition ends. */
+@layer components {
+  .modal-blanket,
+  .modal::backdrop {
+    background: var(--blanket);
+    backdrop-filter: blur(2px);
+  }
+  .modal,
+  .modal::backdrop {
+    transition:
+      opacity 160ms ease-in,
+      transform 180ms ease-in,
+      backdrop-filter 180ms ease,
+      display 180ms allow-discrete,
+      overlay 180ms allow-discrete;
+    opacity: 0;
+  }
+  .modal {
+    transform: translateY(8px) scale(0.985);
+  }
+  .modal::backdrop {
+    backdrop-filter: blur(0);
+  }
+  .modal[open],
+  .modal[open]::backdrop {
+    opacity: 1;
+    transition:
+      opacity 220ms ease,
+      transform 320ms cubic-bezier(0.16, 1, 0.3, 1),
+      backdrop-filter 200ms ease,
+      display 320ms allow-discrete,
+      overlay 320ms allow-discrete;
+  }
+  .modal[open] {
+    transform: none;
+  }
+  .modal[open]::backdrop {
+    backdrop-filter: blur(2px);
+  }
+  @starting-style {
+    .modal[open] {
+      opacity: 0;
+      transform: translateY(16px) scale(0.97);
+    }
+    .modal[open]::backdrop {
+      opacity: 0;
+      backdrop-filter: blur(0);
+    }
+  }
+
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+  }
+  .menu {
+    animation: menu-in 160ms cubic-bezier(0.16, 1, 0.3, 1);
+    transform-origin: top;
+  }
+
+  /* Onboarding's pitch fades in line by line (--i is the line's place). */
+  @keyframes pitch-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+      filter: blur(4px);
+    }
+  }
+  .pitch-line {
+    animation: pitch-in 0.7s ease both;
+    animation-delay: calc(var(--i, 0) * 150ms + 100ms);
+  }
+  .pitch-leave {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  /* A step of a wizard rises in when it replaces the last one. */
+  @keyframes step-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  .step-in {
+    animation: step-in 0.25s ease both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after,
+    ::backdrop {
+      animation-duration: 1ms !important;
+      animation-delay: 0ms !important;
+      transition-duration: 1ms !important;
+    }
+  }
+}

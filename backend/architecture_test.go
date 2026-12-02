@@ -20,6 +20,7 @@ var roots = []string{"domain", "application", "infrastructure/postgres", "interf
 var technical = []string{
 	"infrastructure/config", "infrastructure/files/blob", "infrastructure/postgres",
 	"infrastructure/postgres/dbtest", "infrastructure/postgres/store", "interfaces/http/httpx",
+	"interfaces/http/web",
 }
 
 // place says where a package sits: its layer, which is its top directory, and

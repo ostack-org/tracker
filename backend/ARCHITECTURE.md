@@ -13,6 +13,7 @@ infrastructure/      adapters and technical code
 interfaces/
   http/<context>/      routes and handlers
   http/httpx/          JSON and error responses
+  http/web/            the web app's files, served beside the API
 shared/              errors and small types every layer may use (apperr, uuid, patch, live)
 cli/                 command line and MCP server (stdio and remote), a client of the HTTP API
   mcp/               the Model Context Protocol itself: JSON-RPC, stdio and HTTP transports; knows nothing of tasks
@@ -36,7 +37,7 @@ A request goes `interfaces/http` → `application` → `domain`, and the applica
 | `interfaces/` | anything but `infrastructure/` and `api/` |
 | `api/` | everything |
 
-The technical packages (`config`, `files/blob`, the root of `postgres` with `store` and `dbtest`, and `httpx`) import only `shared/` and each other.
+The technical packages (`config`, `files/blob`, the root of `postgres` with `store` and `dbtest`, `httpx` and `web`) import only `shared/` and each other.
 
 Contexts must not depend on each other in a cycle. The order, lowest first: identity, spaces, issues, then boards, documents, projects and agents, then memory.
 
@@ -60,6 +61,7 @@ The MCP server speaks revisions 2024-11-05 to 2025-11-25, which open with `initi
 - A person's coding agent acts with that person's token and names itself in the `X-Agent` header. The guard puts it on the `Principal`, `db.InTenantAs` sets it as `app.agent`, and history and comments record it beside the person. The agents context keeps the agent's run on an issue (working, waiting, done and so on).
 - Memory is what people and their agents remember: decisions, conventions, lessons. It never holds issue state, which always comes from the issues context. Visibility follows its space and issue through row-level security; queries also hide memory citing an issue or document the reader can't see. Recall also searches documents through the `documents.Finder` port, merging both rankings; documents are never copied into memory. Rules for who may add, promote and forget it, the secret filter and the recall budgets are in `domain/memory`. Agents can't add or promote core memory, so text an agent read can't reach every session. Memory proposed through `POST …/memory/proposals` waits as a candidate: recall, open and the core pack skip them until a member who may change that memory approves them, and whoever may approve one may reject it. A new memory reports active ones in the same place with a similar title as possible conflicts. Search stems English words and matches any word of the question (`app_recall_query`); `api/recall_test.go` holds recall@5 at 0.9 or better. The server runs `memory.Housekeeper` hourly, which expires unapproved candidates and retires an issue's older handoffs.
 - Live updates: triggers on issues, comments and agent runs `pg_notify` the `syncroom_changes` channel. `postgres.Listen` feeds a `shared/live.Hub`, and `GET /v1/orgs/{org}/live` streams the changes in visible spaces as server-sent events. They name the issue only; clients refetch through the API.
+- The server serves the web app from `WEB_DIR` on the API's origin (`api.WithWeb`): `/v1/` and the health checks go to the API, any other path to `interfaces/http/web`, which falls back to `index.html` for the app's routes. Files are read per request with a content-hash ETag and `Cache-Control: no-cache`; pages carry a Content-Security-Policy that allows the import map by its hash and no other inline script or style.
 - SQL lives beside its adapter. After changing it, run `make generate`; the generated `infrastructure/postgres/store` is shared by all adapters.
 
 ## Adding a context

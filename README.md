@@ -8,7 +8,7 @@ Needs Docker, Go 1.21+ (it downloads the pinned toolchain), make and openssl.
 
 ```sh
 make env    # writes .env with random secrets
-make up     # Postgres, migrations, API on http://127.0.0.1:8080, web app on http://127.0.0.1:3000
+make up     # Postgres, migrations, the API and the web app, both on http://127.0.0.1:8080
 ```
 
 Open the web app. A new install opens on its welcome screen, which takes three steps:
@@ -30,9 +30,8 @@ Whoever reaches the welcome screen first claims the install, so finish setup bef
 | `make lint` | gofmt and vet |
 | `make generate` | Regenerate `backend/infrastructure/postgres/store` from each context's `.sql` queries |
 | `make cli` | Build the `tm` command line and MCP server into `backend/bin/tm` |
-| `make web` | Web app dev server on http://127.0.0.1:5173 (proxies `/v1` to the API; set `API_URL` to change it) |
-| `make web-check` | Check formatting, type-check and build the web app |
-| `make web-format` | Format the web app with Prettier |
+| `make web` | Serve `web/` from your working tree on http://127.0.0.1:8080: edit, reload, no build |
+| `make web-check` | Architecture and whitespace checks and unit tests for the web app, and its types if `tsc` is installed |
 
 The Go code lives in `backend/`. It is split into layers, and each layer into the same contexts: identity, spaces, issues, boards, documents, projects and agents; see [backend/ARCHITECTURE.md](backend/ARCHITECTURE.md).
 
@@ -51,11 +50,11 @@ The Go code lives in `backend/`. It is split into layers, and each layer into th
 - `cli/`: the `tm` command line, MCP server and agent hook; a client of the HTTP API
 - `cmd/server`: entry point (`serve`, `migrate`); `cmd/tm`: the command line
 
-The web app lives in `frontend/` (Vue 3, Vite, Pinia, TanStack Query, Tailwind). It calls the API on the same origin: through the Vite proxy in development and through nginx in Docker. `WEB_PORT` in `.env` sets its port. Like the backend, its code is split into layers and each layer into contexts, with a shared component kit and themes; see [frontend/ARCHITECTURE.md](frontend/ARCHITECTURE.md).
+The web app lives in `web/`: web components, plain JavaScript with JSDoc types and hand-written CSS, with no npm packages and no build step. The Go server serves it from `WEB_DIR` on the API's origin (the Docker image carries it). Like the backend, its code is split into layers and each layer into contexts, with a shared component kit and themes; see [web/ARCHITECTURE.md](web/ARCHITECTURE.md). Node is needed only to run its checks.
 
 ## Dependencies
 
-The backend has one third-party module, the Postgres driver `pgx`. Tokens, password hashing, migrations, the command line and the MCP server are written on the standard library; see [backend/ARCHITECTURE.md](backend/ARCHITECTURE.md#dependencies).
+The backend has one third-party module, the Postgres driver `pgx`; the web app has none. Tokens, password hashing, migrations, the command line and the MCP server are written on the standard library; see [backend/ARCHITECTURE.md](backend/ARCHITECTURE.md#dependencies).
 
 Passwords are hashed with PBKDF2. An install created before that change holds bcrypt hashes, which cannot be checked any more: run `make reset` on a development install, or have its people sign up again.
 
@@ -69,7 +68,7 @@ The server uses two restricted database roles and refuses to start with one that
 
 ```sh
 make cli && export PATH=$PWD/backend/bin:$PATH
-tm init --server http://127.0.0.1:3000 --space PAY   # sign in, save a token
+tm init --server http://127.0.0.1:8080 --space PAY   # sign in, save a token
 tm task "Build the export" --sub "API" --sub "UI" --start
 tm status                      # your open work as a tree
 tm transition PAY-1 "In Progress"
@@ -85,7 +84,7 @@ tm done -m "Shipped behind a flag"
 **Remote MCP.** Hosted agents that can't run `tm` locally use the same server over Streamable HTTP at `POST /v1/orgs/{org}/mcp`, with an API token as the bearer token. The token needs `issues:read`, plus the scopes for whatever the agent should do. `?space=KEY` sets the default space for new tasks.
 
 ```sh
-claude mcp add --transport http tasks "http://127.0.0.1:3000/v1/orgs/acme/mcp?space=PAY" \
+claude mcp add --transport http tasks "http://127.0.0.1:8080/v1/orgs/acme/mcp?space=PAY" \
   --header "Authorization: Bearer $TM_TOKEN"
 ```
 

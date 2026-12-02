@@ -1,0 +1,225 @@
+/* The workflow editor's diagram (presentation/issues/settings/workflow):
+   an SVG canvas with statuses, transition lines, a minimap and a dock. */
+@layer components {
+  .wf-canvas {
+    position: relative;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    background: var(--sunken);
+  }
+  .wf-svg {
+    display: block;
+    height: 100%;
+    width: 100%;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    &.is-panning {
+      cursor: grabbing;
+    }
+  }
+  .wf-dot {
+    fill: var(--border-bold);
+  }
+
+  /* Statuses */
+  .wf-node {
+    cursor: grab;
+    outline: none;
+  }
+  .wf-card {
+    fill: var(--raised);
+    stroke: var(--border);
+    stroke-width: 1;
+    transition: fill 120ms ease;
+  }
+  .wf-node:hover .wf-card {
+    fill: var(--raised-hover);
+  }
+  .wf-node.is-selected .wf-card,
+  .wf-node:focus-visible .wf-card {
+    stroke: var(--focus);
+    stroke-width: 2;
+  }
+  .wf-name {
+    fill: var(--text);
+    font-size: 14px;
+    font-weight: 500;
+    pointer-events: none;
+  }
+  .wf-start rect {
+    fill: var(--brand);
+  }
+  .wf-start path {
+    fill: var(--on-brand);
+  }
+  .wf-start text {
+    fill: var(--on-brand);
+    font-size: 10px;
+    font-weight: 600;
+    pointer-events: none;
+  }
+  .wf-handle {
+    fill: var(--brand);
+    stroke: var(--surface);
+    stroke-width: 2;
+    opacity: 0;
+    cursor: crosshair;
+    transition: opacity 120ms ease;
+  }
+  .wf-node:hover .wf-handle {
+    opacity: 1;
+  }
+
+  /* Moves open from every status, as chips above their target */
+  .wf-chip {
+    cursor: pointer;
+    color: var(--subtle);
+    outline: none;
+    & rect {
+      fill: var(--surface);
+      stroke: var(--border-bold);
+      stroke-dasharray: 3 2;
+    }
+    & text {
+      fill: currentColor;
+      font-size: 11px;
+      pointer-events: none;
+    }
+    &:hover,
+    &.is-selected,
+    &:focus-visible {
+      color: var(--text);
+    }
+    &.is-selected rect,
+    &:focus-visible rect {
+      stroke: var(--focus);
+      stroke-dasharray: none;
+    }
+  }
+  .wf-stem {
+    stroke: var(--border-bold);
+    stroke-dasharray: 3 2;
+  }
+
+  /* Transitions */
+  .wf-edge {
+    fill: none;
+    stroke: var(--border-bold);
+    stroke-width: 1.5;
+  }
+  .wf-hit {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 16;
+    cursor: pointer;
+  }
+  .wf-arrow {
+    fill: var(--border-bold);
+    pointer-events: none;
+  }
+  .wf-line:hover .wf-edge,
+  .wf-line.is-selected .wf-edge {
+    stroke: var(--brand);
+  }
+  .wf-line:hover .wf-arrow,
+  .wf-line.is-selected .wf-arrow {
+    fill: var(--brand);
+  }
+  .wf-label {
+    cursor: pointer;
+    outline: none;
+    & rect {
+      fill: var(--surface);
+      stroke: var(--border);
+    }
+    & text {
+      fill: var(--subtle);
+      font-size: 12px;
+      pointer-events: none;
+    }
+    &:hover rect {
+      stroke: var(--border-bold);
+    }
+    &:hover text,
+    &:focus-visible text {
+      fill: var(--text);
+    }
+  }
+  .wf-line.is-selected .wf-label rect,
+  .wf-label:focus-visible rect {
+    stroke: var(--focus);
+    stroke-width: 1.5;
+  }
+  .wf-line.is-selected .wf-label text {
+    fill: var(--text);
+  }
+  .wf-label .wf-count {
+    fill: var(--neutral-hover);
+    stroke: none;
+  }
+  .wf-label .wf-count-text {
+    fill: var(--subtle);
+    font-size: 10px;
+    font-weight: 600;
+  }
+  .wf-connect {
+    fill: none;
+    stroke: var(--brand);
+    stroke-width: 1.5;
+    stroke-dasharray: 5 4;
+    pointer-events: none;
+  }
+
+  /* Minimap and dock */
+  .wf-minimap {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    border-radius: 0.5rem;
+    background: var(--raised);
+    box-shadow: var(--shadow-raised);
+    cursor: pointer;
+  }
+  .wf-mini-node {
+    fill: var(--neutral-hover);
+  }
+  .wf-mini-view {
+    fill: color-mix(in srgb, var(--brand) 10%, transparent);
+    stroke: var(--brand);
+    vector-effect: non-scaling-stroke;
+    stroke-width: 1.5;
+  }
+  .wf-dock {
+    position: absolute;
+    bottom: 1.25rem;
+    left: 50%;
+    display: flex;
+    translate: -50% 0;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 1rem;
+    padding: 0.375rem;
+    background: var(--raised);
+    box-shadow: var(--shadow-overlay);
+  }
+  .wf-dock-divider {
+    align-self: stretch;
+    margin-inline: 0.25rem;
+    border-left: 1px solid var(--border);
+  }
+  .wf-dock-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    white-space: nowrap;
+    border-radius: 0.625rem;
+    padding: 0.375rem 0.625rem;
+    font-size: 0.8125rem;
+    color: var(--text);
+    &:hover {
+      background: var(--hover);
+    }
+  }
+}

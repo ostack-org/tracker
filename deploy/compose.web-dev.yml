@@ -1,0 +1,5 @@
+# Serves web/ from the working tree, so edits show on reload without a rebuild.
+services:
+  server:
+    volumes:
+      - ./web:/web:ro

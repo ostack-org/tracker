@@ -1,0 +1,7 @@
+.git
+.env
+backend/bin
+backend/*.test
+backend/*.out
+web/scripts
+documentation

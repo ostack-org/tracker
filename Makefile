@@ -1,4 +1,4 @@
-.PHONY: env up down reset generate test lint build cli web web-check web-format
+.PHONY: env up down reset generate test lint build cli web web-check
 SQLC = go run github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1
 
 env: ## create .env with random secrets (never overwrites)
@@ -36,11 +36,10 @@ test: ## integration tests in a throwaway Postgres
 	until docker exec $$c pg_isready -q -h 127.0.0.1 -U postgres; do sleep 0.5; done; \
 	cd backend && TEST_DATABASE_URL=postgres://postgres:test@$$(docker port $$c 5432/tcp | head -1)/postgres go test -race -count=1 -p 1 ./...
 
-web: ## web app dev server
-	cd frontend && npm install --no-fund --no-audit && npm run dev
+web: ## serve web/ from the working tree: edit, reload, no build
+	docker compose -f docker-compose.yml -f deploy/compose.web-dev.yml up -d --build server
 
-web-check:
-	cd frontend && npm install --no-fund --no-audit && npm run format:check && npm run build
-
-web-format: ## format the web app with Prettier
-	cd frontend && npm install --no-fund --no-audit && npm run format
+web-check: ## architecture and whitespace checks, unit tests, and types if tsc is installed
+	node web/scripts/check-architecture.mjs
+	node --import ./web/scripts/resolve.mjs --test 'web/src/**/*.test.js'
+	@if command -v tsc >/dev/null; then tsc -p web/jsconfig.json; else echo "tsc not found: skipping the web app's type check"; fi

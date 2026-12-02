@@ -1,0 +1,490 @@
+/* What kit components need beyond the utilities: arbitrary sizes, pseudo
+   elements, and the backdrop's animation. Each block names its component. */
+@layer components {
+  /* ui-avatar, ui-letter-tile */
+  .avatar {
+    font-weight: 600;
+    color: var(--on-accent);
+  }
+
+  /* ui-swatch-picker */
+  .swatch {
+    --ring-offset: 2px;
+    --ring-offset-color: var(--overlay);
+  }
+
+  /* ui-checkbox-menu, and checkboxes in menus */
+  .checkbox {
+    accent-color: var(--brand);
+  }
+
+  /* ui-editable-title */
+  .editable-title-page {
+    margin-inline: -0.25rem;
+    min-width: 0;
+    flex: 1;
+    padding-inline: 0.25rem;
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    font-weight: 600;
+  }
+  .editable-title-dialog {
+    margin-inline: -0.5rem;
+    width: calc(100% + 16px);
+    padding: 0.25rem 0.5rem;
+    font-size: 1.5rem;
+    line-height: 2rem;
+    font-weight: 500;
+  }
+
+  /* ui-property-list, ui-property */
+  .property-grid {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    align-items: center;
+    column-gap: 0.75rem;
+    padding: 0.5rem 1rem;
+  }
+  /* In the grid, a popover must span the column so long values truncate. */
+  .property-value > ui-popover,
+  .property-value > ui-popover > span {
+    display: flex;
+  }
+
+  /* ui-detail-layout */
+  .detail-aside {
+    width: 380px;
+  }
+  @media (width < 64rem) {
+    .detail-aside {
+      width: 100%;
+    }
+  }
+
+  /* ui-onboarding, ui-welcome */
+  .onboarding-form {
+    max-width: 460px;
+  }
+  @media (width < 48rem) {
+    .onboarding-form {
+      border-radius: 0.5rem;
+      border: 1px solid var(--border);
+      background-color: color-mix(in oklab, var(--overlay) 90%, transparent);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-overlay);
+      backdrop-filter: blur(8px);
+    }
+  }
+  .onboarding-pitch {
+    width: 30%;
+  }
+  .welcome-aside {
+    width: 38%;
+  }
+  .welcome-body {
+    max-width: 480px;
+  }
+
+  /* ui-ambient */
+  .ambient {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    contain: paint;
+    background: linear-gradient(
+      to bottom,
+      var(--sunken),
+      color-mix(in oklab, var(--c-teal) 6%, var(--sunken))
+    );
+    & .ambient-layers {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+    }
+    & .star {
+      position: absolute;
+      border-radius: 9999px;
+      background: var(--subtle);
+      opacity: var(--o);
+    }
+    & .twinkle {
+      animation: twinkle 6s ease-in-out infinite;
+    }
+    & .curtain {
+      position: absolute;
+      inset: -10% -25% 20%;
+      transform-origin: 50% 100%;
+      will-change: transform, opacity;
+    }
+    & .curtain svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+    & .curtain-a {
+      animation:
+        sway-a 26s ease-in-out infinite alternate,
+        breathe 9s ease-in-out infinite;
+    }
+    & .curtain-b {
+      opacity: 0.8;
+      animation:
+        sway-b 34s ease-in-out infinite alternate,
+        breathe 12s ease-in-out -4s infinite;
+    }
+    & .curtain-c {
+      opacity: 0.6;
+      animation:
+        sway-c 41s ease-in-out infinite alternate,
+        breathe 15s ease-in-out -7s infinite;
+    }
+    & .stop-teal {
+      stop-color: var(--c-teal);
+    }
+    & .stop-green {
+      stop-color: var(--c-green);
+    }
+    & .stop-cyan {
+      stop-color: var(--c-cyan);
+    }
+    & .stop-blue {
+      stop-color: var(--c-blue);
+    }
+    & .stop-purple {
+      stop-color: var(--c-purple);
+    }
+    & .stop-pink {
+      stop-color: var(--c-pink);
+    }
+    & .ray {
+      fill: var(--on-brand);
+    }
+    /* A little of the light reflected low in the sky. Static. */
+    & .horizon {
+      position: absolute;
+      inset: auto -20% -30% -20%;
+      height: 60%;
+      background: radial-gradient(
+        ellipse at 50% 100%,
+        color-mix(in oklab, var(--c-teal) 14%, transparent),
+        transparent 65%
+      );
+    }
+  }
+  /* Curtains fold and drift: a sway with a little skew and stretch. */
+  @keyframes sway-a {
+    0% {
+      transform: translateX(-6%) skewX(-6deg) scaleY(1);
+    }
+    50% {
+      transform: translateX(2%) skewX(3deg) scaleY(1.12);
+    }
+    100% {
+      transform: translateX(7%) skewX(-2deg) scaleY(0.94);
+    }
+  }
+  @keyframes sway-b {
+    0% {
+      transform: translateX(8%) skewX(5deg) scaleY(0.95);
+    }
+    50% {
+      transform: translateX(-3%) skewX(-4deg) scaleY(1.1);
+    }
+    100% {
+      transform: translateX(-8%) skewX(2deg) scaleY(1);
+    }
+  }
+  @keyframes sway-c {
+    0% {
+      transform: translateX(-4%) skewX(4deg) scaleY(1.05);
+    }
+    100% {
+      transform: translateX(6%) skewX(-5deg) scaleY(0.92);
+    }
+  }
+  @keyframes breathe {
+    50% {
+      opacity: 0.55;
+    }
+  }
+  @keyframes twinkle {
+    50% {
+      opacity: calc(var(--o) * 0.2);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ambient .curtain,
+    .ambient .twinkle {
+      animation: none;
+    }
+  }
+}
+
+/* ui-markdown-editor. Same box, padding and height whether idle or focused,
+   so nothing moves when you click in. */
+@layer components {
+  .md-editor {
+    position: relative;
+  }
+  .md-box {
+    border-radius: 0.375rem;
+    border: 1px solid transparent;
+    transition: background-color 150ms;
+  }
+  .md-input,
+  .md-preview {
+    display: block;
+    width: 100%;
+    padding: 0.375rem 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--text);
+    outline: none;
+  }
+  .md-input {
+    resize: none;
+    field-sizing: content;
+    cursor: text;
+  }
+  .md-inline .md-box,
+  .md-field .md-box {
+    max-height: 60vh;
+    overflow-y: auto;
+    &:focus-within {
+      background-color: var(--input);
+    }
+  }
+  .md-inline {
+    margin-inline: -0.5rem;
+    & .md-box:hover {
+      background-color: var(--hover);
+    }
+    & :is(.md-input, .md-preview) {
+      min-height: 3.875rem;
+    }
+  }
+  .md-field {
+    & .md-box {
+      border-color: var(--border-input);
+      background-color: var(--input);
+      &:hover {
+        background-color: var(--input-hover);
+      }
+    }
+    & :is(.md-input, .md-preview) {
+      min-height: 6.875rem;
+    }
+  }
+  .md-page {
+    & :is(.md-input, .md-preview) {
+      min-height: 50vh;
+      padding-inline: 0;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+    & .md-input {
+      font-family: var(--font-mono);
+      font-size: 14px;
+    }
+  }
+  .md-toolbar {
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+  }
+  .md-toolbar-pinned {
+    position: sticky;
+    top: 0;
+    margin-inline: -0.25rem;
+    margin-bottom: 0.5rem;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+    background-color: var(--surface);
+    padding: 0.375rem 0.125rem;
+  }
+  .md-toolbar-float {
+    pointer-events: none;
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    margin-bottom: 0.25rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border);
+    background-color: var(--overlay);
+    padding: 0.125rem;
+    opacity: 0;
+    box-shadow: var(--shadow-overlay);
+    transition: opacity 150ms;
+    .md-editor:focus-within > & {
+      pointer-events: auto;
+      opacity: 1;
+    }
+  }
+  .md-tool {
+    display: grid;
+    width: 1.5rem;
+    height: 1.5rem;
+    place-items: center;
+    border-radius: 0.375rem;
+    color: var(--subtle);
+    cursor: pointer;
+    transition:
+      background-color 150ms,
+      color 150ms;
+    &:hover:not(:disabled) {
+      background-color: var(--hover);
+      color: var(--text);
+    }
+    &[aria-pressed='true'] {
+      background-color: var(--selected);
+      color: var(--text);
+    }
+    &:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    .md-toolbar-pinned & {
+      width: 1.75rem;
+      height: 1.75rem;
+    }
+  }
+  .md-divider {
+    margin-inline: 0.125rem;
+    height: 1rem;
+    width: 1px;
+    background-color: var(--border);
+  }
+  /* agent-status-pill (presentation/agents) */
+  .agent-pill {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.375rem;
+    white-space: nowrap;
+    border-radius: 9999px;
+    padding: 0.125rem 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 600;
+    background: var(--pill-bg);
+    color: var(--pill-text);
+  }
+  .agent-pill-sm {
+    gap: 0.25rem;
+    padding-inline: 0.375rem;
+    font-size: var(--text-micro);
+  }
+  .agent-dot {
+    width: 0.375rem;
+    height: 0.375rem;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background: currentColor;
+  }
+  [data-look='live'] {
+    --pill-bg: var(--prog-bg);
+    --pill-text: var(--prog-text);
+    & .agent-dot {
+      animation: agent-pulse 1.6s ease-in-out infinite;
+    }
+  }
+  [data-look='attention'] {
+    --pill-bg: var(--prog-bold);
+    --pill-text: var(--prog-bold-text);
+  }
+  [data-look='good'] {
+    --pill-bg: var(--done-bg);
+    --pill-text: var(--done-text);
+  }
+  [data-look='bad'] {
+    --pill-bg: var(--danger-bg);
+    --pill-text: var(--danger);
+  }
+  [data-look='quiet'] {
+    --pill-bg: var(--todo-bg);
+    --pill-text: var(--todo-text);
+  }
+  @keyframes agent-pulse {
+    50% {
+      opacity: 0.25;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-look='live'] .agent-dot {
+      animation: none;
+    }
+  }
+  /* doc-row, doc-group-header (presentation/documents) */
+  .doc-row {
+    display: flex;
+    height: 1.75rem;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 0.375rem;
+    padding-inline: 0.5rem;
+    color: var(--text);
+    transition: background-color 150ms;
+    &:hover {
+      background: var(--hover);
+    }
+  }
+  .doc-active,
+  .doc-active:hover {
+    background: var(--selected);
+    color: var(--selected-text);
+  }
+  .doc-drop,
+  .drop-before {
+    box-shadow: inset 0 2px 0 var(--brand);
+  }
+
+  /* doc-editor's title: grows with its text */
+  .doc-title {
+    margin-bottom: 0.75rem;
+    field-sizing: content;
+    width: 100%;
+    resize: none;
+    background: transparent;
+    font-size: 28px;
+    line-height: 2.25rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    color: var(--text);
+    outline: none;
+    &::placeholder {
+      color: var(--subtlest);
+    }
+  }
+  /* column-editor's name field (presentation/boards/settings) */
+  .col-name {
+    height: 1.75rem;
+    min-width: 0;
+    flex: 1;
+    border-radius: 0.375rem;
+    background: transparent;
+    padding-inline: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--subtle);
+    outline: none;
+    &:hover {
+      background: var(--hover);
+    }
+    &:focus {
+      background: var(--input);
+    }
+  }
+  /* Icons drawn solid: a done milestone, a milestone on the timeline */
+  .icon-filled svg {
+    fill: currentColor;
+  }
+  .icon-halo svg {
+    fill: currentColor;
+    stroke: var(--surface);
+  }
+}

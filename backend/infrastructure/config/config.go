@@ -15,6 +15,7 @@ type Config struct {
 	JWTSecret         []byte
 	AllowRegistration bool
 	FilesDir          string // attachments; empty disables uploads
+	WebDir            string // the web app; empty serves the API alone
 }
 
 func Load() (Config, error) {
@@ -24,6 +25,7 @@ func Load() (Config, error) {
 		AuthDatabaseURL: os.Getenv("AUTH_DATABASE_URL"),
 		JWTSecret:       []byte(os.Getenv("JWT_SECRET")),
 		FilesDir:        os.Getenv("FILES_DIR"),
+		WebDir:          os.Getenv("WEB_DIR"),
 	}
 	if c.Addr == "" {
 		c.Addr = "127.0.0.1:8080"

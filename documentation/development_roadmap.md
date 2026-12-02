@@ -59,7 +59,7 @@ Schema and memory design: [database_schema.md](database_schema.md).
   - [x] Issue Linking (blocks, duplicates, relates to).
   - [x] Remote Links (stored by URL; GitHub/Bitbucket sync comes with integrations).
 - [x] **Social Features**
-  - [x] Comments (Markdown stored; rendering in the frontend).
+  - [x] Comments (Markdown stored; rendered by the web app).
   - [x] Watching.
   - [x] Attachments (local filesystem, content-addressed; S3 later).
 
@@ -259,14 +259,23 @@ Syncroom doesn't start coding agents. People run Claude Code themselves; it trac
 ---
 
 ## Phase 12: Frontend (Pure SPA Dashboard)
-**Goal:** A highly responsive, single-page application experience using Vue.js.
+**Goal:** A highly responsive single-page application with no third-party code: no npm packages, no build step.
 
-- [x] **Tech Stack**
-  - [x] **Vue 3** (Composition API).
-  - [x] **Vite** (Fast build tool/SPA feel).
-  - [x] **Pinia** (Reactive state management).
-  - [x] **Vue Router** (Client-side navigation).
-  - [x] **Tailwind CSS** (Utility-first styling).
+- [x] **Tech Stack** (replacing Vue 3, Vite, Pinia, Vue Router, TanStack Query, tiptap, vue-flow and Tailwind, which brought in 164 runtime packages)
+  - [x] Web components in the light DOM, our own signals and `html` tagged-template renderer.
+  - [x] Plain JavaScript with JSDoc and `// @ts-check`; native ES modules with an import map; no bundler.
+  - [x] Hand-written CSS on our own tokens and themes; self-hosted fonts; Lucide icon paths copied in.
+  - [x] Our own router (History API) and query cache.
+  - [x] Markdown `<textarea>` with a preview and our own safe renderer, replacing the tiptap editor.
+  - [x] Served by the Go server from `WEB_DIR` on the API's origin; nginx and the `web` container go.
+  - [x] Formatting in editors (`.prettierrc.json`, `.editorconfig`); checks with Node built-ins only (`check-architecture.mjs`, `node --test`).
+- [x] **Zero-dependency web app** (in `web/`; the Vue app is gone)
+  - [x] Foundation: signals, renderer, component base, router, query cache, HTTP client, Go static handler, tests.
+  - [x] Design system: tokens, themes, fonts, icons, the `shared/ui` kit, the Markdown editor, and a `/kit` page showing it.
+  - [x] App shell and identity: router and guards, shell and navigation, setup, sign-in, invites, account and organization settings.
+  - [x] Spaces and issues, including the SVG workflow editor, global search, the work item dialog and live updates.
+  - [x] Boards, projects, documents, agents and memory.
+  - [x] Cutover: `frontend/`, nginx and the `web` container deleted; Makefile, README, CLAUDE.md and architecture files updated. Interactions that screenshots cannot show (drag and drop, saving dialogs, the dark theme) still want a manual pass in a browser.
 - [ ] **Implementation**
   - [x] Create a "pure SPA" routing structure (no server-side re-renders).
   - [x] Implement real-time state syncing (EventSource on the server's live stream).
@@ -277,8 +286,7 @@ Syncroom doesn't start coding agents. People run Claude Code themselves; it trac
   - [ ] List/Table View (Data Table with filtering).
   - [ ] Space Settings / Administration.
 - [ ] **State Management**
-  - [x] Vue Query (TanStack Query for Vue) for API data.
-  - [ ] VeeValidate + Yup for complex forms (Create Issue, Edit Workflow).
+  - [x] A query cache for API data (TanStack Query today; our own in `web/`).
 
 ---
 
