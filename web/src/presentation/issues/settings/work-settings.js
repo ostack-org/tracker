@@ -86,9 +86,9 @@ export class WorkSettings extends Component {
           )}
         </nav>
       </aside>
-      <main class="min-w-0 flex-1">
+      <div class="min-w-0 flex-1">
         ${() => (ownSection() ? body() : this.props.section()(open()))}
-      </main>
+      </div>
     </div>`;
   }
 }

@@ -1,7 +1,7 @@
 // @ts-check
 // The create dialog: space, work type, summary and the common fields.
 //   <create-issue-dialog org="acme" space="PAY" .spaces=${…} board="…" sprint="…" @close=${…}>
-import { Component, define, html, when } from '@/shared/reactive/index.js';
+import { Component, computed, define, html, when } from '@/shared/reactive/index.js';
 import { btn, autofocus } from '@/shared/ui/index.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 import { useCreateWorkItem } from '@/application/boards/useCreateWorkItem.js';
@@ -50,7 +50,7 @@ class CreateIssueDialog extends Component {
         <ui-field label="Description" as="div">
           <ui-markdown-editor
             variant="field"
-            .value=${() => form().description}
+            .value=${computed(() => form().description)}
             .editable=${true}
             .placeholder=${'Add a description… Type **bold**, # heading, - list or [ ] task'}
             @update=${(/** @type {CustomEvent<string>} */ e) => set({ description: e.detail })}

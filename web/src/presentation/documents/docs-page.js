@@ -24,10 +24,13 @@ class DocsPage extends Component {
     const { canEdit, groups, empty, fresh, tree } = model;
     const path = computed(() => `/${org()}/spaces/${space()}/docs`);
 
-    // Open the first document when none is chosen.
+    // Open the first document when the tab itself is open with none chosen. Only
+    // there: leaving for another page also clears the document from the route,
+    // before this page is gone, and must not be turned back.
+    const onTab = computed(() => route()?.path.replace(/\/$/, '') === path());
     effect(() => {
       const t = tree.data();
-      if (!doc() && t?.documents.length) navigate(`${path.peek()}/${t.documents[0].id}`, { replace: true });
+      if (onTab() && t?.documents.length) navigate(`${path.peek()}/${t.documents[0].id}`, { replace: true });
     });
 
     /** @param {string | null} [group] */
@@ -54,7 +57,7 @@ class DocsPage extends Component {
     };
 
     return html`<doc-sidebar @hide=${hideTab}></doc-sidebar>
-      <main class="min-h-0 min-w-0 flex-1 overflow-y-auto">
+      <div class="min-h-0 min-w-0 flex-1 overflow-y-auto">
         ${() => {
           const d = doc();
           if (d)
@@ -76,7 +79,7 @@ class DocsPage extends Component {
             ></empty-documents>`,
           );
         }}
-      </main>`;
+      </div>`;
   }
 }
 define('docs-page', DocsPage);

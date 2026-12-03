@@ -71,6 +71,8 @@
   --c-slate: #7e8189;
   /* Text on a solid palette colour. */
   --on-palette: #ffffff;
+  /* How much of the palette colour an avatar keeps; the rest is black, so its initials read. */
+  --avatar-keep: 72%;
   --agent: var(--brand-2);
   --on-accent: #ffffff;
   /* The primary button: a lit top edge and a small drop. */

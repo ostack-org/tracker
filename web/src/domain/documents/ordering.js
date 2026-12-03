@@ -56,6 +56,33 @@ export function groupDrop(groups, id, target) {
   return between(list[i - 1]?.position, list[i]?.position);
 }
 
+/**
+ * The drop target that moves an item one place up (-1) or down (1) among its
+ * siblings, or null at the end of the list: what a keyboard does instead of a drag.
+ * @param {DocSummary[]} docs
+ * @param {DocGroup[]} groups
+ * @param {DragItem} item
+ * @param {-1 | 1} direction
+ * @returns {string | null}
+ */
+export function shiftTarget(docs, groups, item, direction) {
+  if (item.kind === 'group') {
+    const list = byPosition([...groups]);
+    const i = list.findIndex((g) => g.id === item.id);
+    if (i < 0) return null;
+    if (direction < 0) return i === 0 ? null : `group:${list[i - 1].id}`;
+    if (i === list.length - 1) return null;
+    return list[i + 2] ? `group:${list[i + 2].id}` : 'group:end';
+  }
+  const doc = docs.find((d) => d.id === item.id);
+  if (!doc) return null;
+  const list = byPosition(docs.filter((d) => d.group_id === doc.group_id));
+  const i = list.findIndex((d) => d.id === item.id);
+  if (direction < 0) return i === 0 ? null : `doc:${list[i - 1].id}`;
+  if (i === list.length - 1) return null;
+  return list[i + 2] ? `doc:${list[i + 2].id}` : `end:${doc.group_id ?? 'none'}`;
+}
+
 /** @param {DocSummary} d @param {string} query */
 export const matchTitle = (d, query) => {
   const t = query.trim().toLowerCase();

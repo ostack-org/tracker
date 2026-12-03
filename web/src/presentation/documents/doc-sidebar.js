@@ -19,6 +19,7 @@ class DocSidebar extends Component {
     // Ungrouped documents first, then each group.
     return html`<sidebar-toolbar @hide=${() => this.emit('hide')}></sidebar-toolbar>
       <nav class="min-h-0 flex-1 overflow-y-auto px-2 pb-4 text-compact" aria-label="Documents" @dragend=${end}>
+        <p id="doc-reorder-hint" class="sr-only">Press Alt with the up or down arrow to move this document. Use the document's Group menu to move it to another group.</p>
         <div
           class=${() => `min-h-2 rounded-md ${over() === 'end:none' ? 'bg-selected' : ''}`}
           @dragover=${(/** @type {DragEvent} */ e) => enter(e, 'end:none')}

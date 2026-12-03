@@ -71,7 +71,7 @@ class SideNavSpaces extends Component {
         </button>
         <button
           type="button"
-          class=${`${small} invisible text-subtlest group-hover:visible focus-visible:visible`}
+          class=${`${small} text-subtlest opacity-0 focus:opacity-100 group-hover:opacity-100`}
           aria-label="Create space"
           title="Create space"
           @click=${() => this.emit('new-space')}

@@ -6,7 +6,6 @@ import { useSession } from '@/application/identity/index.js';
 import { useSpaces } from '@/application/spaces/index.js';
 import { useSearch } from '@/application/issues/queries.js';
 import { spaceKeyOf } from '@/domain/spaces/index.js';
-import { useIssueLink } from '@/shared/composables/issueLink.js';
 import '@/presentation/spaces/index.js';
 import { recentIssueRow } from './recent-issue-row.js';
 
@@ -22,7 +21,6 @@ class ForYouPage extends Component {
     this.classList.add('page', 'mx-auto', 'block', 'max-w-[1100px]');
     const org = this.props.org;
     const session = useSession();
-    const { openIssue } = useIssueLink();
     const spaces = useSpaces(org);
     const mine = useSearch(org, { assignees: ['me'], status_categories: ['todo', 'in_progress'] }, 200);
     const recent = useSearch(org, {}, 30);
@@ -86,7 +84,7 @@ class ForYouPage extends Component {
           ${each(
             rows,
             (c) => c.id,
-            (c) => recentIssueRow(c, spaceName(c.key), () => openIssue(c.key)),
+            (c) => recentIssueRow(c, spaceName(c.key)),
           )}
         </ul>
       </section>`;

@@ -1,7 +1,8 @@
 // @ts-check
 // The description: Markdown that saves itself.
-import { Component, define, html, when } from '@/shared/reactive/index.js';
+import { Component, computed, define, html, when } from '@/shared/reactive/index.js';
 import { useDescriptionAutosave } from '@/application/issues/useDescriptionAutosave.js';
+import { uid } from '@/shared/ui/index.js';
 import { useDialog } from './context.js';
 
 class IssueDescription extends Component {
@@ -9,16 +10,19 @@ class IssueDescription extends Component {
     this.classList.add('mb-6', 'block');
     const { work, sections } = useDialog(this);
     const { description, state, focus, leave } = useDescriptionAutosave(work);
+    const heading = uid('description');
 
     return html`<ui-section-toggle
+        id=${heading}
         class="mb-1 block"
-        .open=${() => sections.open('description')}
+        .open=${computed(() => sections.open('description'))}
         @click=${() => sections.toggle('description')}
         >Description</ui-section-toggle
       >
       ${when(
         () => sections.open('description'),
         () => html`<ui-markdown-editor
+            labelledby=${heading}
             .value=${description}
             .editable=${work.canEdit}
             placeholder=${() => (work.canEdit() ? 'Add a description… Type **bold**, # heading, - list or [ ] task' : 'None')}

@@ -6,8 +6,10 @@
 // Give it .value and take update. Ctrl+Enter emits submit and Esc cancel, for
 // comment boxes. Variants: inline blends into the page until hovered, field is
 // a bordered input like the rest of a form, page pins the toolbar on top for
-// documents. The styles are in kit.css.
+// documents. The styles are in kit.css. Give it labelledby, the id of the
+// visible text that names it, wherever there is some.
 import { Component, computed, define, effect, html, signal, when } from '../../reactive/index.js';
+import { toolbarKeys } from '../navigation/roving.js';
 import { renderMarkdown } from '../../lib/markdown.js';
 import '../icons/ui-icon.js';
 import { continueList } from './commands.js';
@@ -54,6 +56,8 @@ export class UiMarkdownEditor extends Component {
     autofocus: false,
     variant: /** @type {EditorVariant} */ ('inline'),
     label: '',
+    // The id of a visible element that names it, such as a section's heading.
+    labelledby: '',
   };
 
   /** @type {HTMLTextAreaElement | null} */
@@ -114,17 +118,17 @@ export class UiMarkdownEditor extends Component {
         class=${() => (pinned() ? 'md-toolbar md-toolbar-pinned' : 'md-toolbar md-toolbar-float')}
         role="toolbar"
         aria-label="Formatting"
-        @mousedown=${(/** @type {MouseEvent} */ e) => e.preventDefault()}
+        ref=${toolbarKeys}
       >
         ${tools.map((t) =>
           t
             ? html`<button
                 type="button"
-                tabindex="-1"
                 class="md-tool"
                 title=${t.label}
                 aria-label=${t.label}
                 ?disabled=${preview}
+                @mousedown=${(/** @type {MouseEvent} */ e) => e.preventDefault()}
                 @click=${() => run(t)}
               >
                 <ui-icon name=${t.icon} size=${() => (pinned() ? 15 : 14)}></ui-icon>
@@ -134,11 +138,11 @@ export class UiMarkdownEditor extends Component {
         <span class="md-divider"></span>
         <button
           type="button"
-          tabindex="-1"
           class="md-tool"
           title=${() => (preview() ? 'Edit' : 'Preview')}
           aria-label=${() => (preview() ? 'Edit' : 'Preview')}
           aria-pressed=${() => String(preview())}
+          @mousedown=${(/** @type {MouseEvent} */ e) => e.preventDefault()}
           @click=${() => {
             preview.update((v) => !v);
             if (!preview()) queueMicrotask(() => this.#area?.focus());
@@ -154,6 +158,7 @@ export class UiMarkdownEditor extends Component {
         .value=${this.props.value.peek()}
         placeholder=${this.props.placeholder}
         aria-label=${() => this.props.label() || this.props.placeholder() || null}
+        aria-labelledby=${() => this.props.labelledby() || null}
         ref=${(/** @type {HTMLTextAreaElement} */ el) => {
           this.#area = el;
           if (this.props.autofocus.peek()) queueMicrotask(() => el.focus());

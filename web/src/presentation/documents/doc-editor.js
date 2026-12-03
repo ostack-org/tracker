@@ -2,8 +2,8 @@
 // One document: title and markdown body, saved as you type. Recreated per
 // document by docs-page, so switching documents flushes the pending save.
 //   <doc-editor org="acme" space="PAY" id="…" .canEdit=${true} .groups=${…} .fresh=${false} @deleted=${…}>
-import { Component, define, effect, html, when } from '@/shared/reactive/index.js';
-import { askToConfirm, typed } from '@/shared/ui/index.js';
+import { Component, computed, define, effect, html, when } from '@/shared/reactive/index.js';
+import { askToConfirm, typed, uid } from '@/shared/ui/index.js';
 import { useDocumentEditor } from '@/application/documents/useDocumentEditor.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 import './doc-meta.js';
@@ -26,6 +26,7 @@ class DocEditor extends Component {
 
     /** @type {HTMLTextAreaElement | undefined} */
     let titleEl;
+    const titleId = uid('doc-title');
     /** @type {HTMLElement & { focus: () => void } | undefined} */
     let editor;
     // A new document starts with the cursor in its title.
@@ -59,24 +60,34 @@ class DocEditor extends Component {
               @move=${(/** @type {CustomEvent} */ e) => model.moveToGroup(e.detail)}
               @remove=${remove.bind(this)}
             ></doc-meta>
-            <textarea
-              rows="1"
-              maxlength="255"
-              placeholder="Untitled"
-              aria-label="Title"
-              class="doc-title"
-              .readOnly=${() => !canEdit()}
-              .value=${title}
-              @input=${typed(title)}
-              @keydown=${(/** @type {KeyboardEvent} */ e) => e.key === 'Enter' && (e.preventDefault(), editor?.focus())}
-              @blur=${save}
-              ref=${(/** @type {any} */ el) => (titleEl = el)}
-            ></textarea>
+            ${when(
+              canEdit,
+              () => html`<div class="flex items-start gap-1">
+                <textarea
+                  id=${titleId}
+                  rows="1"
+                  maxlength="255"
+                  placeholder="Untitled"
+                  class="doc-title min-w-0 flex-1"
+                  .value=${title}
+                  @input=${typed(title)}
+                  @keydown=${(/** @type {KeyboardEvent} */ e) => e.key === 'Enter' && (e.preventDefault(), editor?.focus())}
+                  @blur=${save}
+                  ref=${(/** @type {any} */ el) => (titleEl = el)}
+                ></textarea>
+                <label for=${titleId} class="title-pencil doc-title-pencil"
+                  ><ui-icon name="pencil" size="16"></ui-icon><span class="sr-only">Title</span></label
+                >
+              </div>`,
+              () => html`<h1 id=${titleId} class="doc-title">${() => title() || 'Untitled'}</h1>`,
+            )}
             <ui-markdown-editor
               variant="page"
+              label="Body"
+              labelledby=${titleId}
               .value=${body}
               .editable=${canEdit}
-              .placeholder=${() => (canEdit() ? 'Start writing… Type # for a heading, - for a list, [ ] for a checklist' : 'Empty')}
+              .placeholder=${computed(() => (canEdit() ? 'Start writing… Type # for a heading, - for a list, [ ] for a checklist' : 'Empty'))}
               @update=${(/** @type {CustomEvent<string>} */ e) => body.set(e.detail)}
               @blur=${save}
               ref=${(/** @type {any} */ el) => (editor = el)}

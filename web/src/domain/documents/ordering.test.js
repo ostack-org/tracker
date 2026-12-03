@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { accepts, between, documentDrop, groupDrop, matchTitle } from './ordering.js';
+import { accepts, between, documentDrop, groupDrop, matchTitle, shiftTarget } from './ordering.js';
 
 const doc = (id, group_id, position) => ({ id, group_id, position, title: id, updated_at: '', updated_by: null });
 
@@ -40,4 +40,21 @@ test('titles match ignoring case, and untitled ones as "untitled"', () => {
   assert.equal(matchTitle({ ...doc('a', null, 1), title: 'Release Plan' }, 'plan'), true);
   assert.equal(matchTitle({ ...doc('a', null, 1), title: '' }, 'untit'), true);
   assert.equal(matchTitle({ ...doc('a', null, 1), title: 'x' }, 'y'), false);
+});
+
+test('shiftTarget names the drop that moves an item one place', () => {
+  const docs = [doc('a', 'g', 1), doc('b', 'g', 2), doc('c', 'g', 3), doc('x', null, 1)];
+  const item = (id) => ({ kind: 'doc', id });
+  assert.equal(shiftTarget(docs, [], item('b'), -1), 'doc:a');
+  assert.equal(shiftTarget(docs, [], item('a'), -1), null);
+  assert.equal(shiftTarget(docs, [], item('a'), 1), 'doc:c');
+  assert.equal(shiftTarget(docs, [], item('b'), 1), 'end:g');
+  assert.equal(shiftTarget(docs, [], item('c'), 1), null);
+  assert.equal(shiftTarget(docs, [], item('x'), 1), null);
+  const groups = [{ id: 'g1', position: 1 }, { id: 'g2', position: 2 }, { id: 'g3', position: 3 }];
+  const g = (id) => ({ kind: 'group', id });
+  assert.equal(shiftTarget([], groups, g('g2'), -1), 'group:g1');
+  assert.equal(shiftTarget([], groups, g('g1'), 1), 'group:g3');
+  assert.equal(shiftTarget([], groups, g('g2'), 1), 'group:end');
+  assert.equal(shiftTarget([], groups, g('g3'), 1), null);
 });

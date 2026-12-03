@@ -3,6 +3,7 @@
 // and .value (the chosen key) and take update.
 import { Component, define, each, html } from '../../reactive/index.js';
 import '../icons/ui-icon.js';
+import { roveTabs } from './roving.js';
 
 export class UiTabs extends Component {
   static props = { tabs: /** @type {import('./tabs.js').Tab[]} */ ([]), value: '' };
@@ -10,6 +11,7 @@ export class UiTabs extends Component {
   setup() {
     this.classList.add(...'-mx-1 flex items-center gap-1 overflow-x-auto border-b border-border pb-2'.split(' '));
     this.setAttribute('role', 'tablist');
+    roveTabs(this);
     const on = (/** @type {string} */ key) => this.props.value() === key;
     return html`${each(
       this.props.tabs,

@@ -2,7 +2,7 @@
 // A kanban or scrum board: toolbar, then columns (or swimlanes, or a table
 // for the other board types).
 import { Component, computed, define, html, signal, when } from '@/shared/reactive/index.js';
-import { btn } from '@/shared/ui/index.js';
+import { announce, btn } from '@/shared/ui/index.js';
 import { useIssueLink } from '@/shared/composables/issueLink.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 import { useAgentRuns } from '@/application/agents/index.js';
@@ -53,6 +53,13 @@ class BoardView extends Component {
         if (d) model.move(d.key, column, shown, d.index);
       },
       open: openIssue,
+      columns: () => boardColumns(),
+      moveTo: (key, column) => {
+        const shown = columns()[column]?.flat ?? [];
+        model.move(key, column, shown, shown.length);
+        const name = boardColumns().find((c) => c.id === column)?.name ?? '';
+        announce(`${key} moved to ${name}`);
+      },
       agentRun: (key) => agents.runOf(key),
     };
 

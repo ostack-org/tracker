@@ -278,8 +278,8 @@ Syncroom doesn't start coding agents. People run Claude Code themselves; it trac
   - [x] Cutover: `frontend/`, nginx and the `web` container deleted; Makefile, README, CLAUDE.md and architecture files updated. Interactions that screenshots cannot show (drag and drop, saving dialogs, the dark theme) still want a manual pass in a browser.
 - [ ] **Accessibility (WCAG 2.2 AA, public-sector use)**: see [accessibility.md](accessibility.md)
   - [x] Theme contrast test, static a11y checks in `make web-check`, keyboard links on work item rows.
-  - [ ] Kit widgets (tabs, menus, fields), app frame (skip link, page titles, focus on navigation), drag-and-drop alternatives, colour-only meaning, reflow and target size, forced colours.
-  - [ ] Screen-reader and keyboard test pass, then the ACR.
+  - [x] Kit widgets (tabs, menus, fields), app frame (skip link, page titles, focus on navigation), drag-and-drop alternatives, colour-only meaning, target size, forced colours.
+  - [ ] Human screen-reader and keyboard test pass, reflow check at 320px, then the ACR.
 - [ ] **Implementation**
   - [x] Create a "pure SPA" routing structure (no server-side re-renders).
   - [x] Implement real-time state syncing (EventSource on the server's live stream).

@@ -33,6 +33,17 @@ export class UiPopover extends Component {
   /** @type {HTMLElement | null} */
   #trigger = null;
 
+  /** The button or link inside the trigger that a keyboard reaches. @returns {HTMLElement | null} */
+  #control() {
+    return /** @type {HTMLElement | null} */ (this.#trigger?.querySelector('button, [href], [tabindex]') ?? null);
+  }
+
+  /** What a keyboard can act on inside the panel. @returns {HTMLElement[]} */
+  #items() {
+    const sel = 'button:not(:disabled), a[href], input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]';
+    return /** @type {HTMLElement[]} */ ([...(this.#panel?.querySelectorAll(sel) ?? [])]);
+  }
+
   setup() {
     this.classList.add('inline-flex', 'max-w-full');
     const place = () => this.#place();
@@ -47,9 +58,27 @@ export class UiPopover extends Component {
       e.stopPropagation();
       e.preventDefault();
       this.close();
-      /** @type {HTMLElement | null | undefined} */ (
-        this.#trigger?.querySelector('button, [href], [tabindex]')
-      )?.focus();
+    };
+    /** Arrow keys move through the panel's items; ArrowDown on the trigger opens it. @param {KeyboardEvent} e */
+    const arrows = (e) => {
+      const t = e.target instanceof HTMLElement ? e.target : null;
+      // Fields keep their own arrow keys: a select picks, a textarea moves its caret,
+      // and a text input only hands over on Up and Down.
+      const field = t?.matches('select, textarea') || (t?.matches('input') && !(e.key === 'ArrowDown' || e.key === 'ArrowUp'));
+      if (!this.open.peek()) {
+        if (e.key === 'ArrowDown' && this.#trigger?.contains(/** @type {Node} */ (e.target))) {
+          e.preventDefault();
+          this.show();
+        }
+        return;
+      }
+      if (field) return;
+      const items = this.#items();
+      const at = items.indexOf(/** @type {HTMLElement} */ (document.activeElement));
+      const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: items.length - 1 }[e.key];
+      if (to === undefined || !items.length) return;
+      e.preventDefault();
+      items[(to + items.length) % items.length].focus();
     };
     const stop = () => {
       document.removeEventListener('mousedown', outside, true);
@@ -57,6 +86,7 @@ export class UiPopover extends Component {
       window.removeEventListener('resize', place);
       window.removeEventListener('scroll', place, true);
     };
+    this.addEventListener('keydown', arrows);
     this.addEventListener('open', (e) => {
       if (e.target !== this) return;
       document.addEventListener('mousedown', outside, true);
@@ -72,9 +102,18 @@ export class UiPopover extends Component {
     const close = () => this.close();
     return html`<span
         class="inline-flex max-w-full"
-        ref=${(/** @type {HTMLElement} */ el) => (this.#trigger = el)}
-        @click=${() => this.toggle()}
-        >${trigger ? trigger(this.open) : this.slot('trigger')}</span
+        ref=${(/** @type {HTMLElement} */ el) => {
+          this.#trigger = el;
+          // Tell assistive technology the trigger opens something, and whether it is open.
+          queueMicrotask(() => {
+            // The click belongs on the button itself, not on a wrapper a keyboard cannot reach.
+            const control = this.#control();
+            control?.addEventListener('click', () => this.toggle());
+            control?.setAttribute('aria-haspopup', 'true');
+            control?.setAttribute('aria-expanded', 'false');
+          });
+        }}
+>${trigger ? trigger(this.open) : this.slot('trigger')}</span
       ><div
         popover="manual"
         class="menu"
@@ -92,15 +131,24 @@ export class UiPopover extends Component {
     if (this.open.peek() || !this.#panel) return;
     this.open.set(true);
     this.#panel.showPopover();
+    this.#control()?.setAttribute('aria-expanded', 'true');
     this.emit('open');
     this.#place();
-    requestAnimationFrame(() => this.#place());
+    requestAnimationFrame(() => {
+      this.#place();
+      // A keyboard user starts inside the panel, unless something there already took focus.
+      if (!this.#panel?.contains(document.activeElement)) this.#items()[0]?.focus();
+    });
   }
 
   close() {
     if (!this.open.peek()) return;
+    const hadFocus = !!this.#panel?.contains(document.activeElement);
     this.open.set(false);
     this.#panel?.hidePopover();
+    this.#control()?.setAttribute('aria-expanded', 'false');
+    // Focus returns to the trigger, so a keyboard user is not dropped at the top of the page.
+    if (hadFocus) this.#control()?.focus();
     this.emit('close');
   }
 

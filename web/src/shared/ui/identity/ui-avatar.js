@@ -30,6 +30,8 @@ export class UiAvatar extends Component {
       const p = this.props.person();
       const size = this.props.size();
       this.title = p ? p.display_name : 'Unassigned';
+      this.setAttribute('role', 'img');
+      this.setAttribute('aria-label', p ? p.display_name : 'Unassigned');
       this.classList.toggle('avatar', !!p);
       this.classList.toggle('bg-chip', !p);
       this.classList.toggle('text-subtle', !p);
@@ -37,7 +39,7 @@ export class UiAvatar extends Component {
         width: `${size}px`,
         height: `${size}px`,
         fontSize: p ? `${Math.max(9, Math.round(size * 0.4))}px` : '',
-        background: p ? pickColor(p.id, palette, 7) : '',
+        background: p ? `color-mix(in srgb, ${pickColor(p.id, palette, 7)} var(--avatar-keep), black)` : '',
       });
     });
     return html`${() => {

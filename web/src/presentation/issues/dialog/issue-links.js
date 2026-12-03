@@ -10,7 +10,7 @@ import './link-form.js';
 class IssueLinks extends Component {
   setup() {
     this.classList.add('block');
-    const { work, links, sections, goTo } = useDialog(this);
+    const { work, links, sections } = useDialog(this);
     const { adding, count, groups } = links;
     const remote = computed(() => links.links.data()?.remote_links ?? []);
 
@@ -18,7 +18,7 @@ class IssueLinks extends Component {
       () => count() > 0 || adding(),
       () => html`<div class="mb-6">
         <div class="mb-2 flex items-center gap-1">
-          <ui-section-toggle .open=${() => sections.open('links')} @click=${() => sections.toggle('links')}
+          <ui-section-toggle .open=${computed(() => sections.open('links'))} @click=${() => sections.toggle('links')}
             >Linked work items</ui-section-toggle
           >
           ${when(
@@ -44,21 +44,22 @@ class IssueLinks extends Component {
                 <div class="overflow-hidden rounded-md border border-border">
                   ${ls.map(
                     (l) => html`<div
+                      data-row
                       class="group flex h-10 cursor-pointer items-center gap-2 border-b border-border px-3 text-sm last:border-0 hover:bg-hover"
-                      @click=${() => goTo(l.key)}
                     >
                       <span class=${`key shrink-0 text-subtlest ${l.status_category === 'done' ? 'line-through' : ''}`}
                         >${l.key}</span
                       >
-                      <a href=${issueHref(l.key)} class="row-link flex-1 truncate" @click=${(/** @type {Event} */ e) => e.stopPropagation()}>${l.title}</a>
+                      <a href=${issueHref(l.key)} class="row-link flex-1 truncate">${l.title}</a>
                       <status-pill name=${l.status} category=${l.status_category} .color=${l.status_color ?? null}></status-pill>
                       ${when(
                         work.canEdit,
                         () => html`<button
                           type="button"
-                          class=${`${btn({ variant: 'subtle', size: 'sm', icon: true })} invisible w-6 group-hover:visible`}
+                          class=${`${btn({ variant: 'subtle', size: 'sm', icon: true })} w-6 opacity-0 focus:opacity-100 group-hover:opacity-100`}
                           title="Remove link"
-                          @click=${(/** @type {Event} */ e) => (e.stopPropagation(), links.remove.mutate(l.id))}
+                          aria-label=${`Remove link to ${l.key}`}
+                          @click=${() => links.remove.mutate(l.id)}
                         >
                           <ui-icon name="x" size="14"></ui-icon>
                         </button>`,

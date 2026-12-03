@@ -36,7 +36,7 @@ class ColumnEditor extends Component {
     const small = btn({ variant: 'subtle', icon: true, compact: true });
 
     return html`<div class="flex items-center gap-1">
-        <span class="cursor-grab text-subtlest" draggable="true" title="Drag to reorder" @dragstart=${() => this.emit('grab')} @dragend=${() => this.emit('release')}>
+        <span class="cursor-grab text-subtlest" draggable="true" aria-hidden="true" title="Drag to reorder" @dragstart=${() => this.emit('grab')} @dragend=${() => this.emit('release')}>
           <ui-icon name="grip-vertical" size="16"></ui-icon>
         </span>
         <input
@@ -45,10 +45,10 @@ class ColumnEditor extends Component {
           .value=${() => c.name}
           @input=${(/** @type {Event} */ e) => (c.name = /** @type {HTMLInputElement} */ (e.target).value)}
         />
-        <button type="button" class=${small} .disabled=${() => index() === 0} aria-label="Move left" @click=${() => move(-1)}>
+        <button type="button" class=${small} .disabled=${() => index() === 0} aria-label=${() => `Move column ${index() + 1} left`} @click=${() => move(-1)}>
           <ui-icon name="arrow-up" size="14" class="-rotate-90"></ui-icon>
         </button>
-        <button type="button" class=${small} .disabled=${() => index() === m.columns().length - 1} aria-label="Move right" @click=${() => move(1)}>
+        <button type="button" class=${small} .disabled=${() => index() === m.columns().length - 1} aria-label=${() => `Move column ${index() + 1} right`} @click=${() => move(1)}>
           <ui-icon name="arrow-down" size="14" class="-rotate-90"></ui-icon>
         </button>
       </div>

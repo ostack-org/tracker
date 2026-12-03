@@ -25,7 +25,7 @@ class PlacementFields extends Component {
         </ui-icon-select>
       </ui-field>
       <ui-field label="Work type" required>
-        <ui-icon-select .value=${() => form().type} @update=${(/** @type {CustomEvent<string>} */ e) => set({ type: e.detail })}>
+        <ui-icon-select .value=${computed(() => form().type)} @update=${(/** @type {CustomEvent<string>} */ e) => set({ type: e.detail })}>
           <type-icon slot="icon" type=${() => form().type}></type-icon>
           ${each(
             () => config.data()?.issue_types ?? [],

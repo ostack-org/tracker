@@ -11,11 +11,10 @@ import '../marks/type-icon.js';
 
 /**
  * @param {import('@/domain/issues/types.js').Card} card
- * @param {() => void} open
  */
-export function issueTableRow(card, open) {
+export function issueTableRow(card) {
   const done = card.status.category === 'done';
-  return html`<tr class="group h-11 cursor-pointer border-b border-border/60 hover:bg-hover" @click=${open}>
+  return html`<tr data-row class="group h-11 cursor-pointer border-b border-border/60 hover:bg-hover">
     <td class="pl-4 pr-3">
       <div class="flex items-center gap-2">
         <type-icon type=${card.type}></type-icon
@@ -24,7 +23,7 @@ export function issueTableRow(card, open) {
     </td>
     <td class="px-3">
       <div class="flex min-w-0 items-center gap-2">
-        <a href=${issueHref(card.key)} class=${`row-link truncate ${done ? 'text-subtle' : ''}`} @click=${(/** @type {Event} */ e) => e.stopPropagation()}>${card.title}</a>
+        <a href=${issueHref(card.key)} class=${`row-link truncate ${done ? 'text-subtle' : ''}`}>${card.title}</a>
         ${card.parent ? html`<parent-chip .parent=${card.parent} class="max-w-48 shrink-0"></parent-chip>` : null}
       </div>
     </td>

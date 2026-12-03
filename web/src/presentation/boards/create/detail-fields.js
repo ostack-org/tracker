@@ -1,7 +1,7 @@
 // @ts-check
 // The optional fields the space's layout offers.
 //   <detail-fields org="acme" .model=${createWorkItem}>
-import { Component, define, each, html, when } from '@/shared/reactive/index.js';
+import { Component, computed, define, each, html, when } from '@/shared/reactive/index.js';
 import '@/presentation/issues/index.js';
 import './assignee-field.js';
 
@@ -18,7 +18,7 @@ class DetailFields extends Component {
     return html`<assignee-field org=${org} .model=${m}></assignee-field>
       ${when(
         () => level() < 0 || (shown('parent') && (level() === 0 || parentOptions().length > 0)),
-        () => html`<ui-field .label=${() => `Parent${level() < 0 ? ' *' : ''}`}>
+        () => html`<ui-field .label=${computed(() => `Parent${level() < 0 ? ' *' : ''}`)}>
           <select
             class="input"
             .required=${() => level() < 0}
@@ -36,7 +36,7 @@ class DetailFields extends Component {
       ${when(
         () => shown('priority'),
         () => html`<ui-field label="Priority">
-          <ui-icon-select .value=${() => form().priority} @update=${(/** @type {CustomEvent<string>} */ e) => set({ priority: e.detail })}>
+          <ui-icon-select .value=${computed(() => form().priority)} @update=${(/** @type {CustomEvent<string>} */ e) => set({ priority: e.detail })}>
             <priority-icon slot="icon" priority=${() => form().priority}></priority-icon>
             ${each(
               () => config.data()?.priorities ?? [],
@@ -64,7 +64,7 @@ class DetailFields extends Component {
         (cf) => html`<ui-field .label=${label(cf.name, cf.id)} help=${cf.description ?? ''} as="div">
           <field-editor
             .field=${cf}
-            .value=${() => form().fields[cf.id]}
+            .value=${computed(() => form().fields[cf.id])}
             org=${org}
             variant="form"
             .editable=${true}

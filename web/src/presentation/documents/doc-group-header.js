@@ -2,7 +2,7 @@
 // A group's name (renamed in place), count and actions. Dragging it reorders.
 //   <doc-group-header .group=${g} .count=${3}>
 import { Component, computed, define, effect, html, when } from '@/shared/reactive/index.js';
-import { askToConfirm, autofocus, btn, menuItem, typed } from '@/shared/ui/index.js';
+import { announce, askToConfirm, autofocus, btn, menuItem, typed } from '@/shared/ui/index.js';
 import { useDocs } from './context.js';
 
 class DocGroupHeader extends Component {
@@ -33,6 +33,10 @@ class DocGroupHeader extends Component {
       });
       if (sure) model.removeGroup(id);
     }
+    /** @param {-1 | 1} direction */
+    const shift = async (direction) => {
+      if (await model.shift({ kind: 'group', id: g().id }, direction)) announce(`${g().name} moved ${direction < 0 ? 'up' : 'down'}`);
+    };
     const reveal = `${hidden} size-6 opacity-0 group-hover/g:opacity-100 focus:opacity-100`;
 
     return html`<div
@@ -86,6 +90,12 @@ class DocGroupHeader extends Component {
               <ui-icon name="ellipsis" size="14"></ui-icon>
             </button>`}
             .content=${(/** @type {() => void} */ close) => html`${menuItem(
+                { onClick: () => (close(), shift(-1)) },
+                html`<ui-icon name="chevron-up" size="16"></ui-icon> Move up`,
+              )}${menuItem(
+                { onClick: () => (close(), shift(1)) },
+                html`<ui-icon name="chevron-down" size="16"></ui-icon> Move down`,
+              )}${menuItem(
                 { onClick: () => (close(), startRename(g())) },
                 html`<ui-icon name="pencil" size="16"></ui-icon> Rename`,
               )}${menuItem(

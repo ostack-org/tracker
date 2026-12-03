@@ -11,7 +11,7 @@ import '../marks/plan-progress.js';
  * @param {{ edit: () => void, remove: () => void }} on
  */
 export function milestoneRow(m, editable, on) {
-  const small = `${btn({ variant: 'subtle', size: 'sm', icon: true })} invisible group-hover:visible`;
+  const small = `${btn({ variant: 'subtle', size: 'sm', icon: true })} opacity-0 focus:opacity-100 group-hover:opacity-100`;
   const complete = m.progress.total && m.progress.done === m.progress.total;
   return html`<tr class="group h-10 border-t border-border hover:bg-hover">
     <td class="pl-3 pr-2">

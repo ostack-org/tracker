@@ -9,7 +9,7 @@ import './child-quick-add.js';
 class IssueChildren extends Component {
   setup() {
     this.classList.add('block');
-    const { work, children, sections, addChild, goTo } = useDialog(this);
+    const { work, children, sections, addChild } = useDialog(this);
     const items = children.children;
     const kind = children.kind;
     const canAdd = computed(() => work.canEdit() && children.allowed());
@@ -19,7 +19,7 @@ class IssueChildren extends Component {
       () => items().length > 0 || canAdd(),
       () => html`<div class="mb-6">
         <div class="mb-2 flex items-center gap-1">
-          <ui-section-toggle .open=${() => sections.open('children')} @click=${() => sections.toggle('children')}
+          <ui-section-toggle .open=${computed(() => sections.open('children'))} @click=${() => sections.toggle('children')}
             >${() => kind().heading}</ui-section-toggle
           >
           ${when(
@@ -60,7 +60,7 @@ class IssueChildren extends Component {
                     ${each(
                       items,
                       (c) => c.key,
-                      (c) => childItemRow(c, { work, goTo }),
+                      (c) => childItemRow(c, { work }),
                     )}
                   </tbody>
                 </table>`,

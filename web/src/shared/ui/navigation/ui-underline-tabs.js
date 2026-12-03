@@ -1,6 +1,7 @@
 // @ts-check
 // Underlined tabs inside dialogs. Give it .tabs and .value and take update.
 import { Component, define, each, html } from '../../reactive/index.js';
+import { roveTabs } from './roving.js';
 
 export class UiUnderlineTabs extends Component {
   static props = { tabs: /** @type {import('./tabs.js').Tab[]} */ ([]), value: '' };
@@ -8,6 +9,7 @@ export class UiUnderlineTabs extends Component {
   setup() {
     this.classList.add('flex', 'gap-1', 'border-b', 'border-border');
     this.setAttribute('role', 'tablist');
+    roveTabs(this);
     return html`${each(
       this.props.tabs,
       (t) => t.key,

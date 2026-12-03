@@ -23,7 +23,7 @@ const router = createRouter({
   routes,
   guard,
   onError: (error, to) => {
-    if (/dynamically imported module|Importing a module script failed|Failed to fetch|error loading/i.test(String(error)))
+    if (/dynamically imported module|Importing a module script failed|does not provide an export named|Failed to fetch|error loading/i.test(String(error)))
       reloadInto(to.fullPath);
     else console.error(error);
   },

@@ -27,7 +27,7 @@ class UpdatesFeed extends Component {
         <ui-avatar .person=${u.author} size="20"></ui-avatar><span class="text-text">${u.author?.display_name ?? 'Someone'}</span>
         <span class="text-subtlest" title=${dateTime(u.created_at)}>${ago(u.created_at)}</span>
         ${u.can_delete
-          ? html`<button type="button" class=${`${btn({ variant: 'subtle', size: 'sm', icon: true })} ml-auto invisible text-subtle group-hover:visible`} aria-label="Delete update" @click=${() => remove(u.id)}>
+          ? html`<button type="button" class=${`${btn({ variant: 'subtle', size: 'sm', icon: true })} ml-auto text-subtle opacity-0 focus:opacity-100 group-hover:opacity-100`} aria-label="Delete update" @click=${() => remove(u.id)}>
               <ui-icon name="trash2" size="14"></ui-icon>
             </button>`
           : ''}

@@ -63,9 +63,10 @@
   --c-yellow: #f2c94c;
   --c-teal: #4fc7b5;
   --c-pink: #e97fc5;
-  --c-slate: #70747c;
+  --c-slate: #7f838b;
   /* Text on a solid palette colour. */
   --on-palette: #0e0f10;
+  --avatar-keep: 100%;
   --agent: var(--brand-2);
   --on-accent: #0e0f10;
   /* The primary button: a lit top edge and a small drop. */

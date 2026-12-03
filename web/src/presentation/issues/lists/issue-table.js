@@ -2,7 +2,6 @@
 // A table of work items, as in the list view; opening one puts it in the URL.
 //   <issue-table .cards=${cards} empty="No work items">
 import { Component, computed, define, each, html, signal, when } from '@/shared/reactive/index.js';
-import { useIssueLink } from '@/shared/composables/issueLink.js';
 import { nextSort, sortCards } from '@/domain/issues/cardSort.js';
 import { issueTableRow } from './issue-table-row.js';
 
@@ -21,7 +20,6 @@ export class IssueTable extends Component {
 
   setup() {
     this.classList.add('block', 'overflow-auto');
-    const { openIssue } = useIssueLink();
     const sort = signal(/** @type {import('@/domain/issues/cardSort.js').Sort} */ (null));
     const rows = computed(() => sortCards(this.props.cards(), sort()));
 
@@ -49,7 +47,7 @@ export class IssueTable extends Component {
         ${each(
           rows,
           (c) => c.id,
-          (c) => issueTableRow(c, () => openIssue(c.key)),
+          (c) => issueTableRow(c),
         )}
         ${when(
           () => !rows().length,

@@ -5,7 +5,7 @@ import { computed, signal } from '@/shared/reactive/index.js';
 import { invalidate, setQueryData } from '@/shared/query/index.js';
 import { canEditSpace } from '@/domain/spaces/index.js';
 import { useSpace } from '@/application/spaces/index.js';
-import { byPosition, documentDrop, groupDrop, matchTitle } from '@/domain/documents/ordering.js';
+import { byPosition, documentDrop, groupDrop, matchTitle, shiftTarget } from '@/domain/documents/ordering.js';
 import { documentApi } from '@/infrastructure/api/documents/documentApi.js';
 import { docKey, docTreeKey, useDocTree } from './queries.js';
 
@@ -99,8 +99,20 @@ export function useDocumentTree(org, space) {
     refresh();
   }
 
+  /**
+   * Moves a document or group one place up or down: the keyboard's way to drag.
+   * @param {DragItem} item @param {-1 | 1} direction
+   */
+  async function shift(item, direction) {
+    const target = shiftTarget(tree.data.peek()?.documents ?? [], groups.peek(), item, direction);
+    if (!target) return false;
+    await move(item, target);
+    return true;
+  }
+
   return {
     tree,
+    shift,
     canEdit,
     query,
     groups,

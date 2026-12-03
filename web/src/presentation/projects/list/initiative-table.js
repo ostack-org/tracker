@@ -2,7 +2,6 @@
 // Initiatives as table rows: health, project count, owner, target date, status, progress.
 //   <initiative-table org="acme" .initiatives=${list} empty="…">
 import { Component, define, each, html, when } from '@/shared/reactive/index.js';
-import { navigate } from '@/shared/router/index.js';
 import { shortDate } from '@/shared/lib/format.js';
 import '../marks/health-badge.js';
 import '../marks/plan-icon.js';
@@ -16,12 +15,12 @@ class InitiativeTable extends Component {
     this.classList.add('block', 'overflow-x-auto', 'rounded-md', 'border', 'border-border');
     const { org, initiatives, empty } = this.props;
     /** @param {import('@/domain/projects/types.js').Initiative} n */
-    const row = (n) => html`<tr class="h-10 cursor-pointer border-t border-border hover:bg-hover" @click=${() => navigate(`/${org.peek()}/initiatives/${n.id}`)}>
+    const row = (n) => html`<tr data-row class="h-10 cursor-pointer border-t border-border hover:bg-hover">
       <td class="pl-3 pr-2">
         <div class="flex min-w-0 items-center gap-2.5">
           <plan-icon icon=${n.icon} color=${n.color} size="20"></plan-icon>
           <div class="min-w-0">
-            <a href=${`/${org.peek()}/initiatives/${n.id}`} class="row-link block truncate" @click=${(/** @type {Event} */ e) => e.stopPropagation()}>${n.name}</a>
+            <a href=${`/${org.peek()}/initiatives/${n.id}`} class="row-link block truncate">${n.name}</a>
           </div>
         </div>
       </td>

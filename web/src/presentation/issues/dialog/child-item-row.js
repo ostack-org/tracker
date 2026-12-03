@@ -9,27 +9,24 @@ import '../marks/type-icon.js';
 
 /**
  * @param {import('@/domain/issues/types.js').IssueSummary} child
- * @param {{ work: import('@/application/issues/useWorkItem.js').WorkItemContext, goTo: (key: string) => void }} dialog
+ * @param {{ work: import('@/application/issues/useWorkItem.js').WorkItemContext }} dialog
  */
-export function childItemRow(child, { work, goTo }) {
+export function childItemRow(child, { work }) {
   const done = child.status_category === 'done';
   const locked = computed(() => !work.canEdit());
-  return html`<tr
-    class="h-10 cursor-pointer border-b border-border last:border-0 hover:bg-hover"
-    @click=${() => goTo(child.key)}
-  >
+  return html`<tr data-row class="h-10 cursor-pointer border-b border-border last:border-0 hover:bg-hover">
     <td class="pl-3 pr-2">
       <div class="flex min-w-0 items-center gap-2">
         <type-icon type=${child.type ?? 'Task'}></type-icon
         ><span class=${`key shrink-0 text-subtlest ${done ? 'line-through' : ''}`}>${child.key}</span
-        ><a href=${issueHref(child.key)} class="row-link truncate" @click=${(/** @type {Event} */ e) => e.stopPropagation()}>${child.title}</a>
+        ><a href=${issueHref(child.key)} class="row-link truncate">${child.title}</a>
       </div>
     </td>
     <td class="px-2"><priority-icon .priority=${child.priority ?? null}></priority-icon></td>
     <td class="px-2">
       <div class="flex min-w-0 items-center gap-2"><ui-person-name .person=${child.assignee}></ui-person-name></div>
     </td>
-    <td class="px-2" @click=${(/** @type {Event} */ e) => e.stopPropagation()}>
+    <td class="px-2">
       <status-select
         org=${work.org()}
         issue-key=${child.key}

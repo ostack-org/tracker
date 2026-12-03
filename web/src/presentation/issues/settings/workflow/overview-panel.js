@@ -116,7 +116,7 @@ class OverviewPanel extends Component {
       ${when(
         () => !readonly(),
         () => html`<p class="px-2 text-xs leading-relaxed text-subtlest">
-          Drag between statuses to connect them, drag a status to move it, and click anything to edit it. The layout is saved
+          Drag between statuses to connect them (or use Add transition), drag a status to move it, and click or press Enter on anything to edit it. The layout is saved
           with the workflow.
         </p>`,
       )}

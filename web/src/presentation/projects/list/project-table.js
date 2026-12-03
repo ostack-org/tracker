@@ -2,7 +2,6 @@
 // Projects as table rows: health, priority, lead, target date, status, progress.
 //   <project-table org="acme" .projects=${list} empty="No projects.">
 import { Component, define, each, html, when } from '@/shared/reactive/index.js';
-import { navigate } from '@/shared/router/index.js';
 import { shortDate } from '@/shared/lib/format.js';
 import { priorityName } from '@/domain/projects/plan.js';
 import '@/presentation/issues/index.js';
@@ -18,12 +17,12 @@ class ProjectTable extends Component {
     this.classList.add('block', 'overflow-x-auto', 'rounded-md', 'border', 'border-border');
     const { org, projects, empty } = this.props;
     /** @param {import('@/domain/projects/types.js').Project} p */
-    const row = (p) => html`<tr class="h-10 cursor-pointer border-t border-border hover:bg-hover" @click=${() => navigate(`/${org.peek()}/projects/${p.id}`)}>
+    const row = (p) => html`<tr data-row class="h-10 cursor-pointer border-t border-border hover:bg-hover">
       <td class="pl-3 pr-2">
         <div class="flex min-w-0 items-center gap-2.5">
           <plan-icon icon=${p.icon} color=${p.color} size="20"></plan-icon>
           <div class="min-w-0 truncate">
-            <a href=${`/${org.peek()}/projects/${p.id}`} class="row-link block truncate" @click=${(/** @type {Event} */ e) => e.stopPropagation()}>${p.name}</a>
+            <a href=${`/${org.peek()}/projects/${p.id}`} class="row-link block truncate">${p.name}</a>
           </div>
         </div>
       </td>

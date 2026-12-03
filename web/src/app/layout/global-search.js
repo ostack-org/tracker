@@ -5,7 +5,7 @@ import { Component, define, each, html, signal, when } from '@/shared/reactive/i
 import { useQuickSearch } from '@/application/issues/index.js';
 import { useIssueLink } from '@/shared/composables/issueLink.js';
 import '@/presentation/issues/index.js';
-import { menuItem, typed } from '@/shared/ui/index.js';
+import { menuItem, typed, uid } from '@/shared/ui/index.js';
 
 class GlobalSearch extends Component {
   static props = { org: '' };
@@ -15,6 +15,7 @@ class GlobalSearch extends Component {
     const { query, results, active, step } = useQuickSearch(() => this.props.org());
     const { openIssue } = useIssueLink();
     const focused = signal(false);
+    const id = uid('search');
     /** @param {import('@/domain/issues/types.js').Card | undefined} c */
     const open = (c) => {
       if (!c) return;
@@ -30,15 +31,13 @@ class GlobalSearch extends Component {
       else if (e.key === 'Escape') /** @type {HTMLElement} */ (e.target).blur();
     };
 
-    return html`<ui-icon
-        name="search"
-        size="16"
-        class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-subtle"
-      ></ui-icon>
+    return html`<label for=${id} class="absolute left-2.5 top-1/2 flex -translate-y-1/2 cursor-text text-subtle"
+        ><ui-icon name="search" size="16"></ui-icon><span class="sr-only">Search work items</span></label
+      >
       <input
+        id=${id}
         class="input border-border pl-8"
         placeholder="Search"
-        aria-label="Search work items"
         .value=${query}
         @input=${typed(query)}
         @focus=${() => focused.set(true)}

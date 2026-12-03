@@ -79,6 +79,16 @@ export function failures(css) {
       }
     }
   }
+  // Initials on an avatar: the palette colour shaded toward black by --avatar-keep.
+  const keep = parseFloat(t.get('avatar-keep') ?? '100') / 100;
+  for (const name of t.keys()) {
+    if (!name.startsWith('c-')) continue;
+    const c = rgb(t, name);
+    if (!c) continue;
+    const shaded = new Map(t).set('shaded', `#${c.map((x) => Math.round(x * keep).toString(16).padStart(2, '0')).join('')}`);
+    const r = ratio(shaded, 'on-palette', 'shaded');
+    if (r !== null && r < needs.text) out.push(`avatar initials on ${name}: ${r.toFixed(2)}:1, needs ${needs.text}:1`);
+  }
   // Text on each solid palette colour.
   for (const name of t.keys()) {
     if (!name.startsWith('c-')) continue;

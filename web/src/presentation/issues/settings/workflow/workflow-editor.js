@@ -181,7 +181,7 @@ class WorkflowEditorDialog extends Component {
           )}
           <div class="min-h-0 flex-1 overflow-y-auto">${panel}</div>
         </aside>
-        <main class="min-w-0 flex-1">
+        <div class="min-w-0 flex-1">
           <workflow-canvas .editor=${editor} .nameOf=${nameOf} .toneOf=${toneOf} .readonly=${readonly}>
             ${categories.map(
               (c) => html`<add-status-menu
@@ -201,7 +201,7 @@ class WorkflowEditorDialog extends Component {
               @add=${(/** @type {CustomEvent} */ e) => editor.addTransition(e.detail.from, e.detail.to)}
             ></add-transition-menu>
           </workflow-canvas>
-        </main>
+        </div>
       </div>
     </ui-fullscreen-dialog>`;
   }

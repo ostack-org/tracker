@@ -3,13 +3,36 @@
 // A card shows type and key with the assignee, then the title, then small
 // outlined chips for the fields the board chose. A coding agent at work shows
 // beside the assignee.
-import { html, each, when } from '@/shared/reactive/index.js';
+import { computed, each, html, when } from '@/shared/reactive/index.js';
+import { btn, menuItem } from '@/shared/ui/index.js';
+import { issueHref } from '@/shared/composables/issueLink.js';
 import { showsOnCard } from '@/domain/agents/index.js';
 import { cardChips, defaultCardFields } from '@/domain/boards/cardChips.js';
 import '@/presentation/issues/index.js';
 import '@/presentation/agents/index.js';
 
 /** @typedef {import('@/domain/issues/types.js').Card} Card */
+
+/**
+ * Moving a card without dragging: a keyboard, a switch or a single tap needs the
+ * same power as a drag (WCAG 2.5.7).
+ * @param {Card} card
+ * @param {import('./context.js').BoardContext} ctx
+ */
+const moveMenu = (card, ctx) => html`<span class="-mr-1">
+  <ui-popover
+    align="end"
+    .width=${200}
+    .trigger=${() => html`<button type="button" class=${btn({ variant: 'subtle', icon: true, compact: true })} aria-label=${`Move ${card.key} to another column`}>
+      <ui-icon name="ellipsis" size="16"></ui-icon>
+    </button>`}
+    .content=${(/** @type {() => void} */ close) =>
+      ctx
+        .columns()
+        .filter((c) => c.id !== card.column_id)
+        .map((c) => menuItem({ onClick: () => (close(), ctx.moveTo(card.key, c.id)) }, html`Move to ${c.name}`))}
+  ></ui-popover>
+</span>`;
 
 export const dropMarker = () => html`<div class="h-0.5 rounded bg-brand"></div>`;
 
@@ -45,11 +68,18 @@ export function boardCard(card, { showParent = false }, ctx) {
           const r = ctx.agentRun(card.key);
           return !!r && showsOnCard(r);
         },
-        () => html`<agent-card-badge .run=${() => ctx.agentRun(card.key)} class="mr-1"></agent-card-badge>`,
+        () => html`<agent-card-badge .run=${computed(() => ctx.agentRun(card.key))} class="mr-1"></agent-card-badge>`,
       )}
       <ui-avatar .person=${card.assignee} size="20"></ui-avatar>
+      ${when(() => ctx.canEdit(), () => moveMenu(card, ctx))}
     </div>
-    <div class=${`line-clamp-3 break-words text-compact font-medium leading-5 ${done ? 'text-subtle' : 'text-text'}`}>${card.title}</div>
+    <div class="line-clamp-3 break-words text-compact leading-5">
+      <a
+        href=${issueHref(card.key)}
+        class=${`row-link ${done ? 'text-subtle' : ''}`}
+        >${card.title}</a
+      >
+    </div>
     ${chips.length ? chipRow(card, chips) : ''}
   </div>`;
 }
@@ -64,12 +94,12 @@ export function boardCard(card, { showParent = false }, ctx) {
 export function draggableCard(card, list, ctx, showParent = false) {
   const { drag } = ctx;
   return html`<div
+    data-row
     data-card=${card.key}
     .draggable=${() => ctx.canEdit()}
     class=${() => (drag.dragging() === card.key ? 'opacity-40' : '')}
     @dragstart=${(/** @type {DragEvent} */ e) => drag.start(e, card.key, list)}
     @dragend=${drag.end}
-    @click=${() => ctx.open(card.key)}
   >
     ${boardCard(card, { showParent }, ctx)}
   </div>`;

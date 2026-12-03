@@ -3,6 +3,7 @@
 // Emits update (open or closed).
 //   <description-section .editor=${planEditor} ?can-write=${…} hint="…" ?open=${…}>
 import { Component, computed, define, html, when } from '@/shared/reactive/index.js';
+import { uid } from '@/shared/ui/index.js';
 
 class DescriptionSection extends Component {
   static props = {
@@ -16,10 +17,12 @@ class DescriptionSection extends Component {
     this.classList.add('mb-6', 'block');
     const { description, saveDescription } = /** @type {NonNullable<ReturnType<typeof this.props.editor.peek>>} */ (this.props.editor.peek());
     const { canWrite, hint, open } = this.props;
-    return html`<ui-section-toggle .open=${open} class="mb-1" @click=${() => this.emit('update', !open.peek())}>Description</ui-section-toggle>
+    const heading = uid('description');
+    return html`<ui-section-toggle id=${heading} .open=${open} class="mb-1" @click=${() => this.emit('update', !open.peek())}>Description</ui-section-toggle>
       ${when(
         open,
         () => html`<ui-markdown-editor
+          labelledby=${heading}
           .value=${description}
           .editable=${canWrite}
           .placeholder=${computed(() => (canWrite() ? hint() : 'No description'))}

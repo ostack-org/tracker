@@ -29,12 +29,34 @@
     font-weight: 600;
   }
   .editable-title-dialog {
-    margin-inline: -0.5rem;
-    width: calc(100% + 16px);
+    margin-left: -0.5rem;
+    min-width: 0;
+    flex: 1;
     padding: 0.25rem 0.5rem;
     font-size: 1.5rem;
     line-height: 2rem;
     font-weight: 500;
+  }
+
+  /* The pencil after an editable title: its visible label */
+  .title-pencil {
+    display: flex;
+    flex-shrink: 0;
+    align-self: flex-start;
+    margin-top: 5px;
+    border-radius: 0.25rem;
+    padding: 4px;
+    color: var(--subtlest);
+    cursor: text;
+    &:hover {
+      color: var(--subtle);
+    }
+  }
+  .editable-title-dialog + .title-pencil {
+    margin-top: 11px;
+  }
+  .doc-title-pencil {
+    margin-top: 6px;
   }
 
   /* ui-property-list, ui-property */

@@ -8,6 +8,8 @@
  * @property {() => { fields?: string[], custom: import('@/domain/issues/types.js').Field[] }} cardProps
  * @property {(column: string, shown: import('@/domain/issues/types.js').Card[]) => void} drop onto a column's cards, as shown in the list that received the drop
  * @property {(key: string) => void} open
+ * @property {() => import('@/domain/boards/types.js').Column[]} columns the board's columns, in order
+ * @property {(key: string, column: string) => void} moveTo moves a card to the end of a column: the keyboard's way to drag
  * @property {(key: string) => import('@/domain/agents/run.js').AgentRun | null} agentRun the coding agent's run a card shows, if any
  */
 

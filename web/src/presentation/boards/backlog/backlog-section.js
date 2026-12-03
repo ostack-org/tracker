@@ -5,6 +5,7 @@ import { Component, computed, define, html, when } from '@/shared/reactive/index
 import { btn } from '@/shared/ui/index.js';
 import { useBacklogContext } from './context.js';
 import { dropMarker } from '../board/cards.js';
+import { backlogMoveMenu } from './move-menu.js';
 import { backlogRow } from './backlog-row.js';
 import { quickAddForm } from './quick-add-form.js';
 import { sectionHeader } from './section-header.js';
@@ -30,14 +31,14 @@ class BacklogSection extends Component {
               l().cards.map(
                 (c) => html`${when(() => drag.markerAt(l().id, l().cards, c.key), dropMarker)}
                   <div
+                    data-row
                     data-card=${c.key}
                     .draggable=${() => plan.canEdit()}
                     class=${() => (drag.dragging() === c.key ? 'opacity-40' : '')}
                     @dragstart=${(/** @type {DragEvent} */ e) => drag.start(e, c.key, l().id)}
                     @dragend=${drag.end}
-                    @click=${() => ctx.open(c.key)}
                   >
-                    ${backlogRow(c, ctx.org(), plan.canEdit, (m) => plan.error.set(m))}
+                    ${backlogRow(c, ctx.org(), plan.canEdit, (m) => plan.error.set(m), plan.canEdit() ? backlogMoveMenu(c, l().id, ctx) : null)}
                   </div>`,
               )}
             ${when(() => drag.markerAt(l().id, l().cards, null), dropMarker)}
