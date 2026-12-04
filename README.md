@@ -1,4 +1,5 @@
 <img width="1247" height="716" alt="Screenshot 2026-12-04 at 1 51 01 PM" src="https://github.com/user-attachments/assets/afe96948-4049-4919-9c7d-4cb6c97eafed" />
+
 # ostack tracker
 
 Agentic-first task manager. See [documentation/development_roadmap.md](documentation/development_roadmap.md) and [documentation/database_schema.md](documentation/database_schema.md).
