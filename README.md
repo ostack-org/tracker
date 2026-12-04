@@ -26,6 +26,7 @@ Whoever reaches the welcome screen first claims the install, so finish setup bef
 | Command | Does |
 |:--|:--|
 | `make reset` | Delete all data and start a fresh install (asks first) |
+| `make demo` | Start everything and fill a fresh install with a demo organization: people, spaces, sprints, projects, initiatives, documents, memory and agents at work. Sign in as `maya@example.com` with `syncroom-demo-2026`. On an install already set up, run `make reset` first |
 | `make test` | Integration tests in a throwaway Postgres |
 | `make lint` | gofmt and vet |
 | `make generate` | Regenerate `backend/infrastructure/postgres/store` from each context's `.sql` queries |
@@ -48,7 +49,7 @@ The Go code lives in `backend/`. It is split into layers, and each layer into th
 - `api/`: composition root that wires everything together; end-to-end API tests
 - `shared/`: code every layer may use: `apperr` (errors), `patch` (partial updates)
 - `cli/`: the `tm` command line, MCP server and agent hook; a client of the HTTP API
-- `cmd/server`: entry point (`serve`, `migrate`); `cmd/tm`: the command line
+- `cmd/server`: entry point (`serve`, `migrate`); `cmd/tm`: the command line; `cmd/demo`: the demo seeder behind `make demo`
 
 The web app lives in `web/`: web components, plain JavaScript with JSDoc types and hand-written CSS, with no npm packages and no build step. The Go server serves it from `WEB_DIR` on the API's origin (the Docker image carries it). Like the backend, its code is split into layers and each layer into contexts, with a shared component kit and themes; see [web/ARCHITECTURE.md](web/ARCHITECTURE.md). Node is needed only to run its checks.
 

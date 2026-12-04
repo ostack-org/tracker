@@ -1,4 +1,5 @@
-.PHONY: env up down reset generate test lint build cli web web-check
+.PHONY: env up down reset demo generate test lint build cli web web-check
+HTTP_PORT ?= $(or $(shell sed -n 's/^HTTP_PORT=//p' .env 2>/dev/null),8080)
 SQLC = go run github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1
 
 env: ## create .env with random secrets (never overwrites)
@@ -16,6 +17,11 @@ reset: ## delete the containers, database and files, then start a fresh install
 	  read answer; [ "$$answer" = reset ] || { echo "Cancelled."; exit 1; }
 	docker compose down --volumes --remove-orphans
 	$(MAKE) up
+
+demo: ## start everything and fill a fresh install with demo data to explore or screenshot
+	@test -e .env || $(MAKE) env
+	$(MAKE) up
+	cd backend && go run ./cmd/demo -url http://127.0.0.1:$(HTTP_PORT)
 
 generate:
 	cd backend && $(SQLC) generate

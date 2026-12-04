@@ -17,7 +17,7 @@ interfaces/
 shared/              errors and small types every layer may use (apperr, uuid, patch, live)
 cli/                 command line and MCP server (stdio and remote), a client of the HTTP API
   mcp/               the Model Context Protocol itself: JSON-RPC, stdio and HTTP transports; knows nothing of tasks
-cmd/                 entry points
+cmd/                 entry points: server, tm, and demo (seeds demo data through the HTTP API)
 ```
 
 The contexts are identity, spaces, issues, boards, documents, projects, agents and memory. A context has a package of the same name in each layer, so imports say which layer they mean: `issues "app/domain/issues"` or `issuespg "app/infrastructure/postgres/issues"`. Inside a context's own packages the others are imported as `domain` and `application`.
