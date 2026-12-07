@@ -1,9 +1,9 @@
 // @ts-check
-import { read } from '@/shared/reactive/index.js';
-import { query } from '@/shared/query/index.js';
+import { read } from '@ostack/core/reactive/index.js';
+import { query } from '@ostack/core/query/index.js';
 import { documentApi } from '@/infrastructure/api/documents/documentApi.js';
 
-/** @typedef {import('@/shared/reactive/signals.js').MaybeGetter<string>} Source */
+/** @typedef {import('@ostack/core/reactive/signals.js').MaybeGetter<string>} Source */
 
 /** @param {string} org @param {string} space */
 export const docTreeKey = (org, space) => ['docs', org, space];

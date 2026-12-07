@@ -1,8 +1,8 @@
 // @ts-check
 // Organization settings and the theme.
 //   <settings-menu org="acme">
-import { Component, define, html } from '@/shared/reactive/index.js';
-import { btn, menuItem, SYSTEM, useTheme } from '@/shared/ui/index.js';
+import { Component, define, html } from '@ostack/core/reactive/index.js';
+import { btn, menuItem, SYSTEM, useTheme } from '@ostack/ui/index.js';
 
 class SettingsMenu extends Component {
   static props = { org: '' };

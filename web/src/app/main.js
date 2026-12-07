@@ -1,11 +1,11 @@
 // @ts-check
 // Start-up: the query defaults, the router and the root element.
 import { ApiError } from '@/shared/domain/errors.js';
-import { configureQueries } from '@/shared/query/index.js';
-import { Component, define, html, watch } from '@/shared/reactive/index.js';
-import { createRouter, navigate } from '@/shared/router/index.js';
-import { dismissQuestion } from '@/shared/ui/overlay/dialogs.js';
-import '@/shared/ui/index.js';
+import { configureQueries } from '@ostack/core/query/index.js';
+import { Component, define, html, watch } from '@ostack/core/reactive/index.js';
+import { createRouter, navigate } from '@ostack/core/router/index.js';
+import { dismissQuestion } from '@ostack/ui/overlay/dialogs.js';
+import '@ostack/ui/index.js';
 import { useSession } from '@/application/identity/index.js';
 import { pageLoaded, reloadInto } from './bootstrap/chunkReload.js';
 import { subscribeModules } from './bootstrap/events.js';

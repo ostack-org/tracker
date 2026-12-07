@@ -1,8 +1,8 @@
 // @ts-check
 // The selected status: where work items start, whether every status may move
 // into it, and the transitions in and out of it.
-import { Component, computed, define, each, html, when } from '@/shared/reactive/index.js';
-import { btn, softTone } from '@/shared/ui/index.js';
+import { Component, computed, define, each, html, when } from '@ostack/core/reactive/index.js';
+import { btn, softTone } from '@ostack/ui/index.js';
 import { categoryLabels } from '@/domain/issues/status.js';
 
 class StatusPanel extends Component {
@@ -10,7 +10,7 @@ class StatusPanel extends Component {
     editor: /** @type {import('@/application/issues/useWorkflowEditor.js').WorkflowEditor | null} */ (null),
     statusId: '',
     category: /** @type {import('@/domain/issues/types.js').Category | undefined} */ (undefined),
-    tone: /** @type {import('@/shared/ui/index.js').Tone} */ ('todo'),
+    tone: /** @type {import('@ostack/ui/index.js').Tone} */ ('todo'),
     nameOf: /** @type {(id: string) => string} */ (() => ''),
     readonly: false,
   };

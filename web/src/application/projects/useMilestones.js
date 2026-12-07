@@ -1,6 +1,6 @@
 // @ts-check
-import { signal } from '@/shared/reactive/index.js';
-import { invalidate } from '@/shared/query/index.js';
+import { signal } from '@ostack/core/reactive/index.js';
+import { invalidate } from '@ostack/core/query/index.js';
 import { projectApi } from '@/infrastructure/api/projects/projectApi.js';
 
 /** @typedef {ReturnType<typeof useMilestones>} Milestones */

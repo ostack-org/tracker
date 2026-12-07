@@ -2,9 +2,9 @@
 // Board settings for space admins: name, columns (statuses and WIP limits),
 // the fields cards show, and deleting the board.
 //   <board-settings-dialog org="acme" .board=${board} @close=${…}>
-import { Component, computed, define, html, when } from '@/shared/reactive/index.js';
-import { navigate } from '@/shared/router/index.js';
-import { askToConfirm, btn } from '@/shared/ui/index.js';
+import { Component, computed, define, html, when } from '@ostack/core/reactive/index.js';
+import { navigate } from '@ostack/core/router/index.js';
+import { askToConfirm, btn } from '@ostack/ui/index.js';
 import { useBoardSettings } from '@/application/boards/useBoardSettings.js';
 import './general-tab.js';
 import './columns-tab.js';

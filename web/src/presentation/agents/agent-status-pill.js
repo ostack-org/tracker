@@ -2,7 +2,7 @@
 // An agent run's status as a small rounded pill with a dot, tinted by how much
 // it asks of people: working pulses, waiting stands out, failure reads as danger.
 //   <agent-status-pill .run=${run} short small>
-import { Component, computed, define, html } from '@/shared/reactive/index.js';
+import { Component, computed, define, html } from '@ostack/core/reactive/index.js';
 import { describeStatus } from '@/domain/agents/index.js';
 
 class AgentStatusPill extends Component {

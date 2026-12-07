@@ -1,8 +1,8 @@
 // @ts-check
 // What a timeline shows: the zoom, which rows are open and their work items.
-import { computed, createRoot, effect, onCleanup, signal, untrack, watch } from '@/shared/reactive/index.js';
-import { fetchQuery, query } from '@/shared/query/index.js';
-import { readStored, writeStored } from '@/shared/lib/storage.js';
+import { computed, createRoot, effect, onCleanup, signal, untrack, watch } from '@ostack/core/reactive/index.js';
+import { fetchQuery, query } from '@ostack/core/query/index.js';
+import { readStored, writeStored } from '@ostack/ui/lib/storage.js';
 import { todayDay } from '@/domain/projects/calendar.js';
 import { timelineRows } from '@/domain/projects/timelineRows.js';
 import { pxPerDay, timelineHeadings, timelineRange, zooms } from '@/domain/projects/timelineScale.js';

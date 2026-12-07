@@ -1,8 +1,8 @@
 // @ts-check
 // The box for a new comment.
 //   <comment-form .activity=${useActivity(work)}>
-import { Component, computed, define, html, when } from '@/shared/reactive/index.js';
-import { btn } from '@/shared/ui/index.js';
+import { Component, computed, define, html, when } from '@ostack/core/reactive/index.js';
+import { btn } from '@ostack/ui/index.js';
 import { useDialog } from './context.js';
 
 class CommentForm extends Component {
@@ -11,7 +11,7 @@ class CommentForm extends Component {
   setup() {
     this.classList.add('block');
     const { work } = useDialog(this);
-    const a = /** @type {NonNullable<typeof this.props.activity extends import('@/shared/reactive/signals.js').Signal<infer T> ? T : never>} */ (
+    const a = /** @type {NonNullable<typeof this.props.activity extends import('@ostack/core/reactive/signals.js').Signal<infer T> ? T : never>} */ (
       this.props.activity.peek()
     );
     const { body, writing, submit } = a;

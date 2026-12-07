@@ -1,7 +1,7 @@
 // @ts-check
 // Adds a link: pick how it reads, then a work item by key or search.
-import { Component, computed, define, each, html } from '@/shared/reactive/index.js';
-import { autofocus, btn, typed } from '@/shared/ui/index.js';
+import { Component, computed, define, each, html } from '@ostack/core/reactive/index.js';
+import { autofocus, btn, typed } from '@ostack/ui/index.js';
 import { useDialog } from './context.js';
 
 class LinkForm extends Component {

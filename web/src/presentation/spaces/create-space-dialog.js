@@ -1,11 +1,11 @@
 // @ts-check
 // Name a new space, pick its key and access, then open it. Emits close.
 //   <create-space-dialog org="acme" @close=${…}>
-import { Component, define, html, when } from '@/shared/reactive/index.js';
-import { navigate } from '@/shared/router/index.js';
+import { Component, define, html, when } from '@ostack/core/reactive/index.js';
+import { navigate } from '@ostack/core/router/index.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 import { useCreateSpace } from '@/application/spaces/useCreateSpace.js';
-import { autofocus, btn } from '@/shared/ui/index.js';
+import { autofocus, btn } from '@ostack/ui/index.js';
 
 /** @param {(value: string) => void} fn */
 const value = (fn) => (/** @type {Event} */ e) => fn(/** @type {HTMLInputElement} */ (e.target).value);

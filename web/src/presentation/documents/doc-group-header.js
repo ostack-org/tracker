@@ -1,8 +1,8 @@
 // @ts-check
 // A group's name (renamed in place), count and actions. Dragging it reorders.
 //   <doc-group-header .group=${g} .count=${3}>
-import { Component, computed, define, effect, html, when } from '@/shared/reactive/index.js';
-import { announce, askToConfirm, autofocus, btn, menuItem, typed } from '@/shared/ui/index.js';
+import { Component, computed, define, effect, html, when } from '@ostack/core/reactive/index.js';
+import { announce, askToConfirm, autofocus, btn, menuItem, typed } from '@ostack/ui/index.js';
 import { useDocs } from './context.js';
 
 class DocGroupHeader extends Component {

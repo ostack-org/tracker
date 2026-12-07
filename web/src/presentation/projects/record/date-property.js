@@ -1,7 +1,7 @@
 // @ts-check
 // A date in the details column, edited in place. Emits change (a date or null).
 //   <date-property label="Target date" .value=${…} ?editable=${…}>
-import { Component, define, html } from '@/shared/reactive/index.js';
+import { Component, define, html } from '@ostack/core/reactive/index.js';
 
 class DateProperty extends Component {
   static props = { label: '', value: /** @type {string | null} */ (null), editable: false };

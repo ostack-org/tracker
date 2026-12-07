@@ -1,13 +1,13 @@
 // @ts-check
 // One document being written. Saves run one after another, each with the version
 // the previous returned, shortly after typing stops and when the page is left.
-import { onCleanup, signal, watch } from '@/shared/reactive/index.js';
-import { invalidate, setQueryData } from '@/shared/query/index.js';
+import { onCleanup, signal, watch } from '@ostack/core/reactive/index.js';
+import { invalidate, setQueryData } from '@ostack/core/query/index.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 import { documentApi } from '@/infrastructure/api/documents/documentApi.js';
 import { docKey, docTreeKey, useDoc } from './queries.js';
 
-/** @typedef {import('@/shared/ui/feedback/ui-save-state.js').SaveState} SaveState */
+/** @typedef {import('@ostack/ui/feedback/ui-save-state.js').SaveState} SaveState */
 
 /** @param {{ org: () => string, space: () => string, id: () => string, canEdit: () => boolean }} at */
 export function useDocumentEditor(at) {

@@ -1,12 +1,12 @@
 // @ts-check
-import { read } from '@/shared/reactive/index.js';
-import { query } from '@/shared/query/index.js';
+import { read } from '@ostack/core/reactive/index.js';
+import { query } from '@ostack/core/query/index.js';
 import { configApi } from '@/infrastructure/api/issues/configApi.js';
 import { issueApi } from '@/infrastructure/api/issues/issueApi.js';
 
 /**
- * @typedef {import('@/shared/reactive/signals.js').MaybeGetter<string>} Source
- * @typedef {import('@/shared/reactive/signals.js').MaybeGetter<string | null>} KeySource
+ * @typedef {import('@ostack/core/reactive/signals.js').MaybeGetter<string>} Source
+ * @typedef {import('@ostack/core/reactive/signals.js').MaybeGetter<string | null>} KeySource
  * @typedef {import('@/domain/issues/types.js').Criteria} Criteria
  */
 
@@ -64,7 +64,7 @@ export function useLinkTypes(org) {
     staleTime: 300_000,
   });
 }
-/** @param {Source} org @param {import('@/shared/reactive/signals.js').MaybeGetter<Criteria>} criteria @param {number} [max] */
+/** @param {Source} org @param {import('@ostack/core/reactive/signals.js').MaybeGetter<Criteria>} criteria @param {number} [max] */
 export function useSearch(org, criteria, max = 500) {
   return query({
     key: () => ['issues', 'search', read(org), read(criteria), max],

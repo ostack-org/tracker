@@ -1,7 +1,7 @@
 // @ts-check
 // Projects and initiatives, loaded when first visited.
 
-/** Under /:org. @type {import('@/shared/router/match.js').RouteRecord[]} */
+/** Under /:org. @type {import('@ostack/core/router/match.js').RouteRecord[]} */
 export const projectRoutes = [
   { path: 'projects', tag: 'projects-view', load: () => import('./list/projects-view.js') },
   { path: 'projects/:id', tag: 'project-view', load: () => import('./project/project-view.js') },

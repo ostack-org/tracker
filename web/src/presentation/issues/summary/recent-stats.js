@@ -1,5 +1,5 @@
 // @ts-check
-import { Component, computed, define, each, html } from '@/shared/reactive/index.js';
+import { Component, computed, define, each, html } from '@ostack/core/reactive/index.js';
 import { recentActivity } from '@/domain/issues/summary.js';
 
 class RecentStats extends Component {

@@ -1,6 +1,6 @@
 // Checks the rules in web/ARCHITECTURE.md for the web app: which layer may
-// import which, no cycles between contexts, no packages, imports that resolve,
-// the same design tokens in every theme, and tidy whitespace.
+// import which, no cycles between contexts, no packages, imports that resolve
+// (including those into vendor/), and tidy whitespace.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, posix, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,6 +22,7 @@ const layered = /^(domain|application|presentation|infrastructure\/api)\/([^/]+)
 
 /** Where a file or an import target sits. */
 function place(path) {
+  if (path.startsWith('../vendor/')) return { top: 'vendor' };
   const match = path.match(layered);
   if (!match) {
     const [top, second] = path.split('/');
@@ -58,6 +59,11 @@ const rules = {
 };
 
 function why(from, to, target) {
+  if (to.top === 'vendor') {
+    if (from.top === 'domain' && !target.startsWith('../vendor/ui/lib/'))
+      return 'domain code uses only ostack ui/lib from vendor/';
+    return null;
+  }
   if (from.top === 'shared')
     return to.top === 'shared' ? null : 'shared code imports only shared code';
   if (from.top === 'http')
@@ -92,6 +98,7 @@ for (const file of files) {
   for (const spec of importsOf(readFileSync(join(src, file), 'utf8'))) {
     let target;
     if (spec.startsWith('@/')) target = spec.slice(2);
+    else if (spec.startsWith('@ostack/')) target = `../vendor/${spec.slice(8)}`;
     else if (spec.startsWith('.')) target = posix.join(posix.dirname(file), spec);
     else {
       if (!(test && spec.startsWith('node:')))
@@ -127,25 +134,9 @@ function visit(context, path) {
 }
 for (const context of dependencies.keys()) visit(context, []);
 
-const themes = join(src, 'shared/ui/theme/themes');
-const tokens = existsSync(themes)
-  ? readdirSync(themes).map((name) => ({
-      name,
-      set: new Set(
-        [...readFileSync(join(themes, name), 'utf8').matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]),
-      ),
-    }))
-  : [];
-const all = new Set(tokens.flatMap((t) => [...t.set]));
-for (const theme of tokens) {
-  const missing = [...all].filter((t) => !theme.set.has(t));
-  if (missing.length) problems.push(`theme ${theme.name} lacks ${missing.join(', ')}`);
-}
-
 // Formatting is left to editors (.editorconfig); this catches what slips through.
 const text = walk(root).filter(
-  (f) =>
-    /\.(js|mjs|css|html|json|svg|md)$/.test(f) && !/^src\/shared\/ui\/(fonts|icons)\//.test(f),
+  (f) => /\.(js|mjs|css|html|json|svg|md)$/.test(f) && !f.startsWith('vendor/'),
 );
 for (const file of text) {
   const body = readFileSync(join(root, file), 'utf8');
@@ -166,6 +157,6 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  `Architecture holds across ${files.length} modules and ${tokens.length} themes; ${text.length} files are tidy.`,
+  `Architecture holds across ${files.length} modules; ${text.length} files are tidy.`,
 );
 for (const [context, uses] of dependencies) console.log(`  ${context} → ${[...uses].join(', ')}`);

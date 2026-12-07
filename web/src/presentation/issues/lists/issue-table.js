@@ -1,7 +1,7 @@
 // @ts-check
 // A table of work items, as in the list view; opening one puts it in the URL.
 //   <issue-table .cards=${cards} empty="No work items">
-import { Component, computed, define, each, html, signal, when } from '@/shared/reactive/index.js';
+import { Component, computed, define, each, html, signal, when } from '@ostack/core/reactive/index.js';
 import { nextSort, sortCards } from '@/domain/issues/cardSort.js';
 import { issueTableRow } from './issue-table-row.js';
 

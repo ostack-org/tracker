@@ -3,8 +3,8 @@
 // moves, and what changes after. Edits go through the editor so the draft
 // knows it changed.
 //   <transition-rules .editor=${editor} .index=${2} .disabled=${false}>
-import { Component, computed, define, each, html, when } from '@/shared/reactive/index.js';
-import { btn } from '@/shared/ui/index.js';
+import { Component, computed, define, each, html, when } from '@ostack/core/reactive/index.js';
+import { btn } from '@ostack/ui/index.js';
 import { builtinFields, newRule, ruleKind, ruleKinds, stageHints, stageNames } from '@/domain/issues/workflows.js';
 import { useSettings } from './context.js';
 

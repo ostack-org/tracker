@@ -1,9 +1,9 @@
 // @ts-check
-import { read } from '@/shared/reactive/index.js';
-import { invalidate, query } from '@/shared/query/index.js';
+import { read } from '@ostack/core/reactive/index.js';
+import { invalidate, query } from '@ostack/core/query/index.js';
 import { projectApi } from '@/infrastructure/api/projects/projectApi.js';
 
-/** @typedef {import('@/shared/reactive/signals.js').MaybeGetter<string>} Source */
+/** @typedef {import('@ostack/core/reactive/signals.js').MaybeGetter<string>} Source */
 
 /** @param {Source} org */
 export function useProjects(org) {

@@ -1,11 +1,11 @@
 // @ts-check
 // Who belongs to a space and with which role.
 //   <space-members-section org="acme" space="PAY">
-import { Component, computed, define, each, html, signal, when } from '@/shared/reactive/index.js';
+import { Component, computed, define, each, html, signal, when } from '@ostack/core/reactive/index.js';
 import { spaceRoles } from '@/domain/spaces/index.js';
 import { useSpaceMembers } from '@/application/spaces/index.js';
 import '@/presentation/identity/index.js';
-import { askToConfirm, btn, menuItem } from '@/shared/ui/index.js';
+import { askToConfirm, btn, menuItem } from '@ostack/ui/index.js';
 
 /** @typedef {import('@/domain/spaces/types.js').SpaceMember} SpaceMember */
 

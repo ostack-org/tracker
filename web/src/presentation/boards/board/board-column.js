@@ -1,8 +1,8 @@
 // @ts-check
 // One column: its cards, loose then grouped under parents, and a drop target.
 //   <board-column .column=${col} .cards=${columnCards} ?first=${i === 0} @create=${…}>
-import { Component, computed, define, effect, html, when } from '@/shared/reactive/index.js';
-import { btn } from '@/shared/ui/index.js';
+import { Component, computed, define, effect, html, when } from '@ostack/core/reactive/index.js';
+import { btn } from '@ostack/ui/index.js';
 import { columnTone, overLimit } from '@/domain/boards/columns.js';
 import { useBoardContext } from './context.js';
 import { cardWithMarker, dropMarker, subtaskGroup } from './cards.js';

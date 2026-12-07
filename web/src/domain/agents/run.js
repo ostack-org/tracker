@@ -9,7 +9,7 @@
  * @typedef {object} AgentRun
  * @property {string} id
  * @property {string} agent runtime id, such as claude_code
- * @property {import('@/shared/domain/person.js').Person | null} person whose agent it is
+ * @property {import('@ostack/ui/lib/person.js').Person | null} person whose agent it is
  * @property {AgentStatus} status
  * @property {string} [note]
  * @property {string} started_at

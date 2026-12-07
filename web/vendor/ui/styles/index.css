@@ -1,0 +1,17 @@
+/* The whole stylesheet, in cascade order: later layers win over earlier ones,
+   so a utility overrides a component class without !important. */
+@layer reset, base, components, utilities;
+
+@import './fonts.css';
+/* To add a theme: add a file here and an entry in theme/registry.js. */
+@import '../theme/themes/light.css';
+@import '../theme/themes/dark.css';
+@import '../theme/tokens.css';
+
+@import './reset.css';
+@import './base.css';
+@import './components.css';
+@import './motion.css';
+@import './rich-text.css';
+@import './kit.css';
+@import './utilities.css';

@@ -1,9 +1,9 @@
 // @ts-check
 // An organization's logo, or the app's mark when it has none.
 //   <org-logo .logo=${sha} size="24">
-import { Component, define, html } from '@/shared/reactive/index.js';
+import { Component, define, html } from '@ostack/core/reactive/index.js';
 import { logoUrl } from '@/domain/identity/setup.js';
-import '@/shared/ui/index.js';
+import '@ostack/ui/index.js';
 
 export class OrgLogo extends Component {
   static props = { /** @type {string | null | undefined} */ logo: null, size: 24 };

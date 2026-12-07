@@ -1,6 +1,6 @@
 // @ts-check
 // Boards show work items, so they refresh when those or their setup change.
-import { invalidate } from '@/shared/query/index.js';
+import { invalidate } from '@ostack/core/query/index.js';
 import { workConfigChanged, workItemChanged } from '@/application/issues/index.js';
 
 export function watchWorkItems() {

@@ -1,10 +1,10 @@
 // @ts-check
 // Your API tokens: what each may do, when it was last used, and revoke.
 //   <token-table .tokens=${list} .busy=${pending} @revoke=${(e) => e.detail}>
-import { Component, define, each, html } from '@/shared/reactive/index.js';
+import { Component, define, each, html } from '@ostack/core/reactive/index.js';
 import { isExpired } from '@/domain/identity/apiTokens.js';
 import { ago, shortDate } from '@/shared/lib/format.js';
-import { btn } from '@/shared/ui/index.js';
+import { btn } from '@ostack/ui/index.js';
 
 class TokenTable extends Component {
   static props = { /** @type {import('@/domain/identity/apiTokens.js').ApiToken[]} */ tokens: [], busy: false };

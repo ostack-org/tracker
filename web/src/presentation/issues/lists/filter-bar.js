@@ -2,8 +2,8 @@
 // Search box, assignee avatars and dropdown filters, as on the board toolbar.
 // Its children (extra controls) follow the filters.
 //   <filter-bar .f=${useCardFilter(…)} placeholder="Search list">
-import { Component, computed, define, html, when } from '@/shared/reactive/index.js';
-import { btn } from '@/shared/ui/index.js';
+import { Component, computed, define, html, when } from '@ostack/core/reactive/index.js';
+import { btn } from '@ostack/ui/index.js';
 import '../marks/parent-chip.js';
 import '../marks/type-icon.js';
 import './assignee-toggles.js';
@@ -18,9 +18,9 @@ export class FilterBar extends Component {
   setup() {
     this.classList.add('flex', 'flex-wrap', 'items-center', 'gap-2');
     const f = /** @type {import('@/application/issues/useCardFilter.js').CardFilterModel} */ (this.props.f.peek());
-    /** @param {import('@/shared/ui/form/ui-checkbox-menu.js').Option} o */
+    /** @param {import('@ostack/ui/form/ui-checkbox-menu.js').Option} o */
     const parentOption = (o) => html`<parent-chip .parent=${{ key: o.value, title: o.label }}></parent-chip>`;
-    /** @param {import('@/shared/ui/form/ui-checkbox-menu.js').Option} o */
+    /** @param {import('@ostack/ui/form/ui-checkbox-menu.js').Option} o */
     const typeOption = (o) => html`<type-icon type=${o.value}></type-icon> ${o.label}`;
 
     const text = computed(() => f.filter().text);

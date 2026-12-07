@@ -2,16 +2,16 @@
 // Pick a person from the organization (or nobody). The children are the
 // trigger; emits pick with the person's id, or null for nobody.
 //   <user-picker org="acme" .current=${lead} @pick=${…}><button …></user-picker>
-import { Component, computed, define, each, html, signal, when } from '@/shared/reactive/index.js';
+import { Component, computed, define, each, html, signal, when } from '@ostack/core/reactive/index.js';
 import { searchMembers } from '@/domain/identity/members.js';
 import { useMembers } from '@/application/identity/useMembers.js';
 import { useSession } from '@/application/identity/session.js';
-import { autofocus, menuItem, typed } from '@/shared/ui/index.js';
+import { autofocus, menuItem, typed } from '@ostack/ui/index.js';
 
 export class UserPicker extends Component {
   static props = {
     org: '',
-    /** @type {import('@/shared/domain/person.js').Person | null} */
+    /** @type {import('@ostack/ui/lib/person.js').Person | null} */
     current: null,
     disabled: false,
     allowNone: true,

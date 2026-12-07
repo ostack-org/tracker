@@ -3,7 +3,7 @@
 // selected on the diagram, and the edits the toolbar, canvas and panel make.
 // The draft is plain data the domain functions change in place; `draft`
 // announces each change.
-import { computed, signal } from '@/shared/reactive/index.js';
+import { computed, signal } from '@ostack/core/reactive/index.js';
 import {
   connect,
   disconnect,

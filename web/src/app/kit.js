@@ -1,8 +1,8 @@
 // @ts-check
 // /kit: every kit component on one page, for checking by eye in each theme.
 // A development page; it shows no data.
-import { Component, define, html, signal } from '@/shared/reactive/index.js';
-import { swatches } from '@/shared/lib/colors.js';
+import { Component, define, html, signal } from '@ostack/core/reactive/index.js';
+import { swatches } from '@ostack/ui/lib/colors.js';
 import {
   askForText,
   askToConfirm,
@@ -11,7 +11,7 @@ import {
   SYSTEM,
   themes,
   useTheme,
-} from '@/shared/ui/index.js';
+} from '@ostack/ui/index.js';
 
 const ada = { id: 'u1', display_name: 'Ada Lovelace' };
 const grace = { id: 'u2', display_name: 'Grace Hopper' };

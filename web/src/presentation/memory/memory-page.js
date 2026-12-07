@@ -1,13 +1,13 @@
 // @ts-check
 // What the team and its coding agents remember, to read, correct and forget.
-import { Component, computed, define, each, html, signal, when } from '@/shared/reactive/index.js';
+import { Component, computed, define, each, html, signal, when } from '@ostack/core/reactive/index.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 import { useSpaces } from '@/application/spaces/index.js';
 import { canEditSpace } from '@/domain/spaces/index.js';
 import { useMemories } from '@/application/memory/queries.js';
 import { useMemoryEditor } from '@/application/memory/useMemoryEditor.js';
 import { scopeLabels } from '@/domain/memory/memory.js';
-import { askToConfirm, btn, menuItem } from '@/shared/ui/index.js';
+import { askToConfirm, btn, menuItem } from '@ostack/ui/index.js';
 import './memory-dialog.js';
 import './memory-row.js';
 

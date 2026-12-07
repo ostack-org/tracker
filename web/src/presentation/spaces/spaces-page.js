@@ -1,12 +1,12 @@
 // @ts-check
 // Every space you can see: join, leave or open one, or create a new one.
-import { Component, computed, define, each, html, signal, when } from '@/shared/reactive/index.js';
+import { Component, computed, define, each, html, signal, when } from '@ostack/core/reactive/index.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 import { useOrgRole } from '@/application/identity/index.js';
 import { useSpaces } from '@/application/spaces/queries.js';
 import { useMembership } from '@/application/spaces/useMembership.js';
 import { accessLabel, canJoinSpace } from '@/domain/spaces/space.js';
-import { btn } from '@/shared/ui/index.js';
+import { btn } from '@ostack/ui/index.js';
 import './create-space-dialog.js';
 import './space-icon.js';
 

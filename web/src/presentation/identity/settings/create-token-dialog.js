@@ -1,9 +1,9 @@
 // @ts-check
 // Name a new API token, pick what it may do and how long it lasts. Emits
 // create with the token and close once it has left.
-import { Component, computed, define, html, signal, when } from '@/shared/reactive/index.js';
+import { Component, computed, define, html, signal, when } from '@ostack/core/reactive/index.js';
 import { agentScopes, tokenLifetimes, tokenProblem, tokenScopes } from '@/domain/identity/apiTokens.js';
-import { autofocus, btn } from '@/shared/ui/index.js';
+import { autofocus, btn } from '@ostack/ui/index.js';
 
 class CreateTokenDialog extends Component {
   static props = { busy: false, error: '' };

@@ -1,7 +1,7 @@
 // @ts-check
 // A record's mark in the details column. Emits change with { icon } or { color }.
 //   <icon-property icon="box" color="…" ?editable=${…}>
-import { Component, define, html, when } from '@/shared/reactive/index.js';
+import { Component, define, html, when } from '@ostack/core/reactive/index.js';
 import '../marks/appearance-picker.js';
 import '../marks/plan-icon.js';
 

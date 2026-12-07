@@ -1,7 +1,7 @@
 // @ts-check
 // A group of documents under its header, a drop target for documents.
 //   <doc-group-section .group=${g}>
-import { Component, computed, define, each, html, when } from '@/shared/reactive/index.js';
+import { Component, computed, define, each, html, when } from '@ostack/core/reactive/index.js';
 import { useDocs } from './context.js';
 import { docRow } from './doc-row.js';
 import './doc-group-header.js';

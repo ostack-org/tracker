@@ -1,11 +1,11 @@
 // @ts-check
 // Making, copying and revoking an organization's invite link.
 //   <invite-link-panel org="acme">
-import { Component, define, html, when } from '@/shared/reactive/index.js';
-import { useCopyText } from '@/shared/composables/clipboard.js';
+import { Component, define, html, when } from '@ostack/core/reactive/index.js';
+import { useCopyText } from '@ostack/ui/lib/clipboard.js';
 import { dateTime } from '@/shared/lib/format.js';
 import { useInviteLink } from '@/application/identity/useInviteLink.js';
-import { askToConfirm, btn } from '@/shared/ui/index.js';
+import { askToConfirm, btn } from '@ostack/ui/index.js';
 
 class InviteLinkPanel extends Component {
   static props = { org: '' };

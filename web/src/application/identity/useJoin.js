@@ -1,13 +1,13 @@
 // @ts-check
 // Joining an organization through its invite link: as a new account, or as
 // the person already signed in.
-import { read, signal } from '@/shared/reactive/index.js';
-import { query } from '@/shared/query/index.js';
+import { read, signal } from '@ostack/core/reactive/index.js';
+import { query } from '@ostack/core/query/index.js';
 import { setupApi } from '@/infrastructure/api/identity/setupApi.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 import { useSession } from './session.js';
 
-/** @param {import('@/shared/reactive/signals.js').MaybeGetter<string>} token */
+/** @param {import('@ostack/core/reactive/signals.js').MaybeGetter<string>} token */
 export function useJoin(token) {
   const session = useSession();
   const link = query({

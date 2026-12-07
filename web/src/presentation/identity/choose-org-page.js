@@ -1,11 +1,11 @@
 // @ts-check
 // The organizations you belong to, and making a new one. With just one, it
 // goes straight there.
-import { Component, define, each, html, signal, when } from '@/shared/reactive/index.js';
-import { navigate } from '@/shared/router/index.js';
+import { Component, define, each, html, signal, when } from '@ostack/core/reactive/index.js';
+import { navigate } from '@ostack/core/router/index.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 import { useSession } from '@/application/identity/session.js';
-import { btn, typed } from '@/shared/ui/index.js';
+import { btn, typed } from '@ostack/ui/index.js';
 
 class ChooseOrgPage extends Component {
   setup() {

@@ -2,7 +2,7 @@
 // The work item's project and milestone, shown in its details through the
 // issue dialog's planning slot.
 //   <issue-planning-fields org="acme" .issue=${i} ?can-edit=${…} .update=${fn}>
-import { Component, computed, define, html, when } from '@/shared/reactive/index.js';
+import { Component, computed, define, html, when } from '@ostack/core/reactive/index.js';
 import { useProjects } from '@/application/projects/queries.js';
 import './milestone-field.js';
 import './project-field.js';

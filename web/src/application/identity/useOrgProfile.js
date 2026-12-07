@@ -1,14 +1,14 @@
 // @ts-check
 // An organization's name and logo, which its admins change.
-import { computed, read, signal, watch } from '@/shared/reactive/index.js';
-import { mutation } from '@/shared/query/index.js';
+import { computed, read, signal, watch } from '@ostack/core/reactive/index.js';
+import { mutation } from '@ostack/core/query/index.js';
 import { logoProblem } from '@/domain/identity/setup.js';
 import { setupApi } from '@/infrastructure/api/identity/setupApi.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 import { useSession } from './session.js';
 import { useOrgRole } from './useOrgRole.js';
 
-/** @param {import('@/shared/reactive/signals.js').MaybeGetter<string>} org */
+/** @param {import('@ostack/core/reactive/signals.js').MaybeGetter<string>} org */
 export function useOrgProfile(org) {
   const session = useSession();
   const { current, isAdmin } = useOrgRole(org);

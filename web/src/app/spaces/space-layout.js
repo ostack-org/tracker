@@ -1,17 +1,17 @@
 // @ts-check
 // A space's header and view tabs, around the view that is open.
-import { Component, computed, define, html, signal, when } from '@/shared/reactive/index.js';
-import { useRoute } from '@/shared/router/index.js';
+import { Component, computed, define, html, signal, when } from '@ostack/core/reactive/index.js';
+import { useRoute } from '@ostack/core/router/index.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 import { canEditSpace, canJoinSpace } from '@/domain/spaces/index.js';
 import { useBoards } from '@/application/boards/index.js';
 import { useMembership, useSpace } from '@/application/spaces/index.js';
 import '@/presentation/spaces/index.js';
-import { btn, menuItem } from '@/shared/ui/index.js';
+import { btn, menuItem } from '@ostack/ui/index.js';
 import { spaceViews } from './spaceViews.js';
 import './add-view-dialog.js';
 
-/** The view stays put while switching documents. @param {import('@/shared/router/index.js').Route} r */
+/** The view stays put while switching documents. @param {import('@ostack/core/router/index.js').Route} r */
 const viewKey = (r) => r.path.replace(/\/docs(\/.*)?$/, '/docs');
 
 class SpaceLayout extends Component {

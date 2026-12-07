@@ -1,8 +1,8 @@
 // @ts-check
 // Moving an item through its workflow. The choices load when first asked for;
 // a transition that needs a comment waits for one in `asking`.
-import { signal } from '@/shared/reactive/index.js';
-import { invalidate, mutation, query } from '@/shared/query/index.js';
+import { signal } from '@ostack/core/reactive/index.js';
+import { invalidate, mutation, query } from '@ostack/core/query/index.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 import { issueApi } from '@/infrastructure/api/issues/issueApi.js';
 import { announceWorkItemChange, invalidateIssue } from './events.js';

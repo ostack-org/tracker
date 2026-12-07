@@ -1,8 +1,8 @@
 // @ts-check
 // Adds a view to a space: a board of some type, or the Documents tab.
 //   <add-view-dialog org="acme" space="PAY" space-name="Payments" ?has-documents=${…} @close=${…}>
-import { Component, computed, define, each, html, when } from '@/shared/reactive/index.js';
-import { btn } from '@/shared/ui/index.js';
+import { Component, computed, define, each, html, when } from '@ostack/core/reactive/index.js';
+import { btn } from '@ostack/ui/index.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 import { useAddView } from './use-add-view.js';
 

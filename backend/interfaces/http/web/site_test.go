@@ -16,6 +16,7 @@ var app = fstest.MapFS{
 	"index.html":           {Data: []byte(`<html><script type="importmap">` + importMap + `</script></html>`)},
 	"public/favicon.svg":   {Data: []byte("<svg/>")},
 	"src/app/main.js":      {Data: []byte("export {};")},
+	"vendor/ui/index.js":   {Data: []byte("export {};")},
 	"src/app/main.test.js": {Data: []byte("test")},
 	"public/.secret":       {Data: []byte("no")},
 	"jsconfig.json":        {Data: []byte("{}")},
@@ -44,6 +45,8 @@ func TestFiles(t *testing.T) {
 	}{
 		{"/", "text/html; charset=utf-8", 200, "<html>"},
 		{"/src/app/main.js", "text/javascript; charset=utf-8", 200, "export {};"},
+		{"/vendor/ui/index.js", "text/javascript; charset=utf-8", 200, "export {};"},
+		{"/vendor/ui/nope.js", "", 404, ""},
 		{"/favicon.svg", "image/svg+xml", 200, "<svg/>"},
 		{"/acme/spaces/PAY", "text/html; charset=utf-8", 200, "<html>"},
 		{"/acme/missing.js", "", 404, ""},

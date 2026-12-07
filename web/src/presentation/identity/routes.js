@@ -1,7 +1,7 @@
 // @ts-check
 // The pages of identity, loaded when first visited.
 
-/** @typedef {import('@/shared/router/match.js').RouteRecord} RouteRecord */
+/** @typedef {import('@ostack/core/router/match.js').RouteRecord} RouteRecord */
 
 /** Pages outside any organization. @type {RouteRecord[]} */
 export const identityRoutes = [

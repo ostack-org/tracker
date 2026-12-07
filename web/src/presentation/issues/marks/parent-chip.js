@@ -1,8 +1,8 @@
 // @ts-check
 // The parent (usually an epic) as a small tinted tag.
 //   <parent-chip .parent=${{ key, title }}>
-import { Component, attrs, define, html, when } from '@/shared/reactive/index.js';
-import { colorFor } from '@/shared/lib/colors.js';
+import { Component, attrs, define, html, when } from '@ostack/core/reactive/index.js';
+import { colorFor } from '@ostack/ui/lib/colors.js';
 
 export class ParentChip extends Component {
   static props = { /** @type {{ key: string, title: string } | null} */ parent: null };

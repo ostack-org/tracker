@@ -2,7 +2,7 @@
 // Giving statuses their own colours. A status's colour shows wherever the
 // status does; a template status belongs to org admins, a space's own to
 // the space's admins, as in work settings.
-import { computed, signal } from '@/shared/reactive/index.js';
+import { computed, signal } from '@ostack/core/reactive/index.js';
 import { useOrgRole } from '@/application/identity/index.js';
 import { useSpace } from '@/application/spaces/index.js';
 import { errorMessage } from '@/shared/domain/errors.js';
@@ -31,7 +31,7 @@ export function useStatusColors(org, space) {
   /**
    * Sets the status's colour, or with null goes back to its category's.
    * @param {Pick<import('@/domain/issues/types.js').StatusDef, 'id' | 'space_specific'>} s
-   * @param {import('@/shared/domain/palette.js').PaletteColor | null} color
+   * @param {import('@ostack/ui/lib/palette.js').PaletteColor | null} color
    */
   async function setColor(s, color) {
     error.set('');

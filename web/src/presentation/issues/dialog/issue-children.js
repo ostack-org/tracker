@@ -1,7 +1,7 @@
 // @ts-check
 // Subtasks or child work items.
-import { Component, computed, define, each, html, when } from '@/shared/reactive/index.js';
-import { btn } from '@/shared/ui/index.js';
+import { Component, computed, define, each, html, when } from '@ostack/core/reactive/index.js';
+import { btn } from '@ostack/ui/index.js';
 import { useDialog } from './context.js';
 import { childItemRow } from './child-item-row.js';
 import './child-quick-add.js';

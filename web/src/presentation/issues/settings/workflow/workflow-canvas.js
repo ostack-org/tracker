@@ -7,8 +7,8 @@
 //   <workflow-canvas .editor=${editor} .nameOf=${…} .toneOf=${…} .readonly=${false}>
 //     <button slot="dock">…</button>
 //   </workflow-canvas>
-import { Component, batch, computed, define, effect, each, html, onCleanup, signal, svg, when } from '@/shared/reactive/index.js';
-import { btn, boldTone } from '@/shared/ui/index.js';
+import { Component, batch, computed, define, effect, each, html, onCleanup, signal, svg, when } from '@ostack/core/reactive/index.js';
+import { btn, boldTone } from '@ostack/ui/index.js';
 import { diagramLines, openInto, statusBox } from '@/domain/issues/workflowDiagram.js';
 import { arrowTransform, boundsOf, frame, lineGeometry } from './geometry.js';
 
@@ -30,7 +30,7 @@ class WorkflowCanvas extends Component {
   static props = {
     editor: /** @type {import('@/application/issues/useWorkflowEditor.js').WorkflowEditor | null} */ (null),
     nameOf: /** @type {(id: string) => string} */ (() => ''),
-    toneOf: /** @type {(id: string) => import('@/shared/ui/index.js').Tone} */ (() => 'todo'),
+    toneOf: /** @type {(id: string) => import('@ostack/ui/index.js').Tone} */ (() => 'todo'),
     readonly: false,
   };
 

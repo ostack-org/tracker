@@ -1,7 +1,7 @@
 // @ts-check
 // The organization's or space's custom fields, with the dialog to edit them.
-import { Component, computed, define, each, html, signal, when } from '@/shared/reactive/index.js';
-import { askToConfirm, btn } from '@/shared/ui/index.js';
+import { Component, computed, define, each, html, signal, when } from '@ostack/core/reactive/index.js';
+import { askToConfirm, btn } from '@ostack/ui/index.js';
 import { draftOf } from '@/domain/issues/fieldDraft.js';
 import { fieldTypeNames } from '@/domain/issues/fields.js';
 import { describeScale } from '@/domain/issues/scales.js';

@@ -1,6 +1,6 @@
 // @ts-check
 // A work item as a row of a short list: type, title, key and space, status.
-import { html } from '@/shared/reactive/index.js';
+import { html } from '@ostack/core/reactive/index.js';
 import { issueHref } from '@/shared/composables/issueLink.js';
 import { ago } from '@/shared/lib/format.js';
 import '../marks/status-pill.js';

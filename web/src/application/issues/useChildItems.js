@@ -2,8 +2,8 @@
 // Children are added inline: type a summary, Enter creates it and keeps the
 // field open for the next one; Esc or leaving it empty closes it.
 import { canHaveChildren, childKind } from '@/domain/issues/hierarchy.js';
-import { computed, signal, watch } from '@/shared/reactive/index.js';
-import { mutation } from '@/shared/query/index.js';
+import { computed, signal, watch } from '@ostack/core/reactive/index.js';
+import { mutation } from '@ostack/core/query/index.js';
 import { issueApi } from '@/infrastructure/api/issues/issueApi.js';
 
 /** @param {import('./useWorkItem.js').WorkItemContext} work */

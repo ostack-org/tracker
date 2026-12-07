@@ -1,12 +1,12 @@
 // @ts-check
 // The welcome screen of a new install: the admin's account, the organization,
 // then an invite link for the team.
-import { Component, computed, define, each, html, onCleanup, signal, watch } from '@/shared/reactive/index.js';
-import { navigate } from '@/shared/router/index.js';
+import { Component, computed, define, each, html, onCleanup, signal, watch } from '@ostack/core/reactive/index.js';
+import { navigate } from '@ostack/core/router/index.js';
 import { setupSteps } from '@/domain/identity/setup.js';
 import { isSetupNeeded, isSignedIn } from '@/application/identity/index.js';
 import { useSetupWizard } from '@/application/identity/useSetupWizard.js';
-import { autofocus, btn, typed } from '@/shared/ui/index.js';
+import { autofocus, btn, typed } from '@ostack/ui/index.js';
 import './invite-link-panel.js';
 
 // Each step's heading beside its form, and what the light panel says about the

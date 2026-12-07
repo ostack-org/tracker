@@ -2,10 +2,10 @@
 // One memory: what it says, where it applies, where it came from and who kept it.
 // Emits edit, forget, tier (the new tier) and approve.
 //   <memory-row org="acme" .memory=${m}>
-import { Component, define, html } from '@/shared/reactive/index.js';
+import { Component, define, html } from '@ostack/core/reactive/index.js';
 import { useIssueLink } from '@/shared/composables/issueLink.js';
 import { ago, dateTime } from '@/shared/lib/format.js';
-import { btn } from '@/shared/ui/index.js';
+import { btn } from '@ostack/ui/index.js';
 import { canBeCore, isCandidate, sourceDocuments, sourceRefs, whereLabel } from '@/domain/memory/memory.js';
 
 class MemoryRow extends Component {

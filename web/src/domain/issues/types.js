@@ -1,9 +1,9 @@
 // @ts-check
 
 /**
- * @typedef {import('../../shared/domain/person.js').Person} Person
+ * @typedef {import('@ostack/ui/lib/person.js').Person} Person
  * @typedef {import('../../shared/domain/permission.js').Level} Level
- * @typedef {import('../../shared/domain/palette.js').PaletteColor} PaletteColor
+ * @typedef {import('@ostack/ui/lib/palette.js').PaletteColor} PaletteColor
  * @typedef {import('../../shared/domain/reference.js').Ref} Ref
  * @typedef {import('../../shared/domain/reference.js').PlanRef} PlanRef
  *

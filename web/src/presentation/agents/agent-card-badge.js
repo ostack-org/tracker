@@ -2,10 +2,10 @@
 // A coding agent on a board card: its mark and a one-word status, compact
 // enough to sit beside the assignee.
 //   <agent-card-badge .run=${run}>
-import { Component, computed, define, html } from '@/shared/reactive/index.js';
+import { Component, computed, define, html } from '@ostack/core/reactive/index.js';
 import { describeStatus } from '@/domain/agents/index.js';
-import { agentKind } from '@/shared/domain/agents.js';
-import '@/shared/ui/index.js';
+import { agentKind } from '@ostack/ui/lib/agents.js';
+import '@ostack/ui/index.js';
 import './agent-status-pill.js';
 
 export class AgentCardBadge extends Component {

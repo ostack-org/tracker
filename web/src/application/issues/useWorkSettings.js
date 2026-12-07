@@ -2,7 +2,7 @@
 // Organization settings hold the templates every space starts from; space
 // settings add their own fields, types, statuses and priorities on top, and
 // may reorder or hide fields without touching the template.
-import { computed, signal } from '@/shared/reactive/index.js';
+import { computed, signal } from '@ostack/core/reactive/index.js';
 import { useOrgRole } from '@/application/identity/index.js';
 import { useSpace } from '@/application/spaces/index.js';
 import { errorMessage } from '@/shared/domain/errors.js';

@@ -1,8 +1,8 @@
 // @ts-check
 // Ends the active sprint, moving what is left to the backlog or a future sprint.
 //   <complete-sprint-dialog .sprint=${s} .cards=${all} .completion=${model} @close=${…}>
-import { Component, computed, define, each, html, when } from '@/shared/reactive/index.js';
-import { btn, typed } from '@/shared/ui/index.js';
+import { Component, computed, define, each, html, when } from '@ostack/core/reactive/index.js';
+import { btn, typed } from '@ostack/ui/index.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 
 class CompleteSprintDialog extends Component {

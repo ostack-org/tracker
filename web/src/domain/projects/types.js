@@ -7,7 +7,7 @@
  * @typedef {'on_track' | 'at_risk' | 'off_track'} Health
  * @typedef {'projects' | 'initiatives'} PlanKind what a plan is, named as its API collection
  * @typedef {import('@/shared/domain/reference.js').PlanRef} PlanRef
- * @typedef {import('@/shared/domain/person.js').Person} Person
+ * @typedef {import('@ostack/ui/lib/person.js').Person} Person
  *
  * @typedef {{ total: number, started: number, done: number }} Progress
  * @typedef {{ id: string, name: string, description: string | null, target_date: string | null, progress: Progress }} Milestone

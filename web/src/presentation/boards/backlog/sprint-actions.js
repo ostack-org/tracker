@@ -1,7 +1,7 @@
 // @ts-check
 // A sprint's buttons, or Create sprint on the backlog.
-import { html } from '@/shared/reactive/index.js';
-import { btn, menuItem } from '@/shared/ui/index.js';
+import { html } from '@ostack/core/reactive/index.js';
+import { btn, menuItem } from '@ostack/ui/index.js';
 
 /**
  * @param {import('@/application/boards/useBacklogPlan.js').BacklogList} list

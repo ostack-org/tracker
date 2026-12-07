@@ -2,11 +2,11 @@
 // Overlapping avatars that filter by who the work is assigned to. Emits toggle
 // with the person's id, or "none" for unassigned.
 //   <assignee-toggles .people=${…} .unassigned=${true} .picked=${[]} @toggle=${…}>
-import { Component, computed, define, each, html } from '@/shared/reactive/index.js';
+import { Component, computed, define, each, html } from '@ostack/core/reactive/index.js';
 
 export class AssigneeToggles extends Component {
   static props = {
-    /** @type {import('@/shared/domain/person.js').Person[]} */
+    /** @type {import('@ostack/ui/lib/person.js').Person[]} */
     people: [],
     unassigned: false,
     /** @type {string[]} */
@@ -19,7 +19,7 @@ export class AssigneeToggles extends Component {
     const choices = computed(() => [
       ...people()
         .slice(0, 6)
-        .map((p) => ({ id: p.id, title: p.display_name, person: /** @type {import('@/shared/domain/person.js').Person | null} */ (p) })),
+        .map((p) => ({ id: p.id, title: p.display_name, person: /** @type {import('@ostack/ui/lib/person.js').Person | null} */ (p) })),
       ...(unassigned() ? [{ id: 'none', title: 'Unassigned', person: null }] : []),
     ]);
 

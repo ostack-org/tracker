@@ -1,8 +1,8 @@
 // @ts-check
 // Linked work items and web links.
-import { Component, computed, define, each, html, when } from '@/shared/reactive/index.js';
+import { Component, computed, define, each, html, when } from '@ostack/core/reactive/index.js';
 import { issueHref } from '@/shared/composables/issueLink.js';
-import { btn } from '@/shared/ui/index.js';
+import { btn } from '@ostack/ui/index.js';
 import '../marks/status-pill.js';
 import { useDialog } from './context.js';
 import './link-form.js';

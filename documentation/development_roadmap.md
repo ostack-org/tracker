@@ -271,7 +271,7 @@ Syncroom doesn't start coding agents. People run Claude Code themselves; it trac
   - [x] Formatting in editors (`.prettierrc.json`, `.editorconfig`); checks with Node built-ins only (`check-architecture.mjs`, `node --test`).
 - [x] **Zero-dependency web app** (in `web/`; the Vue app is gone)
   - [x] Foundation: signals, renderer, component base, router, query cache, HTTP client, Go static handler, tests.
-  - [x] Design system: tokens, themes, fonts, icons, the `shared/ui` kit, the Markdown editor, and a `/kit` page showing it.
+  - [x] Design system: tokens, themes, fonts, icons, the ostack `ui` kit (its own repository, vendored with the `core` framework), the Markdown editor, and a `/kit` page showing it.
   - [x] App shell and identity: router and guards, shell and navigation, setup, sign-in, invites, account and organization settings.
   - [x] Spaces and issues, including the SVG workflow editor, global search, the work item dialog and live updates.
   - [x] Boards, projects, documents, agents and memory.

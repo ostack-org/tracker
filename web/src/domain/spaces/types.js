@@ -1,7 +1,7 @@
 // @ts-check
 
 /**
- * @typedef {import('../../shared/domain/person.js').Person} Person
+ * @typedef {import('@ostack/ui/lib/person.js').Person} Person
  *
  * @typedef {object} Space
  * @property {string} [id]

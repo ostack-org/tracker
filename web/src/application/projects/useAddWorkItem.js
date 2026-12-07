@@ -1,7 +1,7 @@
 // @ts-check
 // Adds an existing work item to the project by its key.
-import { signal } from '@/shared/reactive/index.js';
-import { invalidate } from '@/shared/query/index.js';
+import { signal } from '@ostack/core/reactive/index.js';
+import { invalidate } from '@ostack/core/query/index.js';
 import { updateIssue } from '@/application/issues/index.js';
 import { ApiError, errorMessage } from '@/shared/domain/errors.js';
 

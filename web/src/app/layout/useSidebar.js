@@ -1,7 +1,7 @@
 // @ts-check
 // The sidebar folds away; on small screens it starts folded.
-import { signal, watch } from '@/shared/reactive/index.js';
-import { readStored, writeStored } from '@/shared/lib/storage.js';
+import { signal, watch } from '@ostack/core/reactive/index.js';
+import { readStored, writeStored } from '@ostack/ui/lib/storage.js';
 
 const KEY = 'sidebar';
 

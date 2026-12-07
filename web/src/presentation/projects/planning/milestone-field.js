@@ -1,8 +1,8 @@
 // @ts-check
 // The work item's milestone within its project. Emits change with an id or null.
 //   <milestone-field .issue=${i} ?editable=${…} .milestones=${list}>
-import { Component, define, each, html, when } from '@/shared/reactive/index.js';
-import { menuItem } from '@/shared/ui/index.js';
+import { Component, define, each, html, when } from '@ostack/core/reactive/index.js';
+import { menuItem } from '@ostack/ui/index.js';
 import { shortDate } from '@/shared/lib/format.js';
 
 class MilestoneField extends Component {

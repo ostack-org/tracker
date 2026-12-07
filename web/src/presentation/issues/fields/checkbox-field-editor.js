@@ -1,5 +1,5 @@
 // @ts-check
-import { computed, define, html } from '@/shared/reactive/index.js';
+import { computed, define, html } from '@ostack/core/reactive/index.js';
 import { FieldEditorBase } from './editor-base.js';
 
 class CheckboxFieldEditor extends FieldEditorBase {

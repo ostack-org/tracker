@@ -1,8 +1,8 @@
 // @ts-check
 // Above a board: filter, time left in the sprint, grouping and actions.
 // Emits complete, settings, create and group (a GroupBy).
-import { Component, computed, define, html, when } from '@/shared/reactive/index.js';
-import { btn, menuItem } from '@/shared/ui/index.js';
+import { Component, computed, define, html, when } from '@ostack/core/reactive/index.js';
+import { btn, menuItem } from '@ostack/ui/index.js';
 import { groupLabels } from '@/domain/boards/columns.js';
 import { timeRemaining } from '@/domain/boards/sprint.js';
 import '@/presentation/issues/index.js';

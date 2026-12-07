@@ -2,11 +2,11 @@
 // An issue's agent and its status, as rows of the issue's details. Only the
 // agent reports its status; people see it.
 //   <agent-run-properties org="acme" issue-key="PAY-1">
-import { Component, computed, define, html, when } from '@/shared/reactive/index.js';
+import { Component, computed, define, html, when } from '@ostack/core/reactive/index.js';
 import { useAgentRun } from '@/application/agents/index.js';
-import { agentKind } from '@/shared/domain/agents.js';
+import { agentKind } from '@ostack/ui/lib/agents.js';
 import { ago, dateTime } from '@/shared/lib/format.js';
-import '@/shared/ui/index.js';
+import '@ostack/ui/index.js';
 import './agent-status-pill.js';
 
 export class AgentRunProperties extends Component {

@@ -1,11 +1,11 @@
 // @ts-check
 // The create form: space, work type, summary and the common fields.
-import { computed, effect, signal } from '@/shared/reactive/index.js';
-import { mutation } from '@/shared/query/index.js';
+import { computed, effect, signal } from '@ostack/core/reactive/index.js';
+import { mutation } from '@ostack/core/query/index.js';
 import { useMembers, useSession } from '@/application/identity/index.js';
 import { isParentLevel, isRequired, isShown, splitLabels, visibleCustomFields } from '@/domain/issues/index.js';
 import { announceWorkItemChange, createIssue, useIssueConfig, useLayout, useSearch } from '@/application/issues/index.js';
-import { invalidate } from '@/shared/query/index.js';
+import { invalidate } from '@ostack/core/query/index.js';
 import { canEditSpace } from '@/domain/spaces/index.js';
 import { useSpaces } from '@/application/spaces/index.js';
 import { boardApi } from '@/infrastructure/api/boards/boardApi.js';

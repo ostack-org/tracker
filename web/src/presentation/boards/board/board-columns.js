@@ -1,7 +1,7 @@
 // @ts-check
 // The board's columns side by side.
 //   <board-columns .boardColumns=${cols} .columns=${record} ?truncated=${…} @create=${…}>
-import { Component, computed, define, each, html, when } from '@/shared/reactive/index.js';
+import { Component, computed, define, each, html, when } from '@ostack/core/reactive/index.js';
 import './board-column.js';
 
 class BoardColumns extends Component {

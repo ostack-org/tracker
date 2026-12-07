@@ -1,11 +1,11 @@
 // @ts-check
 // Search every work item by key or title words.
 //   <global-search org="acme">
-import { Component, define, each, html, signal, when } from '@/shared/reactive/index.js';
+import { Component, define, each, html, signal, when } from '@ostack/core/reactive/index.js';
 import { useQuickSearch } from '@/application/issues/index.js';
 import { useIssueLink } from '@/shared/composables/issueLink.js';
 import '@/presentation/issues/index.js';
-import { menuItem, typed, uid } from '@/shared/ui/index.js';
+import { menuItem, typed, uid } from '@ostack/ui/index.js';
 
 class GlobalSearch extends Component {
   static props = { org: '' };

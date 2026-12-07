@@ -1,6 +1,6 @@
 // @ts-check
 // A donut by status, coloured by category.
-import { Component, computed, define, each, html, svg } from '@/shared/reactive/index.js';
+import { Component, computed, define, each, html, svg } from '@ostack/core/reactive/index.js';
 import { countByStatus } from '@/domain/issues/summary.js';
 import './dashboard-card.js';
 

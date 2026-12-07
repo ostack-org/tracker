@@ -10,7 +10,7 @@ import { memoryRoutes } from '@/presentation/memory/routes.js';
 import { spaceRoutes } from '@/presentation/spaces/routes.js';
 import { landOnSpacesUntilMember } from './bootstrap/landing.js';
 
-/** @typedef {import('@/shared/router/index.js').RouteRecord} RouteRecord */
+/** @typedef {import('@ostack/core/router/index.js').RouteRecord} RouteRecord */
 
 /** @type {RouteRecord[]} */
 export const routes = [
@@ -47,7 +47,7 @@ export const routes = [
   { path: '/:path*', tag: 'not-found-page', load: () => import('./not-found-page.js'), meta: { public: true } },
 ];
 
-/** @type {import('@/shared/router/index.js').Guard} */
+/** @type {import('@ostack/core/router/index.js').Guard} */
 export async function guard(to) {
   // A new install opens on its welcome screen until someone sets it up. Asked
   // even with a saved session: one kept from before a reset is dead.

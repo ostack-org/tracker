@@ -1,5 +1,6 @@
 // Package web serves the web app's files: index.html at the root, public/ at
-// the top level, src/ (the modules and styles) under /src/, and index.html for
+// the top level, src/ (the modules and styles) under /src/, vendor/ (ostack core
+// and ui) under /vendor/, and index.html for
 // any other path without an extension, so the app's own router takes it.
 //
 // Nothing is built or cached ahead: each file is read when asked for, so an
@@ -60,7 +61,7 @@ func file(urlPath string) (name string, fallback bool) {
 	switch {
 	case p == "/" || p == "/index.html":
 		return "index.html", false
-	case strings.HasPrefix(p, "/src/"):
+	case strings.HasPrefix(p, "/src/"), strings.HasPrefix(p, "/vendor/"):
 		if strings.HasSuffix(p, ".test.js") {
 			return "", false
 		}

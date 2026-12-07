@@ -1,7 +1,7 @@
 // @ts-check
 // Comments, history, both, or what a coding agent did.
-import { Component, computed, define, each, html, when } from '@/shared/reactive/index.js';
-import { btn } from '@/shared/ui/index.js';
+import { Component, computed, define, each, html, when } from '@ostack/core/reactive/index.js';
+import { btn } from '@ostack/ui/index.js';
 import { useActivity } from '@/application/issues/useActivity.js';
 import { activityEntry } from './activity-entry.js';
 import './comment-form.js';

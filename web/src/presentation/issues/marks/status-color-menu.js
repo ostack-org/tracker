@@ -2,29 +2,29 @@
 // A status pill that opens a palette to recolour the status. The first swatch
 // goes back to the category's colour. Emits pick with the colour or null.
 //   <status-color-menu name="Done" category="done" .color=${…} @pick=${…}>
-import { Component, define, each, html, when } from '@/shared/reactive/index.js';
-import { boldTone } from '@/shared/ui/index.js';
-import { paletteColors } from '@/shared/domain/palette.js';
+import { Component, define, each, html, when } from '@ostack/core/reactive/index.js';
+import { boldTone } from '@ostack/ui/index.js';
+import { paletteColors } from '@ostack/ui/lib/palette.js';
 import { categoryLabels, categoryTone } from '@/domain/issues/status.js';
 import './status-pill.js';
 
 /** @param {string} c */
 const label = (c) => c.charAt(0).toUpperCase() + c.slice(1);
-/** @type {(import('@/shared/domain/palette.js').PaletteColor | null)[]} */
+/** @type {(import('@ostack/ui/lib/palette.js').PaletteColor | null)[]} */
 const choices = [null, ...paletteColors];
 
 export class StatusColorMenu extends Component {
   static props = {
     name: '',
     category: /** @type {import('@/domain/issues/types.js').Category} */ ('todo'),
-    color: /** @type {import('@/shared/domain/palette.js').PaletteColor | null} */ (null),
+    color: /** @type {import('@ostack/ui/lib/palette.js').PaletteColor | null} */ (null),
     disabled: false,
   };
 
   setup() {
     this.classList.add('inline-flex');
     const { name, category, color, disabled } = this.props;
-    /** @param {import('@/shared/domain/palette.js').PaletteColor | null} c @param {() => void} close */
+    /** @param {import('@ostack/ui/lib/palette.js').PaletteColor | null} c @param {() => void} close */
     const pick = (c, close) => {
       close();
       if (c !== (color.peek() ?? null)) this.emit('pick', c);

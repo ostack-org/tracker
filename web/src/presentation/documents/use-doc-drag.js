@@ -1,7 +1,7 @@
 // @ts-check
 // Drag a document onto a group (or between documents) to move it; drag group
 // headers to reorder groups.
-import { signal } from '@/shared/reactive/index.js';
+import { signal } from '@ostack/core/reactive/index.js';
 import { accepts } from '@/domain/documents/ordering.js';
 
 /**

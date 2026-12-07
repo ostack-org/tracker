@@ -1,11 +1,11 @@
 // @ts-check
 // Where an invite link leads: sign up, log in, or join as the person signed in.
-import { Component, define, html, signal, when } from '@/shared/reactive/index.js';
-import { navigate } from '@/shared/router/index.js';
+import { Component, define, html, signal, when } from '@ostack/core/reactive/index.js';
+import { navigate } from '@ostack/core/router/index.js';
 import { dateTime } from '@/shared/lib/format.js';
 import { useSession } from '@/application/identity/session.js';
 import { useJoin } from '@/application/identity/useJoin.js';
-import { btn, typed } from '@/shared/ui/index.js';
+import { btn, typed } from '@ostack/ui/index.js';
 import './org-logo.js';
 
 const pitch = {

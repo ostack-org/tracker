@@ -1,9 +1,9 @@
 // @ts-check
 // The signed-in person and their organizations. One session per page, so it
 // is module state rather than something each screen makes.
-import { computed, signal } from '@/shared/reactive/index.js';
+import { computed, signal } from '@ostack/core/reactive/index.js';
 import { onAuthChange, setTokens, signedIn } from '@/infrastructure/http/client.js';
-import { removeQueries } from '@/shared/query/index.js';
+import { removeQueries } from '@ostack/core/query/index.js';
 import { identityApi } from '@/infrastructure/api/identity/identityApi.js';
 import { setupApi } from '@/infrastructure/api/identity/setupApi.js';
 import { setupFinished } from './setupStatus.js';

@@ -1,7 +1,7 @@
 // @ts-check
 // Initiatives as table rows: health, project count, owner, target date, status, progress.
 //   <initiative-table org="acme" .initiatives=${list} empty="…">
-import { Component, define, each, html, when } from '@/shared/reactive/index.js';
+import { Component, define, each, html, when } from '@ostack/core/reactive/index.js';
 import { shortDate } from '@/shared/lib/format.js';
 import '../marks/health-badge.js';
 import '../marks/plan-icon.js';

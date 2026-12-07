@@ -1,8 +1,8 @@
 // @ts-check
 // Editing a board: its name, columns and card fields. Columns are drafts that
 // change in place; call touchColumns after one does.
-import { computed, signal } from '@/shared/reactive/index.js';
-import { invalidate } from '@/shared/query/index.js';
+import { computed, signal } from '@ostack/core/reactive/index.js';
+import { invalidate } from '@ostack/core/query/index.js';
 import { useIssueConfig, useLayout, useStatusColors } from '@/application/issues/index.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 import { hasColumns } from '@/domain/boards/columns.js';
@@ -39,7 +39,7 @@ export function useBoardSettings(org, board, on) {
   const colors = useStatusColors(org, () => board().space);
   /** @param {import('@/domain/issues/types.js').StatusDef} s */
   const canColor = (s) => colors.canColor(s);
-  /** @param {import('@/domain/issues/types.js').StatusDef} s @param {import('@/shared/domain/palette.js').PaletteColor | null} color */
+  /** @param {import('@/domain/issues/types.js').StatusDef} s @param {import('@ostack/ui/lib/palette.js').PaletteColor | null} color */
   async function recolor(s, color) {
     await colors.setColor(s, color);
     if (colors.error.peek()) error.set(colors.error.peek());

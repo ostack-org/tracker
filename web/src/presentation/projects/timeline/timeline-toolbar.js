@@ -1,8 +1,8 @@
 // @ts-check
 // Above a timeline: expand or collapse everything, jump to today, and zoom.
 // Emits today.
-import { Component, computed, define, html } from '@/shared/reactive/index.js';
-import { btn } from '@/shared/ui/index.js';
+import { Component, computed, define, html } from '@ostack/core/reactive/index.js';
+import { btn } from '@ostack/ui/index.js';
 import { zooms } from '@/domain/projects/timelineScale.js';
 import { useTimelineContext } from './context.js';
 

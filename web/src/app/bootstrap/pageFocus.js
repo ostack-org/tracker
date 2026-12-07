@@ -3,8 +3,8 @@
 // the tab, and the view starting at the top. For a keyboard or screen reader
 // user it has to be done: the document title (WCAG 2.4.2), focus moved into the
 // new page's main region, and a polite announcement of where they are (4.1.3).
-import { watch } from '@/shared/reactive/index.js';
-import { announce } from '@/shared/ui/index.js';
+import { watch } from '@ostack/core/reactive/index.js';
+import { announce } from '@ostack/ui/index.js';
 
 const product = 'Syncroom';
 

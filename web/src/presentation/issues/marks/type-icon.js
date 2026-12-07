@@ -3,7 +3,7 @@
 // task = checklist, sub-task = parent box with its filled child, bug = beetle, epic = summit,
 // story = bookmark, initiative = target.
 //   <type-icon type="Bug" size="16">
-import { Component, computed, define, html, svg } from '@/shared/reactive/index.js';
+import { Component, computed, define, html, svg } from '@ostack/core/reactive/index.js';
 
 /** @type {Record<string, string>} */
 const kinds = {

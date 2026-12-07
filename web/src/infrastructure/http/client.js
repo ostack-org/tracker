@@ -1,7 +1,7 @@
 // @ts-check
 // A thin fetch wrapper: JSON in and out, bearer tokens, one refresh on 401.
 import { ApiError } from '@/shared/domain/errors.js';
-import { readStored, writeStored } from '@/shared/lib/storage.js';
+import { readStored, writeStored } from '@ostack/ui/lib/storage.js';
 
 /** @typedef {{ access_token: string, refresh_token: string }} Tokens */
 

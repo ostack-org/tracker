@@ -1,7 +1,7 @@
 // @ts-check
 // A titled card of the space summary; its children are the chart.
 //   <dashboard-card title="Status overview" hint="…">…</dashboard-card>
-import { Component, define, html } from '@/shared/reactive/index.js';
+import { Component, define, html } from '@ostack/core/reactive/index.js';
 
 export class DashboardCard extends Component {
   static props = { title: '', hint: '' };

@@ -1,5 +1,5 @@
 // @ts-check
-import { Component, computed, define, html } from '@/shared/reactive/index.js';
+import { Component, computed, define, html } from '@ostack/core/reactive/index.js';
 import { shareByType } from '@/domain/issues/summary.js';
 import '../marks/type-icon.js';
 import './dashboard-card.js';

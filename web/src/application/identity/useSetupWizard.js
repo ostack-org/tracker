@@ -1,7 +1,7 @@
 // @ts-check
 // The first-run setup: the admin's account, then the organization (made with
 // the account in one request, then its logo), then inviting the team.
-import { computed, signal } from '@/shared/reactive/index.js';
+import { computed, signal } from '@ostack/core/reactive/index.js';
 import { logoProblem, subdomainFor } from '@/domain/identity/setup.js';
 import { setupApi } from '@/infrastructure/api/identity/setupApi.js';
 import { errorMessage } from '@/shared/domain/errors.js';

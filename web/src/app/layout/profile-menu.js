@@ -1,9 +1,9 @@
 // @ts-check
 // You: switch organization, your settings and tokens, log out.
 //   <profile-menu org="acme">
-import { Component, define, html, when } from '@/shared/reactive/index.js';
+import { Component, define, html, when } from '@ostack/core/reactive/index.js';
 import { useSession } from '@/application/identity/index.js';
-import { menuItem } from '@/shared/ui/index.js';
+import { menuItem } from '@ostack/ui/index.js';
 
 class ProfileMenu extends Component {
   static props = { org: '' };

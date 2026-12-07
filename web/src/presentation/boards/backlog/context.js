@@ -9,7 +9,7 @@
  * @property {import('../use-card-drag.js').CardDrag} drag
  * @property {ReturnType<typeof import('@/application/boards/useQuickAdd.js').useQuickAdd>} quick
  * @property {ReturnType<typeof import('@/application/boards/useSprintForm.js').useSprintForm>} sprintForm
- * @property {import('@/shared/reactive/signals.js').Signal<Record<string, boolean>>} collapsed
+ * @property {import('@ostack/core/reactive/signals.js').Signal<Record<string, boolean>>} collapsed
  * @property {(to: string) => void} drop
  * @property {(key: string) => void} open
  */

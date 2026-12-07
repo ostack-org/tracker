@@ -1,7 +1,7 @@
 // @ts-check
 // The optional fields the space's layout offers.
 //   <detail-fields org="acme" .model=${createWorkItem}>
-import { Component, computed, define, each, html, when } from '@/shared/reactive/index.js';
+import { Component, computed, define, each, html, when } from '@ostack/core/reactive/index.js';
 import '@/presentation/issues/index.js';
 import './assignee-field.js';
 

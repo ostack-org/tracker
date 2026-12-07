@@ -1,8 +1,8 @@
 // @ts-check
 // Starts a sprint, or edits its name and goal.
 //   <sprint-dialog .model=${sprintForm} .included=${12}>
-import { Component, define, html, when } from '@/shared/reactive/index.js';
-import { btn } from '@/shared/ui/index.js';
+import { Component, define, html, when } from '@ostack/core/reactive/index.js';
+import { btn } from '@ostack/ui/index.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 
 class SprintDialog extends Component {

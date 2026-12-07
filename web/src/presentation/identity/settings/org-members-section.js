@@ -1,7 +1,7 @@
 // @ts-check
 // Who belongs to the organization, and the link that lets more people join.
 //   <org-members-section org="acme">
-import { Component, define, each, html, when } from '@/shared/reactive/index.js';
+import { Component, define, each, html, when } from '@ostack/core/reactive/index.js';
 import { useMembers, useOrgRole } from '@/application/identity/index.js';
 import '../invite-link-panel.js';
 

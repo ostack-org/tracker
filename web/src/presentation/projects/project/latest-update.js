@@ -1,7 +1,7 @@
 // @ts-check
 // The newest status update, foldable. Emits update (open or closed) and view-all.
 //   <latest-update .update=${u} ?open=${…}>
-import { Component, computed, define, html, when } from '@/shared/reactive/index.js';
+import { Component, computed, define, html, when } from '@ostack/core/reactive/index.js';
 import { ago, dateTime } from '@/shared/lib/format.js';
 import '../marks/health-badge.js';
 

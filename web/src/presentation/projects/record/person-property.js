@@ -1,11 +1,11 @@
 // @ts-check
 // Who leads or owns it. Emits pick with a person's id or null.
 //   <person-property label="Lead" org="acme" .person=${p} ?editable=${…}>
-import { Component, computed, define, html } from '@/shared/reactive/index.js';
+import { Component, computed, define, html } from '@ostack/core/reactive/index.js';
 import '@/presentation/identity/index.js';
 
 class PersonProperty extends Component {
-  static props = { label: '', org: '', person: /** @type {import('@/shared/domain/person.js').Person | null} */ (null), editable: false };
+  static props = { label: '', org: '', person: /** @type {import('@ostack/ui/lib/person.js').Person | null} */ (null), editable: false };
 
   setup() {
     this.classList.add('contents');

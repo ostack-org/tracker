@@ -1,8 +1,8 @@
 // @ts-check
 // Writing a status update: a health call and a short write-up.
 //   <update-composer .feed=${updateFeed}>
-import { Component, define, html, when } from '@/shared/reactive/index.js';
-import { btn } from '@/shared/ui/index.js';
+import { Component, define, html, when } from '@ostack/core/reactive/index.js';
+import { btn } from '@ostack/ui/index.js';
 import { healths } from '@/domain/projects/plan.js';
 
 class UpdateComposer extends Component {

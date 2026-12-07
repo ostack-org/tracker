@@ -1,6 +1,6 @@
 // @ts-check
 // What happens to work items, for the contexts that show them to react to.
-import { invalidate } from '@/shared/query/index.js';
+import { invalidate } from '@ostack/core/query/index.js';
 import { createEvent } from '@/shared/lib/event.js';
 
 /** A work item was created, changed or removed. @type {ReturnType<typeof createEvent<void>>} */

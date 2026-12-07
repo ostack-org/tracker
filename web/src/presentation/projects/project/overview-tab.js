@@ -2,7 +2,7 @@
 // A project's description, milestones and latest update.
 // Emits fold ({ key, open }) and view-updates.
 //   <overview-tab .project=${p} .editor=${e} ?can-write=${…} .folds=${…}>
-import { Component, computed, define, html, when } from '@/shared/reactive/index.js';
+import { Component, computed, define, html, when } from '@ostack/core/reactive/index.js';
 import '../record/description-section.js';
 import './latest-update.js';
 import './milestones-section.js';

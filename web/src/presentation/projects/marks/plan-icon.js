@@ -1,7 +1,7 @@
 // @ts-check
 // A project or initiative mark: its icon in its colour on a soft tile.
 //   <plan-icon icon="rocket" color="var(--c-blue)" size="20">
-import { Component, attrs, computed, define, html } from '@/shared/reactive/index.js';
+import { Component, attrs, computed, define, html } from '@ostack/core/reactive/index.js';
 import { iconNames } from '@/domain/projects/plan.js';
 
 class PlanIcon extends Component {

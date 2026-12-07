@@ -2,8 +2,8 @@
 // The choices of a select field. Edits the objects of .options in place and
 // emits update with the list when one is removed. .pending is the text of the
 // "add an option" box; Enter emits add.
-import { Component, define, each, html, when } from '@/shared/reactive/index.js';
-import { btn } from '@/shared/ui/index.js';
+import { Component, define, each, html, when } from '@ostack/core/reactive/index.js';
+import { btn } from '@ostack/ui/index.js';
 import { optionColors } from '@/domain/issues/fieldDraft.js';
 
 class ChoiceOptionsEditor extends Component {

@@ -1,13 +1,13 @@
 // @ts-check
 // An organization's invite link: anyone who opens it within a day can join.
 // Its token is shown once, when made; making a new link ends the old one.
-import { read, signal } from '@/shared/reactive/index.js';
-import { mutation, query, setQueryData } from '@/shared/query/index.js';
+import { read, signal } from '@ostack/core/reactive/index.js';
+import { mutation, query, setQueryData } from '@ostack/core/query/index.js';
 import { inviteUrl } from '@/domain/identity/setup.js';
 import { setupApi } from '@/infrastructure/api/identity/setupApi.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 
-/** @param {import('@/shared/reactive/signals.js').MaybeGetter<string>} org */
+/** @param {import('@ostack/core/reactive/signals.js').MaybeGetter<string>} org */
 export function useInviteLink(org) {
   const key = () => ['invite-link', read(org)];
   const error = signal('');

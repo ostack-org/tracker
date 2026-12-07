@@ -1,7 +1,7 @@
 // @ts-check
 // Keeping, editing, promoting, approving and forgetting memory.
-import { read, signal } from '@/shared/reactive/index.js';
-import { invalidate } from '@/shared/query/index.js';
+import { read, signal } from '@ostack/core/reactive/index.js';
+import { invalidate } from '@ostack/core/query/index.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 import { parseSources } from '@/domain/memory/memory.js';
 import { memoryApi } from '@/infrastructure/api/memory/memoryApi.js';
@@ -12,7 +12,7 @@ import { memoryKey } from './queries.js';
  * @typedef {import('@/domain/memory/types.js').MemoryDraft} MemoryDraft
  */
 
-/** @param {import('@/shared/reactive/signals.js').MaybeGetter<string>} org */
+/** @param {import('@ostack/core/reactive/signals.js').MaybeGetter<string>} org */
 export function useMemoryEditor(org) {
   const busy = signal(false);
   const error = signal('');

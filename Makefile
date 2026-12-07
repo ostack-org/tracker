@@ -1,4 +1,4 @@
-.PHONY: env up down reset demo generate test lint build cli web web-check
+.PHONY: env up down reset demo generate test lint build cli web web-check vendor
 HTTP_PORT ?= $(or $(shell sed -n 's/^HTTP_PORT=//p' .env 2>/dev/null),8080)
 SQLC = go run github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1
 
@@ -45,7 +45,10 @@ test: ## integration tests in a throwaway Postgres
 web: ## serve web/ from the working tree: edit, reload, no build
 	docker compose -f docker-compose.yml -f deploy/compose.web-dev.yml up -d --build server
 
-web-check: ## architecture, whitespace and accessibility checks, unit tests (including theme contrast), and types if tsc is installed
+vendor: ## copy the committed ostack core and ui into web/vendor
+	./deploy/vendor.sh
+
+web-check: ## architecture, whitespace and accessibility checks, unit tests, and types if tsc is installed
 	node web/scripts/check-architecture.mjs
 	node web/scripts/check-a11y.mjs
 	node --import ./web/scripts/resolve.mjs --test 'web/src/**/*.test.js'

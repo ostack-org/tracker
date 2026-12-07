@@ -1,6 +1,6 @@
 // @ts-check
-import { Component, define, each, html, signal, when } from '@/shared/reactive/index.js';
-import { typed } from '@/shared/ui/index.js';
+import { Component, define, each, html, signal, when } from '@ostack/core/reactive/index.js';
+import { typed } from '@ostack/ui/index.js';
 import { normalizeLabel } from '@/domain/issues/labels.js';
 import { useProperty } from './useProperty.js';
 

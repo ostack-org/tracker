@@ -1,8 +1,8 @@
 // @ts-check
 // Status updates. The latest sets the project's or initiative's health.
 //   <updates-feed org="acme" kind="projects" id="…" ?can-write=${…}>
-import { Component, define, each, html, when } from '@/shared/reactive/index.js';
-import { askToConfirm, btn } from '@/shared/ui/index.js';
+import { Component, define, each, html, when } from '@ostack/core/reactive/index.js';
+import { askToConfirm, btn } from '@ostack/ui/index.js';
 import { ago, dateTime } from '@/shared/lib/format.js';
 import { useUpdateFeed } from '@/application/projects/useUpdateFeed.js';
 import '../marks/health-badge.js';

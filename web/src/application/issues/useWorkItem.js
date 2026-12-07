@@ -2,8 +2,8 @@
 // One open work item: what is known about it, and the changes made to it.
 import { atLeast } from '@/shared/domain/permission.js';
 import { errorMessage } from '@/shared/domain/errors.js';
-import { computed, signal, watch } from '@/shared/reactive/index.js';
-import { mutation } from '@/shared/query/index.js';
+import { computed, signal, watch } from '@ostack/core/reactive/index.js';
+import { mutation } from '@ostack/core/query/index.js';
 import { useSession } from '@/application/identity/index.js';
 import { issueApi } from '@/infrastructure/api/issues/issueApi.js';
 import { announceWorkItemChange, invalidateIssue } from './events.js';

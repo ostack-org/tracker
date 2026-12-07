@@ -1,7 +1,7 @@
 // @ts-check
 // The milestone table's rows: one to read, and one to edit in place.
-import { html } from '@/shared/reactive/index.js';
-import { btn } from '@/shared/ui/index.js';
+import { html } from '@ostack/core/reactive/index.js';
+import { btn } from '@ostack/ui/index.js';
 import { shortDate } from '@/shared/lib/format.js';
 import '../marks/plan-progress.js';
 

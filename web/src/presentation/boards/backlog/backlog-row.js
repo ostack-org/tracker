@@ -1,6 +1,6 @@
 // @ts-check
 // One line of the backlog: type, key, title, parent, status, priority, assignee.
-import { computed, html, when } from '@/shared/reactive/index.js';
+import { computed, html, when } from '@ostack/core/reactive/index.js';
 import { issueHref } from '@/shared/composables/issueLink.js';
 import '@/presentation/issues/index.js';
 

@@ -9,7 +9,7 @@
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "paths": { "@/*": ["./src/*"] }
+    "paths": { "@/*": ["./src/*"], "@ostack/*": ["./vendor/*"] }
   },
   "include": ["src/**/*.js"],
   "exclude": ["src/**/*.test.js"]

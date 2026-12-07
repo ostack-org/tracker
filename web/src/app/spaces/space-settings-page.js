@@ -1,6 +1,6 @@
 // @ts-check
 // A space's settings: its own (general, members) and how its work is set up.
-import { Component, define, html } from '@/shared/reactive/index.js';
+import { Component, define, html } from '@ostack/core/reactive/index.js';
 import '@/presentation/issues/index.js';
 import '@/presentation/spaces/index.js';
 

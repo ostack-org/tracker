@@ -1,5 +1,5 @@
 // @ts-check
-import { signal, watch } from '@/shared/reactive/index.js';
+import { signal, watch } from '@ostack/core/reactive/index.js';
 
 /**
  * The title while it is being edited; a refresh doesn't overwrite typing.

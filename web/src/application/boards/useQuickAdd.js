@@ -1,7 +1,7 @@
 // @ts-check
 // Inline create at the bottom of a backlog list: a work item in the board's space.
-import { signal } from '@/shared/reactive/index.js';
-import { mutation } from '@/shared/query/index.js';
+import { signal } from '@ostack/core/reactive/index.js';
+import { mutation } from '@ostack/core/query/index.js';
 import { createIssue } from '@/application/issues/index.js';
 import { boardApi } from '@/infrastructure/api/boards/boardApi.js';
 

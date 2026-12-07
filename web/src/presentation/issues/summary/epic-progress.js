@@ -1,5 +1,5 @@
 // @ts-check
-import { Component, computed, define, each, html, when } from '@/shared/reactive/index.js';
+import { Component, computed, define, each, html, when } from '@ostack/core/reactive/index.js';
 import { progressByParent } from '@/domain/issues/summary.js';
 import { useIssueLink } from '@/shared/composables/issueLink.js';
 import '../marks/type-icon.js';

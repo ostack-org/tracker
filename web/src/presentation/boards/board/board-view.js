@@ -1,8 +1,8 @@
 // @ts-check
 // A kanban or scrum board: toolbar, then columns (or swimlanes, or a table
 // for the other board types).
-import { Component, computed, define, html, signal, when } from '@/shared/reactive/index.js';
-import { announce, btn } from '@/shared/ui/index.js';
+import { Component, computed, define, html, signal, when } from '@ostack/core/reactive/index.js';
+import { announce, btn } from '@ostack/ui/index.js';
 import { useIssueLink } from '@/shared/composables/issueLink.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 import { useAgentRuns } from '@/application/agents/index.js';

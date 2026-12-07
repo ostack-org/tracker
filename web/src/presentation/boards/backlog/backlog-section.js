@@ -1,8 +1,8 @@
 // @ts-check
 // A sprint, or the backlog itself, as a drop target for cards.
 //   <backlog-section .list=${backlogList}>
-import { Component, computed, define, html, when } from '@/shared/reactive/index.js';
-import { btn } from '@/shared/ui/index.js';
+import { Component, computed, define, html, when } from '@ostack/core/reactive/index.js';
+import { btn } from '@ostack/ui/index.js';
 import { useBacklogContext } from './context.js';
 import { dropMarker } from '../board/cards.js';
 import { backlogMoveMenu } from './move-menu.js';

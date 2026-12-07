@@ -1,7 +1,7 @@
 // @ts-check
 // A path no route matches.
-import { Component, define, html } from '@/shared/reactive/index.js';
-import { btn } from '@/shared/ui/index.js';
+import { Component, define, html } from '@ostack/core/reactive/index.js';
+import { btn } from '@ostack/ui/index.js';
 
 class NotFoundPage extends Component {
   setup() {

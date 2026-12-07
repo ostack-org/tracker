@@ -1,6 +1,6 @@
 // @ts-check
 // The open work item lives in the issue query parameter, over any page.
-import { navigate, useRoute, withQuery } from '../router/index.js';
+import { navigate, useRoute, withQuery } from '@ostack/core/router/index.js';
 
 /**
  * Where a work item opens, as a real link: keyboard users, screen readers and

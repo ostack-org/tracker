@@ -2,7 +2,7 @@
 // The sidebar: your work, projects, initiatives, memory and your spaces.
 // Emits new-space.
 //   <side-nav org="acme">
-import { Component, define, html } from '@/shared/reactive/index.js';
+import { Component, define, html } from '@ostack/core/reactive/index.js';
 import { sideNavLink } from './side-nav-link.js';
 import './side-nav-spaces.js';
 

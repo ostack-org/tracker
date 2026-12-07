@@ -1,6 +1,6 @@
 // @ts-check
 // The status and details on the right.
-import { Component, computed, define, html, when } from '@/shared/reactive/index.js';
+import { Component, computed, define, html, when } from '@ostack/core/reactive/index.js';
 import { ago, dateTime, shortDate } from '@/shared/lib/format.js';
 import '../marks/status-select.js';
 import { useDialog } from './context.js';

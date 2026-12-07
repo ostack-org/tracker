@@ -1,7 +1,7 @@
 // @ts-check
 // Inline create at the bottom of a list: a type and a summary.
-import { html, each } from '@/shared/reactive/index.js';
-import { autofocus } from '@/shared/ui/index.js';
+import { html, each } from '@ostack/core/reactive/index.js';
+import { autofocus } from '@ostack/ui/index.js';
 import { quickTypes } from '@/application/boards/useQuickAdd.js';
 import '@/presentation/issues/index.js';
 

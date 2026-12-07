@@ -5,14 +5,14 @@
 // contexts own, and .agent adds who else is working on the item. Both are
 // called inside the details, so they may read signals.
 //   <issue-dialog org="acme" issue-key="PAY-1" .planning=${(p) => …} @close=${…}>
-import { Component, define, html, when } from '@/shared/reactive/index.js';
+import { Component, define, html, when } from '@ostack/core/reactive/index.js';
 import { useCollapse } from '@/shared/composables/collapse.js';
 import { useIssueLink } from '@/shared/composables/issueLink.js';
-import { openDialog } from '@/shared/ui/overlay/dialog.js';
+import { openDialog } from '@ostack/ui/overlay/dialog.js';
 import { useChildItems } from '@/application/issues/useChildItems.js';
 import { useItemLinks } from '@/application/issues/useItemLinks.js';
 import { useWorkItem } from '@/application/issues/useWorkItem.js';
-import '@/shared/ui/index.js';
+import '@ostack/ui/index.js';
 import './issue-activity.js';
 import './issue-children.js';
 import './issue-description.js';

@@ -1,8 +1,8 @@
 // @ts-check
 // A space's documents and groups: filtering them, creating, renaming, removing
 // and moving.
-import { computed, signal } from '@/shared/reactive/index.js';
-import { invalidate, setQueryData } from '@/shared/query/index.js';
+import { computed, signal } from '@ostack/core/reactive/index.js';
+import { invalidate, setQueryData } from '@ostack/core/query/index.js';
 import { canEditSpace } from '@/domain/spaces/index.js';
 import { useSpace } from '@/application/spaces/index.js';
 import { byPosition, documentDrop, groupDrop, matchTitle, shiftTarget } from '@/domain/documents/ordering.js';

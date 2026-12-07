@@ -4,8 +4,8 @@
 // sub-tasks. Only projects have dates: drag a bar to move it, drag an edge to
 // change one date, click an empty project row to give it dates.
 //   <project-timeline org="acme" .projects=${list} .open=${ids} .editable=${true}>
-import { Component, computed, define, each, effect, html, when } from '@/shared/reactive/index.js';
-import { navigate } from '@/shared/router/index.js';
+import { Component, computed, define, each, effect, html, when } from '@ostack/core/reactive/index.js';
+import { navigate } from '@ostack/core/router/index.js';
 import { useIssueLink } from '@/shared/composables/issueLink.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 import { useTimeline } from '@/application/projects/useTimeline.js';

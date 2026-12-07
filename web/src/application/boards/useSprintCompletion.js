@@ -1,6 +1,6 @@
 // @ts-check
-import { signal } from '@/shared/reactive/index.js';
-import { invalidate, mutation } from '@/shared/query/index.js';
+import { signal } from '@ostack/core/reactive/index.js';
+import { invalidate, mutation } from '@ostack/core/query/index.js';
 import { boardApi } from '@/infrastructure/api/boards/boardApi.js';
 import { useSprints } from './queries.js';
 

@@ -1,9 +1,9 @@
 // @ts-check
-import { read } from '@/shared/reactive/index.js';
-import { fetchQuery, invalidate, query } from '@/shared/query/index.js';
+import { read } from '@ostack/core/reactive/index.js';
+import { fetchQuery, invalidate, query } from '@ostack/core/query/index.js';
 import { spacesApi } from '@/infrastructure/api/spaces/spacesApi.js';
 
-/** @typedef {import('@/shared/reactive/signals.js').MaybeGetter<string>} Getter */
+/** @typedef {import('@ostack/core/reactive/signals.js').MaybeGetter<string>} Getter */
 
 /** @param {Getter} org */
 export function useSpaces(org) {

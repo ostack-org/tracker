@@ -1,8 +1,8 @@
 // @ts-check
 // The people on a project, edited as a checklist.
 //   <members-property org="acme" .project=${p} .editor=${e} ?editable=${…}>
-import { Component, define, each, html, when } from '@/shared/reactive/index.js';
-import { menuItem } from '@/shared/ui/index.js';
+import { Component, define, each, html, when } from '@ostack/core/reactive/index.js';
+import { menuItem } from '@ostack/ui/index.js';
 import { useMembers } from '@/application/identity/index.js';
 import { toggled } from '@/domain/projects/plan.js';
 

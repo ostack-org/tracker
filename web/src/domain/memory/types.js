@@ -27,7 +27,7 @@
  * @property {number} importance
  * @property {'user' | 'agent' | 'untrusted'} trust
  * @property {'active' | 'superseded' | 'candidate'} state a candidate waits for a person's approval; agents don't recall it
- * @property {import('@/shared/domain/person.js').Person | null} author
+ * @property {import('@ostack/ui/lib/person.js').Person | null} author
  * @property {string} [agent]
  * @property {MemorySource[]} sources
  * @property {string} created_at

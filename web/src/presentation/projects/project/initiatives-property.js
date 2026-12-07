@@ -1,8 +1,8 @@
 // @ts-check
 // The initiatives a project belongs to, edited as a checklist.
 //   <initiatives-property org="acme" .project=${p} .editor=${e} ?editable=${…}>
-import { Component, define, each, html, when } from '@/shared/reactive/index.js';
-import { menuItem } from '@/shared/ui/index.js';
+import { Component, define, each, html, when } from '@ostack/core/reactive/index.js';
+import { menuItem } from '@ostack/ui/index.js';
 import { useInitiatives } from '@/application/projects/queries.js';
 import { toggled } from '@/domain/projects/plan.js';
 import '../marks/plan-icon.js';

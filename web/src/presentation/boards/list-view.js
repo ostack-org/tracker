@@ -1,7 +1,7 @@
 // @ts-check
 // Every work item of a space as a table.
-import { Component, computed, define, html, signal, when } from '@/shared/reactive/index.js';
-import { btn } from '@/shared/ui/index.js';
+import { Component, computed, define, html, signal, when } from '@ostack/core/reactive/index.js';
+import { btn } from '@ostack/ui/index.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 import { useCardFilter, useSearch } from '@/application/issues/index.js';
 import { canEditSpace } from '@/domain/spaces/index.js';

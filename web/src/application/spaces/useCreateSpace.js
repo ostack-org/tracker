@@ -1,6 +1,6 @@
 // @ts-check
-import { signal } from '@/shared/reactive/index.js';
-import { invalidate, mutation } from '@/shared/query/index.js';
+import { signal } from '@ostack/core/reactive/index.js';
+import { invalidate, mutation } from '@ostack/core/query/index.js';
 import { suggestKey } from '@/domain/spaces/space.js';
 import { spacesApi } from '@/infrastructure/api/spaces/spacesApi.js';
 

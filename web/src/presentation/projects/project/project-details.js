@@ -1,7 +1,7 @@
 // @ts-check
 // A project's properties in the details column.
 //   <project-details org="acme" .project=${p} .editor=${e} ?can-write=${…}>
-import { Component, computed, define, each, html, when } from '@/shared/reactive/index.js';
+import { Component, computed, define, each, html, when } from '@ostack/core/reactive/index.js';
 import '../record/date-property.js';
 import '../record/icon-property.js';
 import '../record/person-property.js';

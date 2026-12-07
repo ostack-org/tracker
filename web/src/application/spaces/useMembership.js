@@ -1,6 +1,6 @@
 // @ts-check
-import { read } from '@/shared/reactive/index.js';
-import { invalidate, mutation } from '@/shared/query/index.js';
+import { read } from '@ostack/core/reactive/index.js';
+import { invalidate, mutation } from '@ostack/core/query/index.js';
 import { spacesApi } from '@/infrastructure/api/spaces/spacesApi.js';
 import { invalidateSpaces } from './queries.js';
 

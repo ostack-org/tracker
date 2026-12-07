@@ -1,7 +1,7 @@
 // @ts-check
 // The one-line summary in the details column, saved on leaving the field.
 //   <summary-property .editor=${planEditor} ?editable=${…}>
-import { Component, define, html } from '@/shared/reactive/index.js';
+import { Component, define, html } from '@ostack/core/reactive/index.js';
 
 class SummaryProperty extends Component {
   static props = { editor: /** @type {import('@/application/projects/usePlanEditor.js').PlanEditor | null} */ (null), editable: false };

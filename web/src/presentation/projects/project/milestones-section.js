@@ -2,8 +2,8 @@
 // A project's milestones: a foldable table with editing in place.
 // Emits update (open or closed).
 //   <milestones-section .milestones=${list} .editor=${e} ?can-write=${…} ?open=${…}>
-import { Component, define, each, html, when } from '@/shared/reactive/index.js';
-import { askToConfirm, btn } from '@/shared/ui/index.js';
+import { Component, define, each, html, when } from '@ostack/core/reactive/index.js';
+import { askToConfirm, btn } from '@ostack/ui/index.js';
 import { useMilestones } from '@/application/projects/useMilestones.js';
 import { milestoneEditRow, milestoneRow } from './milestone-rows.js';
 

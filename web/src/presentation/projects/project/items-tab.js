@@ -1,8 +1,8 @@
 // @ts-check
 // The project's work items on a timeline, and adding one by key.
 //   <items-tab org="acme" .project=${p} .editor=${e} ?can-write=${…}>
-import { Component, computed, define, html, when } from '@/shared/reactive/index.js';
-import { btn } from '@/shared/ui/index.js';
+import { Component, computed, define, html, when } from '@ostack/core/reactive/index.js';
+import { btn } from '@ostack/ui/index.js';
 import { useAddWorkItem } from '@/application/projects/useAddWorkItem.js';
 import '../timeline/project-timeline.js';
 

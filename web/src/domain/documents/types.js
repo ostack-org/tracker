@@ -9,9 +9,9 @@
  * @property {string} title
  * @property {number} position
  * @property {string} updated_at
- * @property {import('@/shared/domain/person.js').Person | null} updated_by
+ * @property {import('@ostack/ui/lib/person.js').Person | null} updated_by
  *
- * @typedef {DocSummary & { space: string, body: string, version: number, created_at: string, created_by: import('@/shared/domain/person.js').Person | null }} Doc
+ * @typedef {DocSummary & { space: string, body: string, version: number, created_at: string, created_by: import('@ostack/ui/lib/person.js').Person | null }} Doc
  * @typedef {{ groups: DocGroup[], documents: DocSummary[] }} DocTree
  */
 export {};

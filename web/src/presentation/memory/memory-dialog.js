@@ -1,8 +1,8 @@
 // @ts-check
 // Remember something new, or edit a memory. Give it .memory (or none), .spaces,
 // .busy and .error; it emits submit with the draft, and close.
-import { Component, computed, define, each, html, signal, when } from '@/shared/reactive/index.js';
-import { autofocus, btn, typed } from '@/shared/ui/index.js';
+import { Component, computed, define, each, html, signal, when } from '@ostack/core/reactive/index.js';
+import { autofocus, btn, typed } from '@ostack/ui/index.js';
 import { draftOf, emptyDraft, memoryKinds, scopeLabels } from '@/domain/memory/memory.js';
 
 const scopes = /** @type {import('@/domain/memory/types.js').MemoryScope[]} */ (['organization', 'space', 'user']);

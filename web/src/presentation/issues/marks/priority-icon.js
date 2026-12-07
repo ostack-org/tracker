@@ -2,7 +2,7 @@
 // Priority as three rising bars: how many are lit shows the level. Urgent ones
 // swap the bars for a solid "!" badge. Each level has its own colour.
 //   <priority-icon priority="High" size="16">
-import { Component, computed, define, html, svg, when } from '@/shared/reactive/index.js';
+import { Component, computed, define, html, svg, when } from '@ostack/core/reactive/index.js';
 import { priorityStrength } from '@/domain/issues/priority.js';
 
 const tones = ['slate', 'blue', 'yellow', 'orange'];

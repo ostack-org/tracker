@@ -1,7 +1,7 @@
 // @ts-check
 // Native drag and drop over lists of cards: tracks what is dragged and where
 // it would land, so a view can draw a drop marker and handle the drop.
-import { signal } from '@/shared/reactive/index.js';
+import { signal } from '@ostack/core/reactive/index.js';
 
 /** @typedef {ReturnType<typeof useCardDrag>} CardDrag */
 

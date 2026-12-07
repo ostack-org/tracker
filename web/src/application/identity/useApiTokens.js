@@ -1,14 +1,14 @@
 // @ts-check
 // Your API tokens in an organization: list, create (the secret comes back
 // once) and revoke.
-import { computed, read, signal } from '@/shared/reactive/index.js';
-import { invalidate, mutation, query } from '@/shared/query/index.js';
+import { computed, read, signal } from '@ostack/core/reactive/index.js';
+import { invalidate, mutation, query } from '@ostack/core/query/index.js';
 import { ownTokens } from '@/domain/identity/apiTokens.js';
 import { identityApi } from '@/infrastructure/api/identity/identityApi.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 import { useSession } from './session.js';
 
-/** @param {import('@/shared/reactive/signals.js').MaybeGetter<string>} org */
+/** @param {import('@ostack/core/reactive/signals.js').MaybeGetter<string>} org */
 export function useApiTokens(org) {
   const session = useSession();
   const key = () => ['api-tokens', read(org)];

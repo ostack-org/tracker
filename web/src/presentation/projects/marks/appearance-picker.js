@@ -1,8 +1,8 @@
 // @ts-check
 // Pick an icon and a colour. Emits icon (a name) and color.
 //   <appearance-picker icon="box" color="var(--c-blue)" @icon=${…} @color=${…}>
-import { Component, define, each, html } from '@/shared/reactive/index.js';
-import { swatches } from '@/shared/lib/colors.js';
+import { Component, define, each, html } from '@ostack/core/reactive/index.js';
+import { swatches } from '@ostack/ui/lib/colors.js';
 import { iconNames } from '@/domain/projects/plan.js';
 import './plan-icon.js';
 

@@ -1,7 +1,7 @@
 // @ts-check
 // A link in the sidebar, highlighted on its page (and, unless exact, below it).
-import { html } from '@/shared/reactive/index.js';
-import { useRoute } from '@/shared/router/index.js';
+import { html } from '@ostack/core/reactive/index.js';
+import { useRoute } from '@ostack/core/router/index.js';
 
 /**
  * @param {{ to: string, exact?: boolean, class?: string }} options

@@ -1,8 +1,8 @@
 // @ts-check
 // Live updates: the server announces each change to an issue, its comments or
 // the agent working on it, and the open views refetch what changed.
-import { onCleanup, read, watch } from '@/shared/reactive/index.js';
-import { invalidate } from '@/shared/query/index.js';
+import { onCleanup, read, watch } from '@ostack/core/reactive/index.js';
+import { invalidate } from '@ostack/core/query/index.js';
 import { openEventStream } from '@/infrastructure/http/eventStream.js';
 import { orgPath } from '@/infrastructure/http/client.js';
 import { createEvent } from '@/shared/lib/event.js';
@@ -15,7 +15,7 @@ export const issueChangedLive = createEvent();
 
 /**
  * Listens to the organization's changes while the calling component lives.
- * @param {import('@/shared/reactive/signals.js').MaybeGetter<string>} org
+ * @param {import('@ostack/core/reactive/signals.js').MaybeGetter<string>} org
  */
 export function useLiveUpdates(org) {
   /** @type {ReturnType<typeof setTimeout> | undefined} */

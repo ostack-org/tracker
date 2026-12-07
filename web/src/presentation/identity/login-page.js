@@ -1,10 +1,10 @@
 // @ts-check
 // Logging in, or creating an account where registration is open.
-import { Component, define, html, signal, when } from '@/shared/reactive/index.js';
-import { navigate, useRoute } from '@/shared/router/index.js';
+import { Component, define, html, signal, when } from '@ostack/core/reactive/index.js';
+import { navigate, useRoute } from '@ostack/core/router/index.js';
 import { ApiError, errorMessage } from '@/shared/domain/errors.js';
 import { useSession } from '@/application/identity/session.js';
-import { autofocus, btn, typed } from '@/shared/ui/index.js';
+import { autofocus, btn, typed } from '@ostack/ui/index.js';
 
 const pitch = {
   title: 'Welcome back.',

@@ -5,7 +5,7 @@
 //   <work-settings org="acme" space="PAY"
 //     .extra=${[{ key: 'general', label: 'General' }]}
 //     .section=${(key) => html`<space-general-section …>`}>
-import { Component, computed, define, each, html, signal, when } from '@/shared/reactive/index.js';
+import { Component, computed, define, each, html, signal, when } from '@ostack/core/reactive/index.js';
 import { useWorkSettings } from '@/application/issues/useWorkSettings.js';
 import './config-list-section.js';
 import './custom-fields-section.js';

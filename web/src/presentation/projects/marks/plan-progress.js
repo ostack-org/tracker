@@ -1,7 +1,7 @@
 // @ts-check
 // Done in green, started in amber, the rest grey.
 //   <plan-progress .progress=${p} ?label=${true}>
-import { Component, attrs, computed, define, html, when } from '@/shared/reactive/index.js';
+import { Component, attrs, computed, define, html, when } from '@ostack/core/reactive/index.js';
 import { percent, share } from '@/domain/projects/plan.js';
 
 class PlanProgress extends Component {

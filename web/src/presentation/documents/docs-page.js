@@ -1,7 +1,7 @@
 // @ts-check
 // The Documents tab: groups of documents on the left, the open one on the right.
-import { Component, computed, define, effect, html, when } from '@/shared/reactive/index.js';
-import { navigate, useRoute } from '@/shared/router/index.js';
+import { Component, computed, define, effect, html, when } from '@ostack/core/reactive/index.js';
+import { navigate, useRoute } from '@ostack/core/router/index.js';
 import { useDocumentTree } from '@/application/documents/useDocumentTree.js';
 import { useDocumentsTab } from '@/application/documents/useDocumentsTab.js';
 import { useDocDrag } from './use-doc-drag.js';

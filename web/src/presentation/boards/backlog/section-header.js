@@ -1,7 +1,7 @@
 // @ts-check
 // A section's name, dates, counts and sprint actions.
-import { html } from '@/shared/reactive/index.js';
-import { btn } from '@/shared/ui/index.js';
+import { html } from '@ostack/core/reactive/index.js';
+import { btn } from '@ostack/ui/index.js';
 import { dayMonth } from '@/shared/lib/format.js';
 import { sprintActions } from './sprint-actions.js';
 

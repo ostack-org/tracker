@@ -1,7 +1,7 @@
 // @ts-check
 // A space's summary: the numbers behind its work, as small charts.
 //   <summary-page org="acme" space="PAY">
-import { Component, computed, define, html, when } from '@/shared/reactive/index.js';
+import { Component, computed, define, html, when } from '@ostack/core/reactive/index.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 import { useSearch } from '@/application/issues/queries.js';
 import './epic-progress.js';

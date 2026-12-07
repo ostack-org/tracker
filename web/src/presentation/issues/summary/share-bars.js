@@ -1,7 +1,7 @@
 // @ts-check
 // Rows of a label (drawn by .label) beside its share of all the work.
 //   <share-bars .rows=${…} heading="Type" bar-heading="Distribution" color="var(--brand)" label-width="narrow" .label=${(row) => …}>
-import { Component, define, each, html } from '@/shared/reactive/index.js';
+import { Component, define, each, html } from '@ostack/core/reactive/index.js';
 
 export class ShareBars extends Component {
   static props = {

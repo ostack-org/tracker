@@ -1,6 +1,6 @@
 // @ts-check
 // The documents of a space in groups, with a toolbar. Emits hide.
-import { Component, define, each, html, when } from '@/shared/reactive/index.js';
+import { Component, define, each, html, when } from '@ostack/core/reactive/index.js';
 import { useDocs } from './context.js';
 import { docRow } from './doc-row.js';
 import './doc-group-section.js';

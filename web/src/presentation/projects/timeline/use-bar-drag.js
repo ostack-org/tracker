@@ -1,7 +1,7 @@
 // @ts-check
 // Drag a bar to move it, or an edge to change one date. A press without
 // movement opens the row.
-import { onCleanup, signal } from '@/shared/reactive/index.js';
+import { onCleanup, signal } from '@ostack/core/reactive/index.js';
 import { barDays, dragDates, isDated } from '@/domain/projects/timelineRows.js';
 
 /**

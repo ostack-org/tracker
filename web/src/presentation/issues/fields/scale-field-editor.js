@@ -1,7 +1,7 @@
 // @ts-check
 // A number picked from a scale, like story points.
-import { computed, define, each, html, when } from '@/shared/reactive/index.js';
-import { menuItem } from '@/shared/ui/index.js';
+import { computed, define, each, html, when } from '@ostack/core/reactive/index.js';
+import { menuItem } from '@ostack/ui/index.js';
 import { FieldEditorBase, triggerClass } from './editor-base.js';
 
 class ScaleFieldEditor extends FieldEditorBase {

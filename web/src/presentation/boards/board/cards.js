@@ -3,8 +3,8 @@
 // A card shows type and key with the assignee, then the title, then small
 // outlined chips for the fields the board chose. A coding agent at work shows
 // beside the assignee.
-import { computed, each, html, when } from '@/shared/reactive/index.js';
-import { btn, menuItem } from '@/shared/ui/index.js';
+import { computed, each, html, when } from '@ostack/core/reactive/index.js';
+import { btn, menuItem } from '@ostack/ui/index.js';
 import { issueHref } from '@/shared/composables/issueLink.js';
 import { showsOnCard } from '@/domain/agents/index.js';
 import { cardChips, defaultCardFields } from '@/domain/boards/cardChips.js';

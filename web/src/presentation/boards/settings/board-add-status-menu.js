@@ -1,8 +1,8 @@
 // @ts-check
 // Adds a status to a column; one that sits in another column moves here.
 //   <board-add-status-menu .model=${settings} .column=${draft} @change=${…}>
-import { Component, computed, define, each, html, when } from '@/shared/reactive/index.js';
-import { btn, menuItem } from '@/shared/ui/index.js';
+import { Component, computed, define, each, html, when } from '@ostack/core/reactive/index.js';
+import { btn, menuItem } from '@ostack/ui/index.js';
 import { mapStatus } from '@/domain/boards/settingsDraft.js';
 import '@/presentation/issues/index.js';
 

@@ -2,8 +2,8 @@
 // Adds a move between two statuses picked from lists, the keyboard-friendly
 // way to what dragging between statuses on the canvas does. Emits add with
 // { from, to }; from is null for any status.
-import { Component, define, each, html, signal } from '@/shared/reactive/index.js';
-import { btn, typed } from '@/shared/ui/index.js';
+import { Component, define, each, html, signal } from '@ostack/core/reactive/index.js';
+import { btn, typed } from '@ostack/ui/index.js';
 
 class AddTransitionMenu extends Component {
   static props = {

@@ -1,7 +1,7 @@
 // @ts-check
-import { Component, computed, define, html } from '@/shared/reactive/index.js';
+import { Component, computed, define, html } from '@ostack/core/reactive/index.js';
 import { shareByAssignee } from '@/domain/issues/summary.js';
-import '@/shared/ui/index.js';
+import '@ostack/ui/index.js';
 import './dashboard-card.js';
 import './share-bars.js';
 
@@ -11,7 +11,7 @@ class TeamWorkload extends Component {
   setup() {
     this.classList.add('contents');
     const workload = computed(() => shareByAssignee(this.props.cards()));
-    const label = (/** @type {{ person: import('@/shared/domain/person.js').Person | null }} */ row) =>
+    const label = (/** @type {{ person: import('@ostack/ui/lib/person.js').Person | null }} */ row) =>
       html`<span class="flex min-w-0 items-center gap-2 text-text"
         ><ui-person-name .person=${row.person} empty-class=""></ui-person-name
       ></span>`;

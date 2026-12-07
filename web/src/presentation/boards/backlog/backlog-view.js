@@ -1,8 +1,8 @@
 // @ts-check
 // A scrum board's backlog: its sprints and unplanned work, cards dragged between.
-import { Component, computed, define, each, html, signal, when } from '@/shared/reactive/index.js';
-import { navigate } from '@/shared/router/index.js';
-import { btn } from '@/shared/ui/index.js';
+import { Component, computed, define, each, html, signal, when } from '@ostack/core/reactive/index.js';
+import { navigate } from '@ostack/core/router/index.js';
+import { btn } from '@ostack/ui/index.js';
 import { useIssueLink } from '@/shared/composables/issueLink.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 import { useBacklogPlan } from '@/application/boards/useBacklogPlan.js';

@@ -1,6 +1,6 @@
 // @ts-check
 // The sticky column headings: months or quarters over weeks or months.
-import { Component, define, each, html } from '@/shared/reactive/index.js';
+import { Component, define, each, html } from '@ostack/core/reactive/index.js';
 import { LEFT, useTimelineContext } from './context.js';
 
 class TimelineHeader extends Component {

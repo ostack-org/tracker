@@ -1,7 +1,7 @@
 // @ts-check
 // Text, URL, number and date: saved as you leave the input.
-import { computed, define, html, signal, watch, when } from '@/shared/reactive/index.js';
-import { typed } from '@/shared/ui/index.js';
+import { computed, define, html, signal, watch, when } from '@ostack/core/reactive/index.js';
+import { typed } from '@ostack/ui/index.js';
 import { FieldEditorBase } from './editor-base.js';
 
 class InputFieldEditor extends FieldEditorBase {

@@ -1,7 +1,7 @@
 // @ts-check
 // Starting a sprint, or editing its name and goal.
-import { signal } from '@/shared/reactive/index.js';
-import { mutation } from '@/shared/query/index.js';
+import { signal } from '@ostack/core/reactive/index.js';
+import { mutation } from '@ostack/core/query/index.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 import { sprintPeriod } from '@/domain/boards/sprint.js';
 import { boardApi } from '@/infrastructure/api/boards/boardApi.js';

@@ -1,7 +1,7 @@
 // @ts-check
 // A board's name and deleting it. Emits update (the new name) and remove.
-import { Component, define, html } from '@/shared/reactive/index.js';
-import { btn } from '@/shared/ui/index.js';
+import { Component, define, html } from '@ostack/core/reactive/index.js';
+import { btn } from '@ostack/ui/index.js';
 
 class GeneralTab extends Component {
   static props = { value: '' };

@@ -19,7 +19,7 @@
  * @property {string} role
  * @property {boolean} is_active
  *
- * @typedef {import('../../shared/domain/person.js').Person} Person
+ * @typedef {import('@ostack/ui/lib/person.js').Person} Person
  */
 
 export {};

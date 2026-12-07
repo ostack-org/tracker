@@ -1,16 +1,16 @@
 // @ts-check
 // Above the title: group, last edit, save state and the document's actions.
 // Emits move (a group id or null) and remove.
-import { Component, computed, define, each, html, when } from '@/shared/reactive/index.js';
+import { Component, computed, define, each, html, when } from '@ostack/core/reactive/index.js';
 import { ago } from '@/shared/lib/format.js';
-import { btn, menuItem } from '@/shared/ui/index.js';
+import { btn, menuItem } from '@ostack/ui/index.js';
 
 class DocMeta extends Component {
   static props = {
     doc: /** @type {import('@/domain/documents/types.js').Doc | null | undefined} */ (null),
     groups: /** @type {import('@/domain/documents/types.js').DocGroup[]} */ ([]),
     canEdit: false,
-    state: /** @type {import('@/shared/ui/feedback/ui-save-state.js').SaveState} */ (''),
+    state: /** @type {import('@ostack/ui/feedback/ui-save-state.js').SaveState} */ (''),
     error: '',
   };
 

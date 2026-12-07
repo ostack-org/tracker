@@ -2,8 +2,8 @@
 // One document: title and markdown body, saved as you type. Recreated per
 // document by docs-page, so switching documents flushes the pending save.
 //   <doc-editor org="acme" space="PAY" id="…" .canEdit=${true} .groups=${…} .fresh=${false} @deleted=${…}>
-import { Component, computed, define, effect, html, when } from '@/shared/reactive/index.js';
-import { askToConfirm, typed, uid } from '@/shared/ui/index.js';
+import { Component, computed, define, effect, html, when } from '@ostack/core/reactive/index.js';
+import { askToConfirm, typed, uid } from '@ostack/ui/index.js';
 import { useDocumentEditor } from '@/application/documents/useDocumentEditor.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 import './doc-meta.js';

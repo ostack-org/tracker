@@ -1,10 +1,10 @@
 // @ts-check
 // The form that creates a project or an initiative.
-import { computed, signal } from '@/shared/reactive/index.js';
-import { invalidate } from '@/shared/query/index.js';
+import { computed, signal } from '@ostack/core/reactive/index.js';
+import { invalidate } from '@ostack/core/query/index.js';
 import { useMembers, useSession } from '@/application/identity/index.js';
 import { errorMessage } from '@/shared/domain/errors.js';
-import { swatches } from '@/shared/lib/colors.js';
+import { swatches } from '@ostack/ui/lib/colors.js';
 import { projectApi } from '@/infrastructure/api/projects/projectApi.js';
 import { useInitiatives } from './queries.js';
 

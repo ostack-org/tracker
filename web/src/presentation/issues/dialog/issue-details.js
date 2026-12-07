@@ -1,7 +1,7 @@
 // @ts-check
 // The item's properties: the fixed ones, who else works on it and the planning
 // another context adds, then the ones the space's layout orders.
-import { Component, computed, define, each, html } from '@/shared/reactive/index.js';
+import { Component, computed, define, each, html } from '@ostack/core/reactive/index.js';
 import { useLayout } from '@/application/issues/index.js';
 import { visibleDetails } from '@/domain/issues/fields.js';
 import '../fields/field-editor.js';

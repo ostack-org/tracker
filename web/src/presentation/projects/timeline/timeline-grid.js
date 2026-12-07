@@ -1,6 +1,6 @@
 // @ts-check
 // Grid lines and today, behind the rows.
-import { Component, attrs, define, each, html } from '@/shared/reactive/index.js';
+import { Component, attrs, define, each, html } from '@ostack/core/reactive/index.js';
 import { LEFT, useTimelineContext } from './context.js';
 
 class TimelineGrid extends Component {

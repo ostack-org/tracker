@@ -2,8 +2,8 @@
 // The columns of a board as cards to edit, drag and add to, and the statuses
 // no column has yet.
 //   <columns-tab .model=${settings}>
-import { Component, computed, define, each, html, signal, when } from '@/shared/reactive/index.js';
-import { btn } from '@/shared/ui/index.js';
+import { Component, computed, define, each, html, signal, when } from '@ostack/core/reactive/index.js';
+import { btn } from '@ostack/ui/index.js';
 import { MAX_COLUMNS, reorder } from '@/domain/boards/settingsDraft.js';
 import '@/presentation/issues/index.js';
 import './column-editor.js';

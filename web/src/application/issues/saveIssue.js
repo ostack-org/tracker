@@ -2,7 +2,7 @@
 // Saving a work item's fields. The saves of one item run one after another, each
 // with the version the previous one returned, wherever they come from and whether
 // or not the item is still open.
-import { getQueryData, setQueryData } from '@/shared/query/index.js';
+import { getQueryData, setQueryData } from '@ostack/core/query/index.js';
 import { issueApi } from '@/infrastructure/api/issues/issueApi.js';
 
 /** @type {Map<string, Promise<unknown>>} */

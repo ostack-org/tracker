@@ -1,7 +1,7 @@
 // @ts-check
 // Add a child or a link without hunting for the section.
-import { Component, define, html, when } from '@/shared/reactive/index.js';
-import { btn } from '@/shared/ui/index.js';
+import { Component, define, html, when } from '@ostack/core/reactive/index.js';
+import { btn } from '@ostack/ui/index.js';
 import { useDialog } from './context.js';
 
 class IssueToolbar extends Component {

@@ -1,8 +1,8 @@
 // @ts-check
 // Breadcrumb and actions: watch, share, more, close.
-import { Component, computed, define, html, when } from '@/shared/reactive/index.js';
-import { askToConfirm, btn, menuItem } from '@/shared/ui/index.js';
-import { useCopyLink } from '@/shared/composables/clipboard.js';
+import { Component, computed, define, html, when } from '@ostack/core/reactive/index.js';
+import { askToConfirm, btn, menuItem } from '@ostack/ui/index.js';
+import { useCopyLink } from '@ostack/ui/lib/clipboard.js';
 import { deleteIssue } from '@/application/issues/commands.js';
 import '../marks/type-icon.js';
 import { useDialog } from './context.js';

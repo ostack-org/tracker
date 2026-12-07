@@ -1,8 +1,8 @@
 // @ts-check
 // The description: Markdown that saves itself.
-import { Component, computed, define, html, when } from '@/shared/reactive/index.js';
+import { Component, computed, define, html, when } from '@ostack/core/reactive/index.js';
 import { useDescriptionAutosave } from '@/application/issues/useDescriptionAutosave.js';
-import { uid } from '@/shared/ui/index.js';
+import { uid } from '@ostack/ui/index.js';
 import { useDialog } from './context.js';
 
 class IssueDescription extends Component {

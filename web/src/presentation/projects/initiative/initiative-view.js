@@ -1,9 +1,9 @@
 // @ts-check
 // One initiative, laid out like a work item: its projects as a list or on a
 // timeline, updates, and a Details panel on the right.
-import { Component, computed, define, html, signal, when } from '@/shared/reactive/index.js';
-import { navigate } from '@/shared/router/index.js';
-import { askToConfirm } from '@/shared/ui/index.js';
+import { Component, computed, define, html, signal, when } from '@ostack/core/reactive/index.js';
+import { navigate } from '@ostack/core/router/index.js';
+import { askToConfirm } from '@ostack/ui/index.js';
 import { useCollapse } from '@/shared/composables/collapse.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 import { useOrgRole } from '@/application/identity/index.js';

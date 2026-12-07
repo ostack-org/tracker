@@ -1,6 +1,6 @@
 // @ts-check
-import { Component, computed, define, each, html, when } from '@/shared/reactive/index.js';
-import { menuItem } from '@/shared/ui/index.js';
+import { Component, computed, define, each, html, when } from '@ostack/core/reactive/index.js';
+import { menuItem } from '@ostack/ui/index.js';
 import '../../marks/type-icon.js';
 import { useProperty } from './useProperty.js';
 

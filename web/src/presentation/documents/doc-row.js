@@ -1,7 +1,7 @@
 // @ts-check
 // One document in the sidebar: a link that can be dragged.
-import { html } from '@/shared/reactive/index.js';
-import { announce } from '@/shared/ui/index.js';
+import { html } from '@ostack/core/reactive/index.js';
+import { announce } from '@ostack/ui/index.js';
 
 /**
  * @param {import('@/domain/documents/types.js').DocSummary} doc

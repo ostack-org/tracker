@@ -1,7 +1,7 @@
 // @ts-check
 // The form for a new work type, status or priority. Emits close.
-import { Component, define, each, html, signal, when } from '@/shared/reactive/index.js';
-import { autofocus, btn, typed } from '@/shared/ui/index.js';
+import { Component, define, each, html, signal, when } from '@ostack/core/reactive/index.js';
+import { autofocus, btn, typed } from '@ostack/ui/index.js';
 import { optionColors } from '@/domain/issues/fieldDraft.js';
 import { levelNames } from '@/domain/issues/hierarchy.js';
 import { categoryLabels } from '@/domain/issues/status.js';

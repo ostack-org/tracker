@@ -1,8 +1,8 @@
 // @ts-check
 // Work types, statuses and priorities share one list and row editor.
 //   <config-list-section kind="types" heading="Work types">
-import { Component, computed, define, each, html, signal, when } from '@/shared/reactive/index.js';
-import { btn } from '@/shared/ui/index.js';
+import { Component, computed, define, each, html, signal, when } from '@ostack/core/reactive/index.js';
+import { btn } from '@ostack/ui/index.js';
 import { byLevel } from '@/domain/issues/hierarchy.js';
 import { useSettings } from './context.js';
 import './add-row-form.js';

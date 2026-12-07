@@ -1,6 +1,6 @@
 // @ts-check
 // Defining workflows, and in a space picking the one each work type follows.
-import { query } from '@/shared/query/index.js';
+import { query } from '@ostack/core/query/index.js';
 import { workflowPayload } from '@/domain/issues/workflows.js';
 import { configApi } from '@/infrastructure/api/issues/configApi.js';
 import { workflowApi } from '@/infrastructure/api/issues/workflowApi.js';

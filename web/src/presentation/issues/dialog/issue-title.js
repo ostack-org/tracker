@@ -1,5 +1,5 @@
 // @ts-check
-import { Component, computed, define, html } from '@/shared/reactive/index.js';
+import { Component, computed, define, html } from '@ostack/core/reactive/index.js';
 import { useTitleDraft } from '@/application/issues/useTitleDraft.js';
 import { useDialog } from './context.js';
 

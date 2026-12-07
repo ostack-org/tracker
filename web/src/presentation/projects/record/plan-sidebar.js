@@ -3,9 +3,9 @@
 // progress panels the page fills in (slot="details", slot="progress").
 // Emits status, update (post an update), remove and fold ({ key, open }).
 //   <plan-sidebar .record=${r} kind="project" ?can-write=${…} .open=${{ details: true, progress: true }}>
-import { Component, computed, define, html, when } from '@/shared/reactive/index.js';
-import { btn, menuItem } from '@/shared/ui/index.js';
-import { useCopyLink } from '@/shared/composables/clipboard.js';
+import { Component, computed, define, html, when } from '@ostack/core/reactive/index.js';
+import { btn, menuItem } from '@ostack/ui/index.js';
+import { useCopyLink } from '@ostack/ui/lib/clipboard.js';
 import { ago, dateTime } from '@/shared/lib/format.js';
 import '../marks/health-badge.js';
 import '../marks/plan-progress.js';

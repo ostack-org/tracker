@@ -1,7 +1,7 @@
 // @ts-check
 // The landing page of an organization: recent spaces, your work, recent work.
 //   <for-you-page org="acme">
-import { Component, computed, define, each, html, signal, when } from '@/shared/reactive/index.js';
+import { Component, computed, define, each, html, signal, when } from '@ostack/core/reactive/index.js';
 import { useSession } from '@/application/identity/index.js';
 import { useSpaces } from '@/application/spaces/index.js';
 import { useSearch } from '@/application/issues/queries.js';

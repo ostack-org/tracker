@@ -1,12 +1,12 @@
 // @ts-check
 // A space's name, key, description, access and lead.
 //   <space-general-section org="acme" space="PAY">
-import { Component, computed, define, html, when } from '@/shared/reactive/index.js';
-import { navigate } from '@/shared/router/index.js';
+import { Component, computed, define, html, when } from '@ostack/core/reactive/index.js';
+import { navigate } from '@ostack/core/router/index.js';
 import { accessOptions } from '@/domain/spaces/index.js';
 import { useSpaceSettings } from '@/application/spaces/index.js';
 import '@/presentation/identity/index.js';
-import { askToConfirm, btn } from '@/shared/ui/index.js';
+import { askToConfirm, btn } from '@ostack/ui/index.js';
 
 export class SpaceGeneralSection extends Component {
   static props = { org: '', space: '' };

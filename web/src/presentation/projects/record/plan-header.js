@@ -1,7 +1,7 @@
 // @ts-check
 // Breadcrumb, mark and the name edited in place.
 //   <plan-header .parent=${{label, to}} .record=${r} label="Project name" .editor=${e} ?can-write=${…}>
-import { Component, computed, define, html } from '@/shared/reactive/index.js';
+import { Component, computed, define, html } from '@ostack/core/reactive/index.js';
 import '../marks/plan-icon.js';
 
 class PlanHeader extends Component {

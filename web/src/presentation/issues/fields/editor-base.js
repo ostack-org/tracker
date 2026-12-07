@@ -2,7 +2,7 @@
 // What every field editor shares: its props, and the look of its trigger.
 // inline blends into a details panel; form is a regular input in a form.
 // An editor emits save with the new value.
-import { Component } from '@/shared/reactive/index.js';
+import { Component } from '@ostack/core/reactive/index.js';
 
 /** @typedef {import('@/domain/issues/types.js').Field} Field */
 /** @typedef {import('@/domain/issues/types.js').FieldValue} FieldValue */

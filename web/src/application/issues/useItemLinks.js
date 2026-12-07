@@ -1,6 +1,6 @@
 // @ts-check
 import { groupByPhrase, linkPhrases } from '@/domain/issues/links.js';
-import { computed, signal } from '@/shared/reactive/index.js';
+import { computed, signal } from '@ostack/core/reactive/index.js';
 import { issueApi } from '@/infrastructure/api/issues/issueApi.js';
 import { useLinkTypes, useSearch } from './queries.js';
 

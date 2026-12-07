@@ -2,8 +2,8 @@
 // One column: its name, statuses and WIP limits. Edits the draft it is given
 // and tells the model through touchColumns. Emits grab and release for dragging.
 //   <column-editor .model=${settings} .column=${draft} .index=${0}>
-import { Component, define, each, html, when } from '@/shared/reactive/index.js';
-import { btn } from '@/shared/ui/index.js';
+import { Component, define, each, html, when } from '@ostack/core/reactive/index.js';
+import { btn } from '@ostack/ui/index.js';
 import { swap } from '@/domain/boards/settingsDraft.js';
 import '@/presentation/issues/index.js';
 import './board-add-status-menu.js';

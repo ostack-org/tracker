@@ -1,6 +1,6 @@
 // @ts-check
-import { computed, read, signal, watch } from '@/shared/reactive/index.js';
-import { mutation } from '@/shared/query/index.js';
+import { computed, read, signal, watch } from '@ostack/core/reactive/index.js';
+import { mutation } from '@ostack/core/query/index.js';
 import { canAdministerSpace } from '@/domain/spaces/space.js';
 import { spacesApi } from '@/infrastructure/api/spaces/spacesApi.js';
 import { errorMessage } from '@/shared/domain/errors.js';

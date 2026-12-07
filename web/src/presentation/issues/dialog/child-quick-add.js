@@ -1,9 +1,9 @@
 // @ts-check
 // Adds a child inline: type a summary and press Enter.
 //   <child-quick-add .divided=${true}>
-import { Component, computed, define, html, when } from '@/shared/reactive/index.js';
-import { typed } from '@/shared/ui/index.js';
-import { watch } from '@/shared/reactive/index.js';
+import { Component, computed, define, html, when } from '@ostack/core/reactive/index.js';
+import { typed } from '@ostack/ui/index.js';
+import { watch } from '@ostack/core/reactive/index.js';
 import '../marks/type-icon.js';
 import { useDialog } from './context.js';
 

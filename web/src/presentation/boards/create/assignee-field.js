@@ -1,7 +1,7 @@
 // @ts-check
 // Who the new item goes to: a person, or automatic.
 //   <assignee-field org="acme" .model=${createWorkItem}>
-import { Component, define, html, when } from '@/shared/reactive/index.js';
+import { Component, define, html, when } from '@ostack/core/reactive/index.js';
 import '@/presentation/identity/index.js';
 
 class AssigneeField extends Component {

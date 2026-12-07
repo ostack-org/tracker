@@ -1,7 +1,7 @@
 // @ts-check
 // A board's backlog: its sprints and unplanned work, and what moves between them.
-import { computed, signal } from '@/shared/reactive/index.js';
-import { invalidate, mutation, setQueryData } from '@/shared/query/index.js';
+import { computed, signal } from '@ostack/core/reactive/index.js';
+import { invalidate, mutation, setQueryData } from '@ostack/core/query/index.js';
 import { countByCategory } from '@/domain/issues/index.js';
 import { useCardFilter } from '@/application/issues/index.js';
 import { errorMessage } from '@/shared/domain/errors.js';

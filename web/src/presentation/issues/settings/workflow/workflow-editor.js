@@ -3,8 +3,8 @@
 // the lines between them, and a panel for whatever is selected. Emits close.
 //
 //   <workflow-editor .draft=${…} .known=${…} .workflows=${…} .readonly=${false} @close=${…}>
-import { Component, computed, define, html, signal, when } from '@/shared/reactive/index.js';
-import { askToConfirm, btn, typed } from '@/shared/ui/index.js';
+import { Component, computed, define, html, signal, when } from '@ostack/core/reactive/index.js';
+import { askToConfirm, btn, typed } from '@ostack/ui/index.js';
 import { statusTone } from '@/domain/issues/status.js';
 import { useWorkflowEditor } from '@/application/issues/useWorkflowEditor.js';
 import { useSettings } from '../context.js';
@@ -15,7 +15,7 @@ import './status-panel.js';
 import './transition-panel.js';
 import './workflow-canvas.js';
 
-/** @type {{ category: import('@/domain/issues/types.js').Category, label: string, tone: import('@/shared/ui/index.js').Tone }[]} */
+/** @type {{ category: import('@/domain/issues/types.js').Category, label: string, tone: import('@ostack/ui/index.js').Tone }[]} */
 const categories = [
   { category: 'todo', label: 'To do', tone: 'todo' },
   { category: 'in_progress', label: 'In progress', tone: 'prog' },
@@ -39,7 +39,7 @@ class WorkflowEditorDialog extends Component {
 
     /** Every status this workflow may hold. */
     const statuses = computed(() => {
-      /** @type {Map<string, { id: string, name: string, category: import('@/domain/issues/types.js').Category, tone: import('@/shared/ui/index.js').Tone }>} */
+      /** @type {Map<string, { id: string, name: string, category: import('@/domain/issues/types.js').Category, tone: import('@ostack/ui/index.js').Tone }>} */
       const out = new Map();
       const colors = new Map((config.data()?.statuses ?? []).map((s) => [s.id, s.color]));
       for (const s of known)
@@ -55,7 +55,7 @@ class WorkflowEditorDialog extends Component {
     });
     /** @param {string} id */
     const nameOf = (id) => statuses().get(id)?.name ?? 'Unknown status';
-    /** @param {string} id @returns {import('@/shared/ui/index.js').Tone} */
+    /** @param {string} id @returns {import('@ostack/ui/index.js').Tone} */
     const toneOf = (id) => statuses().get(id)?.tone ?? 'todo';
 
     const editor = useWorkflowEditor(/** @type {any} */ (this.props.draft.peek()), nameOf);

@@ -1,8 +1,8 @@
 // @ts-check
 // Every project in the organization, as a list or on a timeline.
-import { Component, computed, define, html, signal, when } from '@/shared/reactive/index.js';
-import { navigate, useRoute, withQuery } from '@/shared/router/index.js';
-import { btn, menuItem } from '@/shared/ui/index.js';
+import { Component, computed, define, html, signal, when } from '@ostack/core/reactive/index.js';
+import { navigate, useRoute, withQuery } from '@ostack/core/router/index.js';
+import { btn, menuItem } from '@ostack/ui/index.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 import { useOrgRole } from '@/application/identity/index.js';
 import { useProjects } from '@/application/projects/queries.js';
@@ -32,7 +32,7 @@ class ProjectsView extends Component {
     const view = computed(() => (route()?.query.view === 'timeline' ? 'timeline' : 'list'));
     /** @param {string} v */
     const setView = (v) => {
-      const r = /** @type {import('@/shared/router/index.js').Route} */ (route.peek());
+      const r = /** @type {import('@ostack/core/router/index.js').Route} */ (route.peek());
       navigate(withQuery(r.path, { ...r.query, view: v === 'list' ? undefined : v }), { replace: true });
     };
     const filter = signal(/** @type {import('@/domain/projects/plan.js').ProjectFilter} */ ('active'));

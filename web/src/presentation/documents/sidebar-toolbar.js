@@ -1,7 +1,7 @@
 // @ts-check
 // Above the sidebar's list: filter, new document, new group and more. Emits hide.
-import { Component, computed, define, html, when } from '@/shared/reactive/index.js';
-import { btn, menuItem } from '@/shared/ui/index.js';
+import { Component, computed, define, html, when } from '@ostack/core/reactive/index.js';
+import { btn, menuItem } from '@ostack/ui/index.js';
 import { useDocs } from './context.js';
 
 class SidebarToolbar extends Component {

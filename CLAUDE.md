@@ -1,6 +1,6 @@
 # Syncroom
 
-Agentic-first task manager. Go backend and `tm` CLI/MCP server in `backend/`, web app in `web/` (web components, no npm packages).
+Agentic-first task manager. The web framework and UI kit are the ostack `core` and `ui` repositories, vendored into `web/vendor/` (never edit them there). Go backend and `tm` CLI/MCP server in `backend/`, web app in `web/` (web components, no npm packages).
 
 ## Read first
 
@@ -45,7 +45,7 @@ Don't add abstractions with no current use; SOLID is not a reason for speculativ
 - After changing a `.sql` query, run `make generate`. Never hand-edit `backend/infrastructure/postgres/store`.
 - Errors callers may see come from `shared/apperr`.
 - Accessibility is a requirement (WCAG 2.2 AA, for public-sector buyers): see Accessibility in `web/ARCHITECTURE.md`. A UI change is not done until it works by keyboard and passes `make web-check`.
-- UI uses the kit in `@/shared/ui` and theme tokens, not colour literals. Colours picked by people are `#RRGGBB`.
+- UI uses the kit in `@ostack/ui` and theme tokens, not colour literals. Colours picked by people are `#RRGGBB`.
 - The web app has no npm packages and no build step; adding one needs a reason the platform cannot meet, so ask first. Format in your editor with `web/.prettierrc.json` and `web/.editorconfig`; Prettier is not installed.
 - Update the architecture files and the roadmap when a change makes them wrong.
 

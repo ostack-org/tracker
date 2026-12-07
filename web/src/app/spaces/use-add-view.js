@@ -1,8 +1,8 @@
 // @ts-check
 // Adding a view to a space: a board of some type, or the Documents tab.
-import { signal } from '@/shared/reactive/index.js';
-import { mutation } from '@/shared/query/index.js';
-import { navigate } from '@/shared/router/index.js';
+import { signal } from '@ostack/core/reactive/index.js';
+import { mutation } from '@ostack/core/query/index.js';
+import { navigate } from '@ostack/core/router/index.js';
 import { useCreateBoard } from '@/application/boards/index.js';
 import { useDocumentsTab } from '@/application/documents/index.js';
 

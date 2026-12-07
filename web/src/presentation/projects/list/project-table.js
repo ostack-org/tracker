@@ -1,7 +1,7 @@
 // @ts-check
 // Projects as table rows: health, priority, lead, target date, status, progress.
 //   <project-table org="acme" .projects=${list} empty="No projects.">
-import { Component, define, each, html, when } from '@/shared/reactive/index.js';
+import { Component, define, each, html, when } from '@ostack/core/reactive/index.js';
 import { shortDate } from '@/shared/lib/format.js';
 import { priorityName } from '@/domain/projects/plan.js';
 import '@/presentation/issues/index.js';

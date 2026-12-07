@@ -1,7 +1,7 @@
 // @ts-check
 // The order, visibility and required marks of a work item's optional fields.
-import { Component, computed, define, each, html, when } from '@/shared/reactive/index.js';
-import { askToConfirm, btn } from '@/shared/ui/index.js';
+import { Component, computed, define, each, html, when } from '@ostack/core/reactive/index.js';
+import { askToConfirm, btn } from '@ostack/ui/index.js';
 import { canRequire, fieldTypeNames, layoutKeys } from '@/domain/issues/fields.js';
 import { useSettings } from './context.js';
 

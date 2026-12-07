@@ -1,7 +1,7 @@
 // @ts-check
 // The selected transition: its name, where it goes from and to, and its rules.
-import { Component, computed, define, each, html, when } from '@/shared/reactive/index.js';
-import { btn, typed } from '@/shared/ui/index.js';
+import { Component, computed, define, each, html, when } from '@ostack/core/reactive/index.js';
+import { btn, typed } from '@ostack/ui/index.js';
 import '../transition-rules.js';
 
 class TransitionPanel extends Component {

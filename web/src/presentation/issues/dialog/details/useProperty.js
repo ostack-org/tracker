@@ -1,6 +1,6 @@
 // @ts-check
 // What every property of the open item needs.
-import { computed } from '@/shared/reactive/index.js';
+import { computed } from '@ostack/core/reactive/index.js';
 import { useDialog } from '../context.js';
 
 /** @param {Element} el the property element */

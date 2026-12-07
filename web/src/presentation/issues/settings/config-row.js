@@ -1,10 +1,10 @@
 // @ts-check
 // One work type, status or priority. Emits rename and done.
-import { Component, computed, define, each, effect, html, when } from '@/shared/reactive/index.js';
-import { askToConfirm, autofocus, btn, typed } from '@/shared/ui/index.js';
+import { Component, computed, define, each, effect, html, when } from '@ostack/core/reactive/index.js';
+import { askToConfirm, autofocus, btn, typed } from '@ostack/ui/index.js';
 import { levelNames } from '@/domain/issues/hierarchy.js';
 import { categoryLabels } from '@/domain/issues/status.js';
-import { signal } from '@/shared/reactive/index.js';
+import { signal } from '@ostack/core/reactive/index.js';
 import '../marks/priority-icon.js';
 import '../marks/status-color-menu.js';
 import '../marks/type-icon.js';

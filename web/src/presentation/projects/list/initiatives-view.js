@@ -1,7 +1,7 @@
 // @ts-check
 // Initiatives group projects toward a larger goal, across every space.
-import { Component, computed, define, html, signal, when } from '@/shared/reactive/index.js';
-import { btn, menuItem } from '@/shared/ui/index.js';
+import { Component, computed, define, html, signal, when } from '@ostack/core/reactive/index.js';
+import { btn, menuItem } from '@ostack/ui/index.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 import { useOrgRole } from '@/application/identity/index.js';
 import { useInitiatives } from '@/application/projects/queries.js';

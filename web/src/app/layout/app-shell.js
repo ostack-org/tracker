@@ -1,7 +1,7 @@
 // @ts-check
 // The frame around an organization's pages: navigation, live updates and the
 // create-space dialog. The open work item (?issue=KEY) is shown here too.
-import { Component, computed, define, html, signal, when } from '@/shared/reactive/index.js';
+import { Component, computed, define, html, signal, when } from '@ostack/core/reactive/index.js';
 import { useOrgRole, useSession } from '@/application/identity/index.js';
 import { useLiveUpdates } from '@/application/issues/index.js';
 import '@/presentation/agents/index.js';
@@ -9,12 +9,12 @@ import '@/presentation/issues/index.js';
 import '@/presentation/projects/index.js';
 import '@/presentation/spaces/index.js';
 import { useIssueLink } from '@/shared/composables/issueLink.js';
-import { useRoute } from '@/shared/router/index.js';
+import { useRoute } from '@ostack/core/router/index.js';
 import { useSidebar } from './useSidebar.js';
 import './side-nav.js';
 import './top-nav.js';
 
-/** @param {import('@/shared/router/index.js').Route} r */
+/** @param {import('@ostack/core/router/index.js').Route} r */
 const viewKey = (r) => (r.params.space ? `space:${r.params.space}` : r.path);
 
 /** The dialog's slots: what other contexts add to a work item's details. */

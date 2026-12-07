@@ -1,9 +1,9 @@
 // @ts-check
 // A row of the work item table. Not an element: a <tr> can't live inside one.
-import { html } from '@/shared/reactive/index.js';
+import { html } from '@ostack/core/reactive/index.js';
 import { issueHref } from '@/shared/composables/issueLink.js';
 import { shortDate } from '@/shared/lib/format.js';
-import '@/shared/ui/index.js';
+import '@ostack/ui/index.js';
 import '../marks/parent-chip.js';
 import '../marks/priority-icon.js';
 import '../marks/status-pill.js';

@@ -1,7 +1,7 @@
 // @ts-check
 // Columns split into one row per assignee.
 //   <swim-lanes .boardColumns=${…} .columns=${…} .visible=${cards}>
-import { Component, computed, define, each, html, signal, when } from '@/shared/reactive/index.js';
+import { Component, computed, define, each, html, signal, when } from '@ostack/core/reactive/index.js';
 import { assigneeLanes, inLane } from '@/domain/boards/columns.js';
 import { useBoardContext } from './context.js';
 import { cardWithMarker, dropMarker } from './cards.js';

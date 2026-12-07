@@ -2,11 +2,11 @@
 // The foldable list of the spaces you belong to (and the one open), each with
 // its views. Emits new-space.
 //   <side-nav-spaces org="acme">
-import { Component, computed, define, each, html, signal, when } from '@/shared/reactive/index.js';
-import { useRoute } from '@/shared/router/index.js';
+import { Component, computed, define, each, html, signal, when } from '@ostack/core/reactive/index.js';
+import { useRoute } from '@ostack/core/router/index.js';
 import { useSpaces } from '@/application/spaces/index.js';
 import '@/presentation/spaces/index.js';
-import { btn } from '@/shared/ui/index.js';
+import { btn } from '@ostack/ui/index.js';
 import { sideNavLink } from './side-nav-link.js';
 
 /** @typedef {import('@/domain/spaces/types.js').Space} Space */

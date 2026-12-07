@@ -1,5 +1,5 @@
 // @ts-check
-import { signal } from '../reactive/signals.js';
+import { signal } from '@ostack/core/reactive/signals.js';
 
 /**
  * Which sections of a screen are open: open(key) reads, toggle(key) flips, set(key, value) sets.

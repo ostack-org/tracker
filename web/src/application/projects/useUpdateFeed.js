@@ -1,7 +1,7 @@
 // @ts-check
 // Status updates: a health call and a short write-up.
-import { signal } from '@/shared/reactive/index.js';
-import { invalidate } from '@/shared/query/index.js';
+import { signal } from '@ostack/core/reactive/index.js';
+import { invalidate } from '@ostack/core/query/index.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 import { projectApi } from '@/infrastructure/api/projects/projectApi.js';
 import { useUpdates } from './queries.js';

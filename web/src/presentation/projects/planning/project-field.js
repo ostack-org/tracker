@@ -1,8 +1,8 @@
 // @ts-check
 // The work item's project, in its details. Emits change with a project id or null.
 //   <project-field org="acme" .issue=${i} ?editable=${…} .projects=${list}>
-import { Component, computed, define, each, html, when } from '@/shared/reactive/index.js';
-import { menuItem } from '@/shared/ui/index.js';
+import { Component, computed, define, each, html, when } from '@ostack/core/reactive/index.js';
+import { menuItem } from '@ostack/ui/index.js';
 import { isFinished } from '@/domain/projects/plan.js';
 import '../marks/plan-icon.js';
 

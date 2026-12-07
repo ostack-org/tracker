@@ -1,7 +1,7 @@
 // @ts-check
 // Create or edit a custom field. Give it .draft; it emits close when done.
-import { Component, computed, define, each, html, signal, when } from '@/shared/reactive/index.js';
-import { autofocus, btn, typed } from '@/shared/ui/index.js';
+import { Component, computed, define, each, html, signal, when } from '@ostack/core/reactive/index.js';
+import { autofocus, btn, typed } from '@ostack/ui/index.js';
 import { addOption } from '@/domain/issues/fieldDraft.js';
 import { fieldTypeNames, isChoice } from '@/domain/issues/fields.js';
 import { customScaleError, optionsForScale, scaleOf } from '@/domain/issues/scales.js';

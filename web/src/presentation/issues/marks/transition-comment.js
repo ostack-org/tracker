@@ -2,8 +2,8 @@
 // Asks for the comment a transition requires before it moves the item.
 // Emits submit with the comment, or close if it was dismissed.
 //   <transition-comment .transition=${…} @submit=${…} @close=${…}>
-import { Component, define, html, signal } from '@/shared/reactive/index.js';
-import { autofocus, btn, typed } from '@/shared/ui/index.js';
+import { Component, define, html, signal } from '@ostack/core/reactive/index.js';
+import { autofocus, btn, typed } from '@ostack/ui/index.js';
 
 export class TransitionComment extends Component {
   static props = { /** @type {import('@/domain/issues/types.js').Transition | null} */ transition: null };

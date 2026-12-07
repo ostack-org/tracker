@@ -2,8 +2,8 @@
 // A record's description: a foldable markdown editor saved on leaving it.
 // Emits update (open or closed).
 //   <description-section .editor=${planEditor} ?can-write=${…} hint="…" ?open=${…}>
-import { Component, computed, define, html, when } from '@/shared/reactive/index.js';
-import { uid } from '@/shared/ui/index.js';
+import { Component, computed, define, html, when } from '@ostack/core/reactive/index.js';
+import { uid } from '@ostack/ui/index.js';
 
 class DescriptionSection extends Component {
   static props = {

@@ -1,9 +1,9 @@
 // @ts-check
 // Step-by-step instructions for connecting Claude Code, filled in with this
 // server, organization and, right after creating one, the token itself.
-import { Component, computed, define, html, signal } from '@/shared/reactive/index.js';
+import { Component, computed, define, html, signal } from '@ostack/core/reactive/index.js';
 import { localCommands, projectConfig, remoteCommand, TOKEN_VAR, trackingHooks } from '@/domain/identity/agentSetup.js';
-import { typed } from '@/shared/ui/index.js';
+import { typed } from '@ostack/ui/index.js';
 
 const methods = [
   { key: 'remote', label: 'Just me' },

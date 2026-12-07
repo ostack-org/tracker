@@ -1,7 +1,7 @@
 // @ts-check
 // The status, people, priority and dates of the create form.
 //   <plan-form-details .model=${createPlan}>
-import { Component, define, each, html, when } from '@/shared/reactive/index.js';
+import { Component, define, each, html, when } from '@ostack/core/reactive/index.js';
 import { initiativeStatuses, priorities, projectStatuses } from '@/domain/projects/plan.js';
 
 class PlanFormDetails extends Component {

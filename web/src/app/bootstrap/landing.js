@@ -6,7 +6,7 @@ import { fetchSpaces } from '@/application/spaces/index.js';
 
 /**
  * Where to go instead of the route, if anywhere.
- * @param {import('@/shared/router/index.js').Route} to
+ * @param {import('@ostack/core/router/index.js').Route} to
  * @returns {Promise<string | undefined>}
  */
 export async function landOnSpacesUntilMember(to) {

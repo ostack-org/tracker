@@ -1,7 +1,7 @@
 // @ts-check
 // Where a new item lands: a board of the space and, on scrum boards, a sprint or
 // the backlog. Boards pick up work through their filters; only sprints are assigned.
-import { computed, effect, signal } from '@/shared/reactive/index.js';
+import { computed, effect, signal } from '@ostack/core/reactive/index.js';
 import { useSession } from '@/application/identity/index.js';
 import { hiddenReason } from '@/domain/boards/visibility.js';
 import { useBoard, useBoards, useSprints } from './queries.js';

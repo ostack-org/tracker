@@ -3,7 +3,7 @@
 
 /**
  * @typedef {{ id: string, name: string, type: string }} BoardSummary
- * @typedef {import('@/shared/ui/navigation/tabs.js').LinkTab} LinkTab
+ * @typedef {import('@ostack/ui/navigation/tabs.js').LinkTab} LinkTab
  */
 
 /**

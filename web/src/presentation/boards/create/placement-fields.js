@@ -1,7 +1,7 @@
 // @ts-check
 // Where the new item goes: space, work type, board and sprint.
 //   <placement-fields .model=${createWorkItem}>
-import { Component, computed, define, each, html, when } from '@/shared/reactive/index.js';
+import { Component, computed, define, each, html, when } from '@ostack/core/reactive/index.js';
 import '@/presentation/issues/index.js';
 import '@/presentation/spaces/index.js';
 

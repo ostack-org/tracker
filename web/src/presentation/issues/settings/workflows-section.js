@@ -1,8 +1,8 @@
 // @ts-check
 // The workflows of the organization or space and, in a space, which one each
 // work type follows.
-import { Component, computed, define, each, effect, html, signal, when } from '@/shared/reactive/index.js';
-import { askToConfirm, btn } from '@/shared/ui/index.js';
+import { Component, computed, define, each, effect, html, signal, when } from '@ostack/core/reactive/index.js';
+import { askToConfirm, btn } from '@ostack/ui/index.js';
 import { useWorkflowSettings } from '@/application/issues/useWorkflowSettings.js';
 import { byLevel } from '@/domain/issues/hierarchy.js';
 import { blankDraft, draftOf, plain } from '@/domain/issues/workflows.js';

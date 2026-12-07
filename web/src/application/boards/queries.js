@@ -1,9 +1,9 @@
 // @ts-check
-import { read } from '@/shared/reactive/index.js';
-import { query } from '@/shared/query/index.js';
+import { read } from '@ostack/core/reactive/index.js';
+import { query } from '@ostack/core/query/index.js';
 import { boardApi } from '@/infrastructure/api/boards/boardApi.js';
 
-/** @typedef {import('@/shared/reactive/signals.js').MaybeGetter<string>} Source */
+/** @typedef {import('@ostack/core/reactive/signals.js').MaybeGetter<string>} Source */
 
 /** An organization's boards, or one space's. @param {Source} org @param {Source} [space] */
 export function useBoards(org, space) {

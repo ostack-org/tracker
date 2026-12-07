@@ -1,9 +1,9 @@
 // @ts-check
 // The organization's name and logo.
 //   <org-general-section org="acme">
-import { Component, computed, define, html, when } from '@/shared/reactive/index.js';
+import { Component, computed, define, html, when } from '@ostack/core/reactive/index.js';
 import { useOrgProfile } from '@/application/identity/index.js';
-import { btn, typed } from '@/shared/ui/index.js';
+import { btn, typed } from '@ostack/ui/index.js';
 import '../org-logo.js';
 
 export class OrgGeneralSection extends Component {

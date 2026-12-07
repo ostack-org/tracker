@@ -1,15 +1,15 @@
 // @ts-check
 // With nothing selected: the whole workflow as an outline, each status with
 // the moves out of it, plus where work starts and what blocks saving.
-import { Component, computed, define, each, html, when } from '@/shared/reactive/index.js';
-import { boldTone } from '@/shared/ui/index.js';
+import { Component, computed, define, each, html, when } from '@ostack/core/reactive/index.js';
+import { boldTone } from '@ostack/ui/index.js';
 
 class OverviewPanel extends Component {
   static props = {
     editor: /** @type {import('@/application/issues/useWorkflowEditor.js').WorkflowEditor | null} */ (null),
     statuses: /** @type {{ id: string, name: string }[]} */ ([]),
     nameOf: /** @type {(id: string) => string} */ (() => ''),
-    toneOf: /** @type {(id: string) => import('@/shared/ui/index.js').Tone} */ (() => 'todo'),
+    toneOf: /** @type {(id: string) => import('@ostack/ui/index.js').Tone} */ (() => 'todo'),
     readonly: false,
   };
 

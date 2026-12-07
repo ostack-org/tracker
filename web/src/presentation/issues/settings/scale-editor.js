@@ -2,8 +2,8 @@
 // How a number field is filled in: any number, or a step on a scale. Emits
 // pick with the scale's key, and update with the steps when one is added or
 // removed; edits to a step change the objects of .options in place.
-import { Component, define, each, html, when } from '@/shared/reactive/index.js';
-import { btn } from '@/shared/ui/index.js';
+import { Component, define, each, html, when } from '@ostack/core/reactive/index.js';
+import { btn } from '@ostack/ui/index.js';
 import { scales } from '@/domain/issues/scales.js';
 
 class ScaleEditor extends Component {

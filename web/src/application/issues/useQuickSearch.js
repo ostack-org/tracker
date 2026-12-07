@@ -1,6 +1,6 @@
 // @ts-check
 // Search as you type: issue keys and title words.
-import { onCleanup, signal, watch } from '@/shared/reactive/index.js';
+import { onCleanup, signal, watch } from '@ostack/core/reactive/index.js';
 import { issueApi } from '@/infrastructure/api/issues/issueApi.js';
 
 /** @param {() => string} org */

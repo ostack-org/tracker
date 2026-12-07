@@ -2,7 +2,7 @@
 // A timeline row: the frozen label and status columns, and the lane of dates.
 // Stateless; project-timeline keys rows by id and hands each a getter, so a
 // bar dragged to new dates updates in place.
-import { computed, html, signal, when } from '@/shared/reactive/index.js';
+import { computed, html, signal, when } from '@ostack/core/reactive/index.js';
 import { longDay, parseDay } from '@/domain/projects/calendar.js';
 import { barDays, defaultSpan, isDated, rowName } from '@/domain/projects/timelineRows.js';
 import '@/presentation/issues/index.js';

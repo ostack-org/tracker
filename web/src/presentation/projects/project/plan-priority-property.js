@@ -1,8 +1,8 @@
 // @ts-check
 // A project's priority. Emits change with the number.
 //   <plan-priority-property .value=${2} ?editable=${…}>
-import { Component, computed, define, html, when } from '@/shared/reactive/index.js';
-import { menuItem } from '@/shared/ui/index.js';
+import { Component, computed, define, html, when } from '@ostack/core/reactive/index.js';
+import { menuItem } from '@ostack/ui/index.js';
 import { priorities, priorityName } from '@/domain/projects/plan.js';
 import '@/presentation/issues/index.js';
 

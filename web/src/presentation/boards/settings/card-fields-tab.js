@@ -2,19 +2,19 @@
 // What cards show under the title, in order. Edits the list it is given
 // (a signal) in place of its owner.
 //   <card-fields-tab .fields=${signal} .options=${…}>
-import { Component, computed, define, each, html, when } from '@/shared/reactive/index.js';
-import { btn, menuItem } from '@/shared/ui/index.js';
+import { Component, computed, define, each, html, when } from '@ostack/core/reactive/index.js';
+import { btn, menuItem } from '@ostack/ui/index.js';
 import { MAX_CARD_FIELDS, swap } from '@/domain/boards/settingsDraft.js';
 
 class CardFieldsTab extends Component {
   static props = {
-    fields: /** @type {import('@/shared/reactive/signals.js').Signal<string[]> | null} */ (null),
+    fields: /** @type {import('@ostack/core/reactive/signals.js').Signal<string[]> | null} */ (null),
     options: /** @type {{ key: string, name: string }[]} */ ([]),
   };
 
   setup() {
     this.classList.add('block', 'space-y-4');
-    const fields = /** @type {import('@/shared/reactive/signals.js').Signal<string[]>} */ (this.props.fields.peek());
+    const fields = /** @type {import('@ostack/core/reactive/signals.js').Signal<string[]>} */ (this.props.fields.peek());
     const { options } = this.props;
     const nameOf = (/** @type {string} */ key) => options().find((o) => o.key === key)?.name ?? 'Removed field';
     const remaining = computed(() => options().filter((o) => !fields().includes(o.key)));

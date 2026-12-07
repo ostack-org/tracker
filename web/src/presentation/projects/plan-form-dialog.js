@@ -1,9 +1,9 @@
 // @ts-check
 // Create a project or an initiative.
 //   <plan-form-dialog org="acme" kind="project" initiative="…" @close=${…}>
-import { Component, computed, define, html, when } from '@/shared/reactive/index.js';
-import { navigate } from '@/shared/router/index.js';
-import { autofocus, btn } from '@/shared/ui/index.js';
+import { Component, computed, define, html, when } from '@ostack/core/reactive/index.js';
+import { navigate } from '@ostack/core/router/index.js';
+import { autofocus, btn } from '@ostack/ui/index.js';
 import { useCreatePlan } from '@/application/projects/useCreatePlan.js';
 import './marks/appearance-picker.js';
 import './marks/plan-icon.js';

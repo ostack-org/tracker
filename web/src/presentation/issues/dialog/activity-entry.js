@@ -1,10 +1,10 @@
 // @ts-check
 // One entry of an item's activity: a comment, or a history entry.
-import { html } from '@/shared/reactive/index.js';
-import { agentKind } from '@/shared/domain/agents.js';
+import { html } from '@ostack/core/reactive/index.js';
+import { agentKind } from '@ostack/ui/lib/agents.js';
 import { ago, dateTime } from '@/shared/lib/format.js';
 import { changedFieldName } from '@/domain/issues/activity.js';
-import '@/shared/ui/index.js';
+import '@ostack/ui/index.js';
 
 /**
  * @param {import('@/domain/issues/activity.js').Activity} entry

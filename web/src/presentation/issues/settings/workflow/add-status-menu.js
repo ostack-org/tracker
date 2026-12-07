@@ -1,13 +1,13 @@
 // @ts-check
 // Puts a status of one category on the workflow: one that exists already,
 // or a new one under the typed name. Emits add (an id) or create (a name).
-import { Component, computed, define, each, html, signal, when } from '@/shared/reactive/index.js';
-import { autofocus, boldTone, menuItem, typed } from '@/shared/ui/index.js';
+import { Component, computed, define, each, html, signal, when } from '@ostack/core/reactive/index.js';
+import { autofocus, boldTone, menuItem, typed } from '@ostack/ui/index.js';
 
 class AddStatusMenu extends Component {
   static props = {
     label: '',
-    tone: /** @type {import('@/shared/ui/index.js').Tone} */ ('todo'),
+    tone: /** @type {import('@ostack/ui/index.js').Tone} */ ('todo'),
     /** Statuses of the category not on the workflow yet. @type {{ id: string, name: string }[]} */
     options: [],
     /** Every status name in the scope, to tell a new name from an existing one. @type {string[]} */

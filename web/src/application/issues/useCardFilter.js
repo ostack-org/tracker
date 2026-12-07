@@ -7,7 +7,7 @@ import {
   parentOptionsOf,
   typeOptionsOf,
 } from '@/domain/issues/cardFilter.js';
-import { computed, signal } from '@/shared/reactive/index.js';
+import { computed, signal } from '@ostack/core/reactive/index.js';
 
 /**
  * @typedef {import('@/domain/issues/types.js').Card} Card

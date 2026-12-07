@@ -2,9 +2,9 @@
 // The bar across the top: the sidebar toggle, the organization, search, the
 // settings and profile menus. Emits toggle-sidebar.
 //   <top-nav org="acme" .orgName=${…} .orgLogo=${…}>
-import { Component, define, html } from '@/shared/reactive/index.js';
+import { Component, define, html } from '@ostack/core/reactive/index.js';
 import '@/presentation/identity/index.js';
-import { btn } from '@/shared/ui/index.js';
+import { btn } from '@ostack/ui/index.js';
 import './global-search.js';
 import './profile-menu.js';
 import './settings-menu.js';

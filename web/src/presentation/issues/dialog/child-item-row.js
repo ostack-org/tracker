@@ -1,8 +1,8 @@
 // @ts-check
 // A child work item as a table row. Not an element: a <tr> can't live inside one.
-import { computed, html } from '@/shared/reactive/index.js';
+import { computed, html } from '@ostack/core/reactive/index.js';
 import { issueHref } from '@/shared/composables/issueLink.js';
-import '@/shared/ui/index.js';
+import '@ostack/ui/index.js';
 import '../marks/priority-icon.js';
 import '../marks/status-select.js';
 import '../marks/type-icon.js';

@@ -1,7 +1,7 @@
 // @ts-check
 // One board: its cards as filtered, and moving them between columns.
-import { computed, signal } from '@/shared/reactive/index.js';
-import { invalidate, mutation, setQueryData } from '@/shared/query/index.js';
+import { computed, signal } from '@ostack/core/reactive/index.js';
+import { invalidate, mutation, setQueryData } from '@ostack/core/query/index.js';
 import { useCardFilter, useIssueConfig } from '@/application/issues/index.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 import { atLeast } from '@/shared/domain/permission.js';

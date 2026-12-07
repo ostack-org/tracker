@@ -1,6 +1,6 @@
 // @ts-check
 // Editing one project or initiative in place.
-import { effect, signal } from '@/shared/reactive/index.js';
+import { effect, signal } from '@ostack/core/reactive/index.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 import { projectApi } from '@/infrastructure/api/projects/projectApi.js';
 import { refreshPlans } from './queries.js';

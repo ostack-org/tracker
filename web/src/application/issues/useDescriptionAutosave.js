@@ -2,9 +2,9 @@
 // The description saves itself: shortly after typing stops, and when you leave it.
 // One instance belongs to one item, and its text is only ever saved to that item,
 // so the component using it must be recreated when another item is shown.
-import { onCleanup, signal, watch } from '@/shared/reactive/index.js';
+import { onCleanup, signal, watch } from '@ostack/core/reactive/index.js';
 
-/** @typedef {import('@/shared/ui/feedback/ui-save-state.js').SaveState} SaveState */
+/** @typedef {import('@ostack/ui/feedback/ui-save-state.js').SaveState} SaveState */
 
 /** @param {import('./useWorkItem.js').WorkItemContext} work */
 export function useDescriptionAutosave(work) {

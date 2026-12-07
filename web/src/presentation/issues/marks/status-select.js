@@ -3,8 +3,8 @@
 // transitions out of it. As a button it is the large coloured control of the
 // item view; as a lozenge it fits table rows. Emits error and changed.
 //   <status-select org issue-key name category .color .version variant="button">
-import { Component, computed, define, each, html, when } from '@/shared/reactive/index.js';
-import { softTone, menuItem } from '@/shared/ui/index.js';
+import { Component, computed, define, each, html, when } from '@ostack/core/reactive/index.js';
+import { softTone, menuItem } from '@ostack/ui/index.js';
 import { statusTone } from '@/domain/issues/status.js';
 import { useTransitions } from '@/application/issues/useTransitions.js';
 import './status-pill.js';
@@ -16,7 +16,7 @@ export class StatusSelect extends Component {
     issueKey: '',
     name: '',
     category: '',
-    color: /** @type {import('@/shared/domain/palette.js').PaletteColor | null} */ (null),
+    color: /** @type {import('@ostack/ui/lib/palette.js').PaletteColor | null} */ (null),
     version: /** @type {number | undefined} */ (undefined),
     disabled: false,
     variant: /** @type {'button' | 'lozenge'} */ ('lozenge'),

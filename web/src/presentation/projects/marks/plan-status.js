@@ -3,8 +3,8 @@
 // details column, or a lozenge in lists. Toned like work item statuses.
 // Emits change with the new status.
 //   <plan-status status="planned" kind="project" variant="button" ?editable=${…}>
-import { Component, attrs, computed, define, html } from '@/shared/reactive/index.js';
-import { boldTone, menuItem } from '@/shared/ui/index.js';
+import { Component, attrs, computed, define, html } from '@ostack/core/reactive/index.js';
+import { boldTone, menuItem } from '@ostack/ui/index.js';
 import { initiativeStatuses, projectStatuses, statusLabel, statusTone } from '@/domain/projects/plan.js';
 
 class PlanStatus extends Component {

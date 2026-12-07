@@ -2,7 +2,7 @@
 // Edits one custom field value with the editor for its type. A new field type
 // needs an editor and an entry in `editors` here, and nothing else. Emits save.
 //   <field-editor .field=${f} .value=${v} org="acme" .editable=${true} variant="inline">
-import { Component, computed, define, effect } from '@/shared/reactive/index.js';
+import { Component, computed, define, effect } from '@ostack/core/reactive/index.js';
 import { isScale } from '@/domain/issues/fields.js';
 import './checkbox-field-editor.js';
 import './input-field-editor.js';

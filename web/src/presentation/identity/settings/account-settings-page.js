@@ -1,10 +1,10 @@
 // @ts-check
 // Your settings in this organization: API tokens for the command line and
 // agents, and how to connect Claude Code with one.
-import { Component, computed, define, html, signal, when } from '@/shared/reactive/index.js';
+import { Component, computed, define, html, signal, when } from '@ostack/core/reactive/index.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 import { useApiTokens, useSession } from '@/application/identity/index.js';
-import { askToConfirm, btn } from '@/shared/ui/index.js';
+import { askToConfirm, btn } from '@ostack/ui/index.js';
 import './claude-setup.js';
 import './create-token-dialog.js';
 import './token-table.js';

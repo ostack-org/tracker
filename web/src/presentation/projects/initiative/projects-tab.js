@@ -2,8 +2,8 @@
 // The initiative's projects: adding them, and the list or timeline of them.
 // Emits create and view ('list' or 'timeline').
 //   <projects-tab org="acme" .initiative=${n} .editor=${e} ?can-write=${…} view="timeline">
-import { Component, computed, define, each, html, when } from '@/shared/reactive/index.js';
-import { btn, menuItem } from '@/shared/ui/index.js';
+import { Component, computed, define, each, html, when } from '@ostack/core/reactive/index.js';
+import { btn, menuItem } from '@ostack/ui/index.js';
 import { useProjects } from '@/application/projects/queries.js';
 import { toggled } from '@/domain/projects/plan.js';
 import '../list/project-table.js';

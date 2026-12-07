@@ -1,7 +1,7 @@
 // @ts-check
 // In a space: whether a row is the space's own or comes from the template.
 //   <scope-badge .own=${row.space_specific}>
-import { Component, define, html, when } from '@/shared/reactive/index.js';
+import { Component, define, html, when } from '@ostack/core/reactive/index.js';
 import { useSettings } from './context.js';
 
 class ScopeBadge extends Component {

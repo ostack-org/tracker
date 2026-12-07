@@ -1,7 +1,7 @@
 // @ts-check
 // The organization's settings: its own (general, members) and the templates
 // every space's work starts from.
-import { Component, define, html } from '@/shared/reactive/index.js';
+import { Component, define, html } from '@ostack/core/reactive/index.js';
 import '@/presentation/identity/index.js';
 import '@/presentation/issues/index.js';
 

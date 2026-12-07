@@ -1,7 +1,7 @@
 // @ts-check
 // Changing a project bar's dates, shown at once while the save is in flight.
-import { signal } from '@/shared/reactive/index.js';
-import { invalidate } from '@/shared/query/index.js';
+import { signal } from '@ostack/core/reactive/index.js';
+import { invalidate } from '@ostack/core/query/index.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 import { formatDay } from '@/domain/projects/calendar.js';
 import { projectApi } from '@/infrastructure/api/projects/projectApi.js';

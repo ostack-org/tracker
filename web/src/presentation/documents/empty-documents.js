@@ -1,7 +1,7 @@
 // @ts-check
 // A space with no documents yet. Emits new-doc and new-group.
-import { Component, define, html, when } from '@/shared/reactive/index.js';
-import { btn } from '@/shared/ui/index.js';
+import { Component, define, html, when } from '@ostack/core/reactive/index.js';
+import { btn } from '@ostack/ui/index.js';
 
 class EmptyDocuments extends Component {
   static props = { canEdit: false };

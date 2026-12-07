@@ -1,7 +1,7 @@
 // @ts-check
 // Health as a lozenge: on track, at risk, off track.
 //   <health-badge .health=${'on_track'} empty="–">
-import { Component, computed, define, html, when } from '@/shared/reactive/index.js';
+import { Component, computed, define, html, when } from '@ostack/core/reactive/index.js';
 import { healthOf } from '@/domain/projects/plan.js';
 
 class HealthBadge extends Component {

@@ -1,11 +1,11 @@
 // @ts-check
-import { computed, read } from '@/shared/reactive/index.js';
+import { computed, read } from '@ostack/core/reactive/index.js';
 import { canContribute, isOrgAdmin } from '@/domain/identity/roles.js';
 import { useSession } from './session.js';
 
 /**
  * What the signed-in user may do in an organization.
- * @param {import('@/shared/reactive/signals.js').MaybeGetter<string>} org
+ * @param {import('@ostack/core/reactive/signals.js').MaybeGetter<string>} org
  */
 export function useOrgRole(org) {
   const session = useSession();

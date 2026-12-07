@@ -1,6 +1,6 @@
 // @ts-check
-import { Component, computed, define, each, html, when } from '@/shared/reactive/index.js';
-import { menuItem } from '@/shared/ui/index.js';
+import { Component, computed, define, each, html, when } from '@ostack/core/reactive/index.js';
+import { menuItem } from '@ostack/ui/index.js';
 import { useSearch } from '@/application/issues/queries.js';
 import { canBeParented, isParentLevel } from '@/domain/issues/hierarchy.js';
 import '../../marks/parent-chip.js';
