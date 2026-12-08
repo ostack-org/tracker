@@ -484,17 +484,20 @@ func (q *Queries) LeaveOpenSprints(ctx context.Context, issueID uuid.UUID) error
 }
 
 const listBoards = `-- name: ListBoards :many
-SELECT b.id, b.name, b.type, s.key AS space_key
+SELECT b.id, b.name, b.type, s.key AS space_key, sp.id AS sprint_id, sp.name AS sprint_name
 FROM boards b JOIN spaces s ON s.id = b.space_id
+LEFT JOIN sprints sp ON sp.origin_board_id = b.id AND sp.state = 'active'
 WHERE s.archived_at IS NULL AND ($1::uuid IS NULL OR b.space_id = $1)
 ORDER BY s.key, b.name
 `
 
 type ListBoardsRow struct {
-	ID       uuid.UUID `json:"id"`
-	Name     string    `json:"name"`
-	Type     string    `json:"type"`
-	SpaceKey string    `json:"space_key"`
+	ID         uuid.UUID  `json:"id"`
+	Name       string     `json:"name"`
+	Type       string     `json:"type"`
+	SpaceKey   string     `json:"space_key"`
+	SprintID   *uuid.UUID `json:"sprint_id"`
+	SprintName *string    `json:"sprint_name"`
 }
 
 func (q *Queries) ListBoards(ctx context.Context, spaceID *uuid.UUID) ([]ListBoardsRow, error) {
@@ -511,6 +514,8 @@ func (q *Queries) ListBoards(ctx context.Context, spaceID *uuid.UUID) ([]ListBoa
 			&i.Name,
 			&i.Type,
 			&i.SpaceKey,
+			&i.SprintID,
+			&i.SprintName,
 		); err != nil {
 			return nil, err
 		}

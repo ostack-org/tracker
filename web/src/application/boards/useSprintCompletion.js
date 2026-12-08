@@ -15,6 +15,7 @@ export function useSprintCompletion(org, board, sprint) {
       completing.set(false);
       invalidate(['cards']);
       invalidate(['backlog']);
+      invalidate(['boards']); // the sidebar's sprint shortcuts
     },
   });
   return { completing, moveTo, future, complete };

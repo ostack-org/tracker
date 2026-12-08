@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { sprintDays, sprintPeriod, toDay } from './sprint.js';
+import { runningSprintBoards, sprintDays, sprintPeriod, toDay } from './sprint.js';
 
 const now = new Date(2026, 11, 7, 15, 30);
 const at = (y, m, d) => new Date(y, m - 1, d).toISOString();
@@ -33,4 +33,13 @@ test('a period starts and ends at local midnight and must move forward', () => {
   assert.deepEqual(sprintPeriod('2026-12-07', '2026-12-21'), { start_at: at(2026, 12, 7), end_at: at(2026, 12, 21) });
   assert.throws(() => sprintPeriod('2026-12-07', '2026-12-07'), /after the start/);
   assert.throws(() => sprintPeriod('', '2026-12-07'), /Pick a start/);
+});
+
+test('a space offers sprint shortcuts for its boards with a sprint running', () => {
+  const boards = [
+    { id: 'a', space: 'PAY', active_sprint: { id: 's1', name: 'PAY Sprint 1' } },
+    { id: 'b', space: 'PAY', active_sprint: null },
+    { id: 'c', space: 'WEB', active_sprint: { id: 's2', name: 'WEB Sprint 4' } },
+  ];
+  assert.deepEqual(runningSprintBoards(boards, 'PAY').map((b) => b.id), ['a']);
 });

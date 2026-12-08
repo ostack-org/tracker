@@ -1,10 +1,13 @@
 // @ts-check
 // The foldable list of the spaces you belong to (and the one open), each with
-// its views. Emits new-space.
+// its views, and the active sprint and backlog of any board with a sprint
+// running. Emits new-space.
 //   <side-nav-spaces org="acme">
 import { Component, computed, define, each, html, signal, when } from '@ostack/core/reactive/index.js';
 import { useRoute } from '@ostack/core/router/index.js';
 import { useSpaces } from '@/application/spaces/index.js';
+import { useBoards } from '@/application/boards/index.js';
+import { runningSprintBoards } from '@/domain/boards/index.js';
 import '@/presentation/spaces/index.js';
 import { btn } from '@ostack/ui/index.js';
 import { sideNavLink } from './side-nav-link.js';
@@ -19,6 +22,7 @@ class SideNavSpaces extends Component {
     const org = this.props.org;
     const route = useRoute();
     const spaces = useSpaces(org);
+    const boards = useBoards(org);
     const open = signal(true);
     const expanded = signal(/** @type {Record<string, boolean>} */ ({}));
     const current = () => route()?.params.space;
@@ -29,6 +33,24 @@ class SideNavSpaces extends Component {
     const small = btn({ variant: 'subtle', size: 'sm', icon: true });
     const chevron = (/** @type {boolean} */ on) =>
       html`<ui-icon name=${on ? 'chevron-down' : 'chevron-right'} size="16"></ui-icon>`;
+
+    /** @param {string} key @param {string} base */
+    const sprintLinks = (key, base) => {
+      const running = computed(() => runningSprintBoards(boards.data() ?? [], key));
+      // With more than one board running a sprint, each link names its board.
+      const of = (/** @type {string} */ name) => () => (running().length > 1 ? ` · ${name}` : '');
+      return each(
+        running,
+        (b) => b.id,
+        (b) => html`${sideNavLink(
+          { to: `${base}/boards/${b.id}`, exact: true, class: 'py-1' },
+          html`<ui-icon name="square-kanban" size="16"></ui-icon><span class="truncate">Active sprint${of(b.name)}</span>`,
+        )}${sideNavLink(
+          { to: `${base}/boards/${b.id}/backlog`, exact: true, class: 'py-1' },
+          html`<ui-icon name="list-todo" size="16"></ui-icon><span class="truncate">Backlog${of(b.name)}</span>`,
+        )}`,
+      );
+    };
 
     /** @param {Space} s */
     const space = (s) => {
@@ -55,6 +77,7 @@ class SideNavSpaces extends Component {
               { to: `${base}/list`, class: 'py-1' },
               html`<ui-icon name="list" size="16"></ui-icon><span>List</span>`,
             )}
+            ${sprintLinks(s.key, base)}
             ${s.documents_tab
               ? sideNavLink(
                   { to: `${base}/docs`, class: 'py-1' },

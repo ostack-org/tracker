@@ -20,8 +20,9 @@ LEFT JOIN saved_filters f ON f.id = b.filter_id
 WHERE b.id = $1;
 
 -- name: ListBoards :many
-SELECT b.id, b.name, b.type, s.key AS space_key
+SELECT b.id, b.name, b.type, s.key AS space_key, sp.id AS sprint_id, sp.name AS sprint_name
 FROM boards b JOIN spaces s ON s.id = b.space_id
+LEFT JOIN sprints sp ON sp.origin_board_id = b.id AND sp.state = 'active'
 WHERE s.archived_at IS NULL AND (sqlc.narg(space_id)::uuid IS NULL OR b.space_id = sqlc.narg(space_id))
 ORDER BY s.key, b.name;
 

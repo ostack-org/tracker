@@ -62,3 +62,11 @@ export function sprintPeriod(start, end) {
     end_at: new Date(`${end}T00:00`).toISOString(),
   };
 }
+
+/**
+ * A space's boards with a sprint running, the ones whose active sprint and
+ * backlog are worth a shortcut.
+ * @param {import('./types.js').BoardSummary[]} boards
+ * @param {string} space
+ */
+export const runningSprintBoards = (boards, space) => boards.filter((b) => b.space === space && b.active_sprint);

@@ -112,6 +112,19 @@ func TestBoards(t *testing.T) {
 	c.do(409, "POST", sprint+"/complete", bob, nil)
 	c.do(200, "POST", sprint+"/start", bob, nil)
 	c.do(409, "POST", base+"/sprints/"+s2["id"].(string)+"/start", bob, nil) // one active sprint per board
+	activeSprint := func() any {
+		t.Helper()
+		for _, b := range c.do(200, "GET", base+"/boards?space=PAY", bob, nil)["boards"].([]any) {
+			if b.(obj)["id"] == sb["id"] {
+				return b.(obj)["active_sprint"]
+			}
+		}
+		t.Fatal("scrum board not listed")
+		return nil
+	}
+	if got, ok := activeSprint().(obj); !ok || got["id"] != s1["id"] || got["name"] != "PAY Sprint 1" {
+		t.Fatalf("listed active sprint: %v", got)
+	}
 	active := c.do(200, "GET", sboard+"/cards", bob, nil)
 	if active["sprint"].(obj)["id"] != s1["id"] || len(active["cards"].([]any)) != 2 {
 		t.Fatalf("active sprint: %v", active)
@@ -120,6 +133,9 @@ func TestBoards(t *testing.T) {
 	res := c.do(200, "POST", sprint+"/complete", bob, obj{"move_to": s2["id"]})
 	if res["completed"].(float64) != 1 || res["incomplete"].(float64) != 1 {
 		t.Fatalf("complete: %v", res)
+	}
+	if got := activeSprint(); got != nil {
+		t.Fatalf("no active sprint after completing: %v", got)
 	}
 	if got := cardKeys(sboard+"/cards?sprint="+s2["id"].(string), bob); len(got) != 1 || got[0] != p2 {
 		t.Fatalf("carried over: %v", got)

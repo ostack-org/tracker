@@ -38,7 +38,11 @@ func (r repository) List(ctx context.Context, space *uuid.UUID) ([]domain.Summar
 	rows, err := r.q.ListBoards(ctx, space)
 	var out []domain.Summary
 	for _, b := range rows {
-		out = append(out, domain.Summary{ID: b.ID, Name: b.Name, Type: b.Type, Space: b.SpaceKey})
+		sum := domain.Summary{ID: b.ID, Name: b.Name, Type: b.Type, Space: b.SpaceKey}
+		if b.SprintID != nil && b.SprintName != nil {
+			sum.ActiveSprint = &domain.SprintRef{ID: *b.SprintID, Name: *b.SprintName}
+		}
+		out = append(out, sum)
 	}
 	return out, err
 }

@@ -1,7 +1,7 @@
 // @ts-check
 // Creating a sprint, starting one, or editing its name, goal and dates.
 import { signal } from '@ostack/core/reactive/index.js';
-import { mutation } from '@ostack/core/query/index.js';
+import { invalidate, mutation } from '@ostack/core/query/index.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 import { sprintDays, sprintPeriod } from '@/domain/boards/sprint.js';
 import { boardApi } from '@/infrastructure/api/boards/boardApi.js';
@@ -52,7 +52,10 @@ export function useSprintForm(org, board, planned, on) {
       const started = mode.peek() === 'start';
       mode.set(null);
       on.saved();
-      if (started) on.started();
+      if (started) {
+        invalidate(['boards']); // the sidebar's sprint shortcuts
+        on.started();
+      }
     },
     onError: (e) => on.error(errorMessage(e)),
   });

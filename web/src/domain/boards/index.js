@@ -1,3 +1,3 @@
 // @ts-check
 // The domain language of boards.
-export {};
+export { runningSprintBoards } from './sprint.js';

@@ -11,7 +11,7 @@
  * @property {number | null} wip_min
  * @property {number | null} wip_max
  *
- * @typedef {{ id: string, name: string, type: BoardType, space: string }} BoardSummary
+ * @typedef {{ id: string, name: string, type: BoardType, space: string, active_sprint: { id: string, name: string } | null }} BoardSummary
  * @typedef {{ card_fields: string[] }} BoardSettings
  * @typedef {BoardSummary & {
  *   request: string | null,

@@ -102,10 +102,17 @@ func (s Settings) Chosen() (Settings, error) {
 }
 
 type Summary struct {
-	ID    uuid.UUID `json:"id"`
-	Name  string    `json:"name"`
-	Type  string    `json:"type"`
-	Space string    `json:"space"`
+	ID           uuid.UUID  `json:"id"`
+	Name         string     `json:"name"`
+	Type         string     `json:"type"`
+	Space        string     `json:"space"`
+	ActiveSprint *SprintRef `json:"active_sprint"` // the sprint running on a scrum board, if any
+}
+
+// SprintRef names a sprint without its details.
+type SprintRef struct {
+	ID   uuid.UUID `json:"id"`
+	Name string    `json:"name"`
 }
 
 type NewBoard struct {
