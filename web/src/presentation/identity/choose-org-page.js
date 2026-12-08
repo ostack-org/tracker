@@ -22,10 +22,14 @@ class ChooseOrgPage extends Component {
       .load()
       .then(() => {
         const orgs = session.orgs.peek();
+        // Stays on "Loading…" while it moves on, rather than flashing the list.
         if (orgs.length === 1) navigate(`/${orgs[0].subdomain}`, { replace: true });
+        else loading.set(false);
       })
-      .catch((e) => error.set(errorMessage(e)))
-      .finally(() => loading.set(false));
+      .catch((e) => {
+        error.set(errorMessage(e));
+        loading.set(false);
+      });
 
     /** @param {SubmitEvent} e */
     async function create(e) {

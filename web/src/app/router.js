@@ -1,6 +1,6 @@
 // @ts-check
 // The app's pages, put together from each context's routes.
-import { isSetupNeeded, isSignedIn } from '@/application/identity/index.js';
+import { isSetupNeeded, isSignedIn, useSession } from '@/application/identity/index.js';
 import { identityOrgRoutes, identityRoutes } from '@/presentation/identity/routes.js';
 import { issueRoutes, spaceIssueRoutes } from '@/presentation/issues/routes.js';
 import { projectRoutes } from '@/presentation/projects/routes.js';
@@ -57,6 +57,12 @@ export async function guard(to) {
   if (!to.meta.public && !isSignedIn()) {
     if (to.path === '/') return '/login';
     return `/login?next=${encodeURIComponent(to.fullPath)}`;
+  }
+  // Someone in just one organization goes straight there, without the chooser
+  // showing first.
+  if (to.path === '/') {
+    const orgs = (await useSession().load().catch(() => null))?.organizations ?? [];
+    if (orgs.length === 1) return `/${orgs[0].subdomain}`;
   }
   return landOnSpacesUntilMember(to);
 }
