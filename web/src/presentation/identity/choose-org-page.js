@@ -1,10 +1,11 @@
 // @ts-check
 // The organizations you belong to, and making a new one. With just one, it
 // goes straight there.
-import { Component, define, each, html, signal, when } from '@ostack/core/reactive/index.js';
+import { Component, computed, define, each, html, signal, when } from '@ostack/core/reactive/index.js';
 import { navigate } from '@ostack/core/router/index.js';
 import { errorMessage } from '@/shared/domain/errors.js';
 import { useSession } from '@/application/identity/session.js';
+import { subdomainFor, subdomainPattern } from '@/domain/identity/setup.js';
 import { btn, typed } from '@ostack/ui/index.js';
 
 class ChooseOrgPage extends Component {
@@ -12,8 +13,10 @@ class ChooseOrgPage extends Component {
     const session = useSession();
     const loading = signal(true);
     const error = signal('');
-    const subdomain = signal('');
     const name = signal('');
+    // The address follows the name until the person types their own.
+    const typedSubdomain = signal(/** @type {string | null} */ (null));
+    const subdomain = computed(() => typedSubdomain() ?? (name().trim() ? subdomainFor(name()) : ''));
 
     session
       .load()
@@ -65,14 +68,17 @@ class ChooseOrgPage extends Component {
               <ui-field label="Name"
                 ><input class="input" required placeholder="Acme" .value=${name} @input=${typed(name)}
               /></ui-field>
-              <ui-field label="Subdomain"
+              <ui-field label="Address"
                 ><input
                   class="input"
                   required
-                  pattern="[a-z0-9]([a-z0-9\\-]{0,61}[a-z0-9])?"
+                  pattern=${subdomainPattern}
                   placeholder="acme"
+                  autocapitalize="none"
+                  spellcheck="false"
                   .value=${subdomain}
-                  @input=${typed(subdomain)}
+                  @input=${(/** @type {Event} */ e) =>
+                    typedSubdomain.set(/** @type {HTMLInputElement} */ (e.target).value.toLowerCase())}
               /></ui-field>
               ${when(error, () => html`<p class="error-text" role="alert">${error}</p>`)}
               <button type="submit" class=${btn({ variant: 'primary' })}>Create</button>

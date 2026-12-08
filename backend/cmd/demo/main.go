@@ -67,10 +67,11 @@ func (s *seeder) person(handle string) person {
 	return person{}
 }
 
-// setUp claims a fresh install for the owner. On an install seeded before it
-// reports that and returns false; any other install is left alone.
+// setUp claims a fresh install for the owner, or signs the owner up on one
+// with open sign-up. On an install seeded before it reports that and returns
+// false; any other install is left alone.
 func (s *seeder) setUp() bool {
-	var status struct{ Needed bool }
+	var status struct{ Needed, Signup bool }
 	as{c: s.c}.do("GET", "/v1/setup", nil, &status)
 	o := s.person(owner)
 	if !status.Needed {
@@ -79,6 +80,8 @@ func (s *seeder) setUp() bool {
 			fmt.Println("To seed it again, run `make reset` and then `make demo`.")
 			return false
 		}
+	}
+	if !status.Needed && !status.Signup {
 		fail("this install is already set up, and not by the demo. Run `make reset` to start over (it deletes all data), then `make demo`")
 	}
 	var out struct {
@@ -87,7 +90,11 @@ func (s *seeder) setUp() bool {
 		}
 		Organization string
 	}
-	as{c: s.c}.do("POST", "/v1/setup", obj{"email": o.email, "password": password, "display_name": o.name, "organization": orgName}, &out)
+	start := "/v1/setup"
+	if status.Signup {
+		start = "/v1/signup"
+	}
+	as{c: s.c}.do("POST", start, obj{"email": o.email, "password": password, "display_name": o.name, "organization": orgName}, &out)
 	s.c.org = out.Organization
 	s.people[owner] = as{c: s.c, token: out.Tokens.AccessToken}
 	s.ids[owner] = s.me(s.by(owner))

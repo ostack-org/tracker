@@ -59,6 +59,17 @@ async function setUp(input) {
   await reload();
   return r.organization;
 }
+/**
+ * Signs up with an organization of one's own, where sign-up is open, and
+ * signs in as its owner; returns the organization's subdomain.
+ * @param {import('@/domain/identity/setup.js').SetupInput} input
+ */
+async function signUp(input) {
+  const r = await setupApi.signUp(input);
+  setTokens(r.tokens);
+  await reload();
+  return r.organization;
+}
 /** Joins the organization of an invite link; returns its subdomain. @param {string} token */
 async function joinWithLink(token) {
   const r = await setupApi.join(token);
@@ -86,6 +97,6 @@ const person = computed(() => {
   return m ? { id: m.user.id, display_name: m.user.display_name } : null;
 });
 
-const session = { me, person, authed, orgs, load, reload, login, register, setUp, joinWithLink, logout, createOrg };
+const session = { me, person, authed, orgs, load, reload, login, register, setUp, signUp, joinWithLink, logout, createOrg };
 
 export const useSession = () => session;

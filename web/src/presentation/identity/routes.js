@@ -7,6 +7,7 @@
 export const identityRoutes = [
   { path: '/login', tag: 'login-page', load: () => import('./login-page.js'), meta: { public: true } },
   { path: '/setup', tag: 'setup-page', load: () => import('./setup-page.js'), meta: { public: true } },
+  { path: '/start', tag: 'setup-page', load: () => import('./setup-page.js'), meta: { public: true } },
   { path: '/join/:token', tag: 'join-page', load: () => import('./join-page.js'), meta: { public: true } },
   { path: '/', tag: 'choose-org-page', load: () => import('./choose-org-page.js') },
 ];

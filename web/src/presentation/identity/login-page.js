@@ -1,9 +1,11 @@
 // @ts-check
-// Logging in, or creating an account where registration is open.
+// Logging in, or creating an account. Where sign-up is open, that is getting
+// started (/start) with an organization of one's own; otherwise an account
+// joins through an invite.
 import { Component, define, html, signal, when } from '@ostack/core/reactive/index.js';
 import { navigate, useRoute } from '@ostack/core/router/index.js';
 import { ApiError, errorMessage } from '@/shared/domain/errors.js';
-import { useSession } from '@/application/identity/session.js';
+import { isSignupOpen, useSession } from '@/application/identity/index.js';
 import { autofocus, btn, typed } from '@ostack/ui/index.js';
 
 const pitch = {
@@ -27,6 +29,8 @@ class LoginPage extends Component {
     const error = signal('');
     const busy = signal(false);
     const login = () => mode() === 'login';
+    const signupOpen = signal(false);
+    isSignupOpen().then((open) => signupOpen.set(open));
 
     /** @param {unknown} e */
     const reason = (e) =>
@@ -91,9 +95,12 @@ class LoginPage extends Component {
           </button>
         </div>
         <div class="mt-6 border-t border-border pt-4 text-sm">
-          <button type="button" class="link" @click=${() => mode.set(login() ? 'register' : 'login')}>
-            ${() => (login() ? 'Create an account' : 'Already have an account? Log in')}
-          </button>
+          ${() =>
+            signupOpen()
+              ? html`New here? <a href="/start" class="link">Get started</a>`
+              : html`<button type="button" class="link" @click=${() => mode.set(login() ? 'register' : 'login')}>
+                  ${() => (login() ? 'Create an account' : 'Already have an account? Log in')}
+                </button>`}
         </div>
       </form>
     </ui-onboarding>`;

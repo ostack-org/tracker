@@ -27,6 +27,7 @@ type Users interface {
 // Organizations stores organizations, their members, invites and agents.
 type Organizations interface {
 	CreateOrganization(ctx context.Context, subdomain, name string) (uuid.UUID, error)
+	SubdomainTaken(ctx context.Context, subdomain string) (bool, error)
 	// RenameOrganization returns apperr.ErrNotFound when there is no such organization.
 	RenameOrganization(ctx context.Context, org uuid.UUID, name string) error
 	Organizations(ctx context.Context, user uuid.UUID) ([]Organization, error)

@@ -20,7 +20,12 @@ Open the web app. A new install opens on its welcome screen, which takes three s
 2. Name the organization and optionally upload its logo.
 3. Make an invite link and share it with your team.
 
-Whoever reaches the welcome screen first claims the install, so finish setup before you expose it beyond localhost. Nobody needs email to join: an invite link lets anyone who opens it within 24 hours sign up as a member, and making a new link ends the old one. Admins make links under Organization settings → Members, where they can also revoke them. Leave `ALLOW_REGISTRATION=false` so that people can sign up only through an invite.
+Whoever reaches the welcome screen first claims the install, so finish setup before you expose it beyond localhost. Nobody needs email to join: an invite link lets anyone who opens it within 24 hours sign up as a member, and making a new link ends the old one. Admins make links under Organization settings → Members, where they can also revoke them.
+
+`ALLOW_REGISTRATION` picks between the two ways to run it:
+
+- `false` (a self-hosted install for one organization): the welcome screen above runs once, and people join only through an invite.
+- `true` (a hosted service for many organizations): there is no one-time setup. The front page is **Get started**, the same three steps at `/start`, and anyone can take them to get an account and an organization of their own, at an address they pick. Signed-in people can make more organizations from the organization chooser. There is no email check, so only the sign-in rate limit stands in the way of throwaway accounts.
 
 `make up` keeps the database and uploaded files between runs and applies new migrations. To start over from the welcome screen, run `make reset`: it asks for confirmation, deletes the containers and their volumes (all data), and starts a fresh install.
 

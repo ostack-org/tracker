@@ -1,9 +1,14 @@
 // @ts-check
-// First-run setup of a self-hosted install, invite links and logos.
+// Starting out (first-run setup of a self-hosted install, or signing up on one
+// with open sign-up), invite links and logos.
 
 /**
- * What the person installing gives: their account and the organization.
- * @typedef {{ email: string, password: string, display_name: string, organization: string }} SetupInput
+ * What someone starting out gives: their account and the organization, at
+ * the address (subdomain) they picked or, without one, one derived from its name.
+ * @typedef {{ email: string, password: string, display_name: string, organization: string, subdomain?: string }} SetupInput
+ *
+ * Whether the install waits for its one-time setup, and whether anyone may sign up.
+ * @typedef {{ needed: boolean, signup: boolean }} SetupStatus
  *
  * An organization's live invite link as its admins see it.
  * @typedef {{ role: string, created_at: string, expires_at: string, created_by_id: string, created_by_name: string }} InviteLink
@@ -13,7 +18,7 @@
  */
 
 export const setupSteps = /** @type {const} */ ([
-  { key: 'admin', label: 'Your account' },
+  { key: 'account', label: 'Your account' },
   { key: 'org', label: 'Organization' },
   { key: 'invite', label: 'Invite your team' },
 ]);
@@ -33,6 +38,9 @@ export function subdomainFor(name) {
     .replace(/-+$/, '');
   return s || 'org';
 }
+
+/** The pattern an organization's address must match, as the server checks it. */
+export const subdomainPattern = '[a-z0-9]([a-z0-9\\-]{0,61}[a-z0-9])?';
 
 /** The page a link's holder opens to join. @param {string} origin @param {string} token */
 export const inviteUrl = (origin, token) => `${origin}/join/${token}`;

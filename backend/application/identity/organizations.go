@@ -47,7 +47,7 @@ func (s *Service) CreateOrganization(ctx context.Context, p identity.Principal, 
 		return err
 	}
 	return s.store.Atomic(ctx, func(repo identity.Repository) error {
-		id, err := repo.CreateOrganization(ctx, subdomain, name)
+		id, err := createOrganization(ctx, repo, subdomain, name)
 		if err != nil {
 			return err
 		}

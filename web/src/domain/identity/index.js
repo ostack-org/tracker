@@ -1,7 +1,7 @@
 // @ts-check
 // The domain language of identity.
 export { agentScopes, isExpired, tokenLifetimes, tokenProblem, tokenScopes } from './apiTokens.js';
-export { inviteUrl, logoProblem, logoUrl, maxLogoBytes, setupSteps, subdomainFor } from './setup.js';
+export { inviteUrl, logoProblem, logoUrl, maxLogoBytes, setupSteps, subdomainFor, subdomainPattern } from './setup.js';
 export { canContribute, isOrgAdmin } from './roles.js';
 export { searchMembers } from './members.js';
 

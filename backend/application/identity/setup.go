@@ -3,6 +3,7 @@ package identity
 import (
 	"context"
 	"errors"
+	"strings"
 	"time"
 
 	identity "app/domain/identity"
@@ -11,27 +12,67 @@ import (
 )
 
 // SetupNeeded reports whether the install still waits for its first-run
-// setup, which is so until it has an organization.
+// setup, which is so until it has an organization. An install with open
+// sign-up never does: nobody claims it, everyone signs up.
 func (s *Service) SetupNeeded(ctx context.Context) (bool, error) {
+	if s.open {
+		return false, nil
+	}
 	has, err := s.store.HasOrganization(ctx)
 	return !has, err
 }
 
-// Setup is what the person installing gives: their account and the organization.
+// SignupOpen reports whether anyone may sign up and make an organization.
+func (s *Service) SignupOpen() bool { return s.open }
+
+// Setup is what someone starting out gives: their account and the
+// organization. Without a subdomain, one is derived from the name.
 type Setup struct {
 	Email, Password, DisplayName string
-	Organization                 string
+	Organization, Subdomain      string
 }
 
 // SetUp creates the first user, the organization they own and their session,
 // and returns the session's tokens with the organization's subdomain. Once
-// an organization exists it is refused, so setup runs only once.
+// an organization exists it is refused, so setup runs only once. An install
+// with open sign-up has no setup: people sign up instead.
 func (s *Service) SetUp(ctx context.Context, in Setup) (identity.Tokens, string, error) {
+	if s.open {
+		return identity.Tokens{}, "", apperr.ErrForbidden
+	}
+	return s.startOrganization(ctx, in, func(repo identity.Repository) error {
+		if err := repo.LockSetup(ctx); err != nil {
+			return err
+		}
+		if done, err := repo.HasOrganization(ctx); err != nil {
+			return err
+		} else if done {
+			return apperr.ConflictError("this install is already set up")
+		}
+		return nil
+	})
+}
+
+// SignUp creates an account with an organization it owns and a session, as
+// SetUp does, on an install with open sign-up; any number of people may.
+func (s *Service) SignUp(ctx context.Context, in Setup) (identity.Tokens, string, error) {
+	if !s.open {
+		return identity.Tokens{}, "", apperr.ErrForbidden
+	}
+	return s.startOrganization(ctx, in, func(identity.Repository) error { return nil })
+}
+
+// startOrganization creates the user, the organization they own and their
+// session, after check passes in the same transaction.
+func (s *Service) startOrganization(ctx context.Context, in Setup, check func(identity.Repository) error) (identity.Tokens, string, error) {
 	email, name, err := identity.CleanRegistration(in.Email, in.Password, in.DisplayName)
 	if err != nil {
 		return identity.Tokens{}, "", err
 	}
-	subdomain := identity.SubdomainFor(in.Organization)
+	subdomain := strings.TrimSpace(in.Subdomain)
+	if subdomain == "" {
+		subdomain = identity.SubdomainFor(in.Organization)
+	}
 	org, err := identity.CleanOrganization(subdomain, in.Organization)
 	if err != nil {
 		return identity.Tokens{}, "", err
@@ -42,18 +83,16 @@ func (s *Service) SetUp(ctx context.Context, in Setup) (identity.Tokens, string,
 	}
 	var user uuid.UUID
 	err = s.store.Atomic(ctx, func(repo identity.Repository) error {
-		if err := repo.LockSetup(ctx); err != nil {
+		if err := check(repo); err != nil {
 			return err
 		}
-		if done, err := repo.HasOrganization(ctx); err != nil {
-			return err
-		} else if done {
-			return apperr.ConflictError("this install is already set up")
-		}
-		if user, err = repo.CreateUser(ctx, identity.NewUser{Kind: "human", Email: &email, DisplayName: name, PasswordHash: &hash}); err != nil {
+		user, err = repo.CreateUser(ctx, identity.NewUser{Kind: "human", Email: &email, DisplayName: name, PasswordHash: &hash})
+		if errors.Is(err, apperr.ErrConflict) {
+			return apperr.ConflictError("an account with this email already exists; log in instead")
+		} else if err != nil {
 			return err
 		}
-		id, err := repo.CreateOrganization(ctx, subdomain, org)
+		id, err := createOrganization(ctx, repo, subdomain, org)
 		if err != nil {
 			return err
 		}
@@ -64,6 +103,20 @@ func (s *Service) SetUp(ctx context.Context, in Setup) (identity.Tokens, string,
 	}
 	t, err := s.startSession(ctx, user)
 	return t, subdomain, err
+}
+
+// createOrganization names a taken subdomain, so the caller can pick another.
+// The organization's unique subdomain is what refuses it; a taken email is a
+// conflict too, and is left as it is.
+func createOrganization(ctx context.Context, repo identity.Repository, subdomain, name string) (uuid.UUID, error) {
+	taken, err := repo.SubdomainTaken(ctx, subdomain)
+	if err != nil {
+		return uuid.Nil, err
+	}
+	if taken {
+		return uuid.Nil, apperr.ConflictError("the address /" + subdomain + " is taken")
+	}
+	return repo.CreateOrganization(ctx, subdomain, name)
 }
 
 // CreateInviteLink makes the organization's invite link, revoking the one

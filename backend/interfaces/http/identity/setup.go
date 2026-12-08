@@ -1,6 +1,7 @@
 package identity
 
 import (
+	"context"
 	"errors"
 	"io"
 	"net/http"
@@ -13,7 +14,8 @@ import (
 // setupRoutes registers first-run setup, invite links and logos.
 func (h *Guard) setupRoutes(mux *http.ServeMux) {
 	mux.Handle("GET /v1/setup", httpx.Func(h.setupStatus))
-	mux.Handle("POST /v1/setup", h.limited(h.setUp))
+	mux.Handle("POST /v1/setup", h.limited(h.start(h.svc.SetUp)))
+	mux.Handle("POST /v1/signup", h.limited(h.start(h.svc.SignUp)))
 	mux.Handle("GET /v1/invite-links/{token}", h.limited(h.openInviteLink))
 	mux.Handle("POST /v1/invite-links/{token}/join", h.session(h.joinWithLink))
 	mux.Handle("GET /v1/logos/{sha}", httpx.Func(h.logo))
@@ -32,24 +34,29 @@ func (h *Guard) setupStatus(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	return httpx.Write(w, http.StatusOK, map[string]bool{"needed": needed})
+	return httpx.Write(w, http.StatusOK, map[string]bool{"needed": needed, "signup": h.svc.SignupOpen()})
 }
 
-func (h *Guard) setUp(w http.ResponseWriter, r *http.Request) error {
-	var in struct {
-		Email        string `json:"email"`
-		Password     string `json:"password"`
-		DisplayName  string `json:"display_name"`
-		Organization string `json:"organization"`
+// start serves first-run setup and sign-up, which take the same account and
+// organization and answer with the session and the organization's subdomain.
+func (h *Guard) start(use func(context.Context, application.Setup) (identity.Tokens, string, error)) httpx.Func {
+	return func(w http.ResponseWriter, r *http.Request) error {
+		var in struct {
+			Email        string `json:"email"`
+			Password     string `json:"password"`
+			DisplayName  string `json:"display_name"`
+			Organization string `json:"organization"`
+			Subdomain    string `json:"subdomain"`
+		}
+		if err := httpx.Read(w, r, &in); err != nil {
+			return err
+		}
+		t, org, err := use(r.Context(), application.Setup(in))
+		if err != nil {
+			return err
+		}
+		return httpx.Write(w, http.StatusCreated, map[string]any{"tokens": t, "organization": org})
 	}
-	if err := httpx.Read(w, r, &in); err != nil {
-		return err
-	}
-	t, org, err := h.svc.SetUp(r.Context(), application.Setup(in))
-	if err != nil {
-		return err
-	}
-	return httpx.Write(w, http.StatusCreated, map[string]any{"tokens": t, "organization": org})
 }
 
 func (h *Guard) openInviteLink(w http.ResponseWriter, r *http.Request) error {

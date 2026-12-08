@@ -77,6 +77,57 @@ func TestSetup(t *testing.T) {
 	c.raw(404, "GET", "/v1/logos/"+sha, "", nil, nil)
 }
 
+// TestSignup is a hosted install: anyone signs up with an organization of
+// their own, and organizations stay apart.
+func TestSignup(t *testing.T) {
+	c, _ := setup(t, true)
+	if s := c.do(200, "GET", "/v1/setup", "", nil); s["needed"] != false || s["signup"] != true {
+		t.Fatalf("an open install needs no setup: %v", s)
+	}
+	c.do(403, "POST", "/v1/setup", "", obj{"email": "a@example.com", "password": pw, "display_name": "Ada", "organization": "Acme"})
+	c.do(400, "POST", "/v1/signup", "", obj{"email": "a@example.com", "password": "short", "display_name": "Ada", "organization": "Acme"})
+
+	ada := c.do(201, "POST", "/v1/signup", "", obj{"email": "a@example.com", "password": pw, "display_name": "Ada", "organization": "Acme"})
+	if ada["organization"] != "acme" {
+		t.Fatalf("signup: %v", ada)
+	}
+	// The same name again: its address is taken, and nothing is created.
+	taken := c.do(409, "POST", "/v1/signup", "", obj{"email": "b@example.com", "password": pw, "display_name": "Bo", "organization": "Acme"})
+	if taken["error"] != "the address /acme is taken" {
+		t.Fatalf("taken: %v", taken)
+	}
+	c.do(401, "POST", "/v1/auth/login", "", obj{"email": "b@example.com", "password": pw})
+	if c.do(409, "POST", "/v1/signup", "", obj{"email": "a@example.com", "password": pw, "display_name": "Ada", "organization": "Other"})["error"] != "an account with this email already exists; log in instead" {
+		t.Fatal("signing up again names the email")
+	}
+	c.do(400, "POST", "/v1/signup", "", obj{"email": "b@example.com", "password": pw, "display_name": "Bo", "organization": "Acme", "subdomain": "Not ok!"})
+	bo := c.do(201, "POST", "/v1/signup", "", obj{"email": "b@example.com", "password": pw, "display_name": "Bo", "organization": "Acme", "subdomain": "acme-two"})
+	if bo["organization"] != "acme-two" {
+		t.Fatalf("signup with an address: %v", bo)
+	}
+
+	adaToken := ada["tokens"].(obj)["access_token"].(string)
+	boToken := bo["tokens"].(obj)["access_token"].(string)
+	for token, want := range map[string]string{adaToken: "acme", boToken: "acme-two"} {
+		orgs := c.do(200, "GET", "/v1/me", token, nil)["organizations"].([]any)
+		if len(orgs) != 1 || orgs[0].(obj)["subdomain"] != want || orgs[0].(obj)["role"] != "owner" {
+			t.Fatalf("orgs of %s: %v", want, orgs)
+		}
+	}
+	c.do(404, "GET", "/v1/orgs/acme/members", boToken, nil)
+	if c.do(409, "POST", "/v1/orgs", adaToken, obj{"subdomain": "acme-two", "name": "Mine"})["error"] != "the address /acme-two is taken" {
+		t.Fatal("creating an organization names a taken address")
+	}
+}
+
+func TestSignupClosed(t *testing.T) {
+	c, _ := setup(t, false)
+	if c.do(200, "GET", "/v1/setup", "", nil)["signup"] != false {
+		t.Fatal("a closed install has no sign-up")
+	}
+	c.do(403, "POST", "/v1/signup", "", obj{"email": "a@example.com", "password": pw, "display_name": "Ada", "organization": "Acme"})
+}
+
 func TestInviteLinks(t *testing.T) {
 	c, d := setup(t, false)
 	s := c.do(201, "POST", "/v1/setup", "", obj{"email": "o@example.com", "password": pw, "display_name": "Owner", "organization": "Acme"})

@@ -1,10 +1,11 @@
 // @ts-check
-// The welcome screen of a new install: the admin's account, the organization,
-// then an invite link for the team.
+// Getting started: an account, an organization, then an invite link for the
+// team. Where sign-up is open (/start) anyone may; on a self-hosted install
+// it is the one-time setup (/setup) whose account becomes the admin.
 import { Component, computed, define, each, html, onCleanup, signal, watch } from '@ostack/core/reactive/index.js';
 import { navigate } from '@ostack/core/router/index.js';
-import { setupSteps } from '@/domain/identity/setup.js';
-import { isSetupNeeded, isSignedIn } from '@/application/identity/index.js';
+import { setupSteps, subdomainPattern } from '@/domain/identity/setup.js';
+import { isSetupNeeded, isSignedIn, isSignupOpen } from '@/application/identity/index.js';
 import { useSetupWizard } from '@/application/identity/useSetupWizard.js';
 import { autofocus, btn, typed } from '@ostack/ui/index.js';
 import './invite-link-panel.js';
@@ -12,8 +13,9 @@ import './invite-link-panel.js';
 // Each step's heading beside its form, and what the light panel says about the
 // tool while it is filled in.
 const pitch = {
-  admin: {
+  account: {
     heading: 'Create the admin account',
+    signupHeading: 'Get started',
     title: 'Work, planned with your agents.',
     about:
       'ostack tracker is the task manager your coding agents use too. They pick up work, report progress and hand off over MCP, beside your team.',
@@ -44,13 +46,19 @@ const pitch = {
 
 class SetupPage extends Component {
   setup() {
-    const w = useSetupWizard();
+    const signup = signal(false);
+    const w = useSetupWizard(signup);
     const { form, step } = w;
     const index = computed(() => setupSteps.findIndex((s) => s.key === step()));
     const current = computed(() => pitch[step()]);
+    /** @param {keyof typeof pitch} s */
+    const heading = (s) => (s === 'account' && signup() ? pitch.account.signupHeading : pitch[s].heading);
 
-    isSetupNeeded().then((needed) => {
-      if (!needed) navigate(isSignedIn() ? '/' : '/login', { replace: true });
+    // Setup until an install has its organization; sign-up for anyone signed
+    // out where it is open. Anyone else has nothing to do here.
+    Promise.all([isSetupNeeded(), isSignupOpen()]).then(([needed, open]) => {
+      signup.set(!needed && open);
+      if (!needed && (!open || isSignedIn())) navigate(isSignedIn() ? '/' : '/login', { replace: true });
     });
 
     // A preview of the picked logo, released when replaced or left.
@@ -72,7 +80,7 @@ class SetupPage extends Component {
     const lg = btn({ size: 'lg' });
     const primaryLg = btn({ variant: 'primary', size: 'lg' });
 
-    const admin = () => html`<form class="space-y-4" @submit=${onSubmit(w.toOrg)}>
+    const account = () => html`<form class="space-y-4" @submit=${onSubmit(w.toOrg)}>
       <ui-field label="Full name" required
         ><input
           class="input input-lg"
@@ -116,6 +124,12 @@ class SetupPage extends Component {
       </div>
       <p class="-mt-2 text-xs text-subtlest">At least 12 characters. You’ll own the organization.</p>
       <button type="submit" class=${`${primaryLg} w-full`}>Continue</button>
+      ${() =>
+        signup()
+          ? html`<p class="border-t border-border pt-4 text-sm">
+              Already have an account? <a href="/login" class="link">Log in</a>
+            </p>`
+          : null}
     </form>`;
 
     const org = () => html`<form class="space-y-4" @submit=${onSubmit(w.create)}>
@@ -129,12 +143,22 @@ class SetupPage extends Component {
           @input=${typed(form.organization)}
           ref=${autofocus}
         />
-        <span class="mt-1 block text-xs text-subtlest"
-          >${() =>
-            form.organization().trim()
-              ? `Its address will be /${w.subdomain()}`
-              : 'You can rename it later in settings.'}</span
-        >
+        <span class="mt-1 block text-xs text-subtlest">You can rename it later in settings.</span>
+      </ui-field>
+      <ui-field label="Address" required help="Lowercase letters, digits and dashes. It stays when the name changes.">
+        <div class="flex items-center gap-1">
+          <span class="text-subtle" aria-hidden="true">${location.host}/</span>
+          <input
+            class="input input-lg min-w-0 flex-1"
+            required
+            maxlength="63"
+            pattern=${subdomainPattern}
+            autocapitalize="none"
+            spellcheck="false"
+            .value=${w.subdomain}
+            @input=${(/** @type {Event} */ e) => w.setSubdomain(/** @type {HTMLInputElement} */ (e.target).value)}
+          />
+        </div>
       </ui-field>
       <ui-field label="Logo" as="div">
         <div class="flex items-center gap-3">
@@ -163,7 +187,7 @@ class SetupPage extends Component {
         <span class="mt-1 block text-xs text-subtlest">Optional. PNG, JPEG, WebP or GIF, up to 1 MB.</span>
       </ui-field>
       <div class="flex gap-2">
-        <button type="button" class=${lg} .disabled=${w.busy} @click=${() => step.set('admin')}>Back</button>
+        <button type="button" class=${lg} .disabled=${w.busy} @click=${() => step.set('account')}>Back</button>
         <button type="submit" class=${`${primaryLg} flex-1`} .disabled=${w.busy}>
           ${() => (w.busy() ? 'Setting up…' : 'Create organization')}
         </button>
@@ -181,7 +205,7 @@ class SetupPage extends Component {
       </button>
     </div>`;
 
-    const forms = { admin, org, invite };
+    const forms = { account, org, invite };
 
     return html`<ui-onboarding .pitch=${current}>
       <div class="mb-6 flex gap-1.5" role="list" aria-label="Setup steps">
@@ -206,7 +230,7 @@ class SetupPage extends Component {
         const i = index.peek();
         return html`<div class="step-in">
           <p class="eyebrow mb-2 text-link">Step ${i + 1} of ${setupSteps.length} · ${setupSteps[i].label}</p>
-          <h1 class="page-title mb-5">${pitch[s].heading}</h1>
+          <h1 class="page-title mb-5">${() => heading(s)}</h1>
           ${() =>
             w.error()
               ? html`<ui-error-banner class="mb-4" @dismiss=${() => w.error.set('')}>${w.error()}</ui-error-banner>`

@@ -665,6 +665,17 @@ func (q *Queries) SetLogo(ctx context.Context, arg SetLogoParams) error {
 	return err
 }
 
+const subdomainTaken = `-- name: SubdomainTaken :one
+SELECT EXISTS (SELECT 1 FROM organizations WHERE subdomain = $1)
+`
+
+func (q *Queries) SubdomainTaken(ctx context.Context, subdomain string) (bool, error) {
+	row := q.db.QueryRow(ctx, subdomainTaken, subdomain)
+	var exists bool
+	err := row.Scan(&exists)
+	return exists, err
+}
+
 const useAPIToken = `-- name: UseAPIToken :one
 UPDATE api_tokens t SET last_used_at = now()
 FROM users u, organizations o, memberships m

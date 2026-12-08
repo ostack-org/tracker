@@ -1,5 +1,5 @@
 // @ts-check
-// First-run setup, invite links and the organization's name and logo.
+// First-run setup, sign-up, invite links and the organization's name and logo.
 import { api, del, get, orgPath, patch, post } from '@/infrastructure/http/client.js';
 
 /**
@@ -9,10 +9,13 @@ import { api, del, get, orgPath, patch, post } from '@/infrastructure/http/clien
  */
 
 export const setupApi = {
-  status: () => /** @type {Promise<{ needed: boolean }>} */ (get('/v1/setup')).then((r) => r.needed),
+  status: () => /** @type {Promise<import('@/domain/identity/setup.js').SetupStatus>} */ (get('/v1/setup')),
   /** @param {import('@/domain/identity/setup.js').SetupInput} input */
   setUp: (input) =>
     /** @type {Promise<{ tokens: Tokens, organization: string }>} */ (post('/v1/setup', input)),
+  /** @param {import('@/domain/identity/setup.js').SetupInput} input */
+  signUp: (input) =>
+    /** @type {Promise<{ tokens: Tokens, organization: string }>} */ (post('/v1/signup', input)),
 
   /** @param {string} org */
   inviteLink: (org) =>

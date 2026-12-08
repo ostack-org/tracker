@@ -30,6 +30,7 @@ Schema and memory design: [database_schema.md](database_schema.md).
   - [x] Invite links instead of email: a link lasts 24 hours, joins as a member, and a new one replaces the old one. Admins make and revoke links in Organization settings → Members.
   - [x] Organization settings → General (name, logo) and Members; the logo shows in the top bar and on the invite page.
   - [x] `make reset` deletes all data and starts a fresh install.
+  - [x] Open sign-up (`ALLOW_REGISTRATION=true`): no one-time setup; anyone takes the same three steps at `/start` ("Get started") for an account and an organization of their own, at an editable address. Many organizations per install.
 
 ---
 

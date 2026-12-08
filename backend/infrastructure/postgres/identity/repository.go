@@ -56,6 +56,10 @@ func (r repository) CreateOrganization(ctx context.Context, subdomain, name stri
 	return id, db.MapError(err)
 }
 
+func (r repository) SubdomainTaken(ctx context.Context, subdomain string) (bool, error) {
+	return r.q.SubdomainTaken(ctx, subdomain)
+}
+
 func (r repository) Organizations(ctx context.Context, user uuid.UUID) ([]identity.Organization, error) {
 	rows, err := r.q.ListUserOrganizations(ctx, user)
 	var out []identity.Organization

@@ -33,6 +33,9 @@ SELECT EXISTS (SELECT 1 FROM auth_sessions s JOIN users u ON u.id = s.user_id
 -- name: CreateOrganization :one
 INSERT INTO organizations (subdomain, name) VALUES ($1, $2) RETURNING id;
 
+-- name: SubdomainTaken :one
+SELECT EXISTS (SELECT 1 FROM organizations WHERE subdomain = $1);
+
 -- name: AddMember :exec
 INSERT INTO memberships (organization_id, user_id, role) VALUES ($1, $2, $3);
 
