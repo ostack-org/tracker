@@ -60,7 +60,9 @@ export function useCreateWorkItem(org, context, onCreated) {
   const layout = useLayout(org, space);
   /** @param {string} key */
   const shown = (key) => isShown(layout.data(), key);
-  const customFields = computed(() => visibleCustomFields(layout.data()));
+  const typeId = computed(() => config.data()?.issue_types.find((t) => t.name === form().type)?.id);
+  // Only the fields the chosen type takes; values typed under another type stay behind.
+  const customFields = computed(() => visibleCustomFields(layout.data(), typeId()));
   let firstSpace = true;
   effect(() => {
     space();
@@ -83,6 +85,9 @@ export function useCreateWorkItem(org, context, onCreated) {
   const create = mutation({
     fn: async () => {
       const f = form.peek();
+      const fields = Object.fromEntries(
+        Object.entries(f.fields).filter(([id]) => customFields.peek().some((cf) => cf.id === id)),
+      );
       const issue = await createIssue(org(), space.peek(), {
         title: f.title.trim(),
         type: f.type,
@@ -91,7 +96,7 @@ export function useCreateWorkItem(org, context, onCreated) {
         parent: f.parent || undefined,
         assignee_id: f.assignee ?? undefined,
         labels: splitLabels(f.labels),
-        fields: Object.keys(f.fields).length ? f.fields : undefined,
+        fields: Object.keys(fields).length ? fields : undefined,
       });
       const sprint = placement.targetSprint();
       if (sprint) await boardApi.moveToSprint(org(), sprint, [issue.key]);

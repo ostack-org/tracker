@@ -67,8 +67,10 @@ func facts(ctx context.Context, repo domain.Repository, f domain.Facts, rules do
 			return f, err
 		}
 		f.FieldNames = map[uuid.UUID]string{}
+		f.Inapplicable = map[uuid.UUID]bool{}
 		for _, c := range all {
 			f.FieldNames[c.ID] = c.Name
+			f.Inapplicable[c.ID] = !c.AppliesTo(f.Issue.TypeID)
 		}
 	}
 	if slices.ContainsFunc(rules.Validators, func(v domain.Rule) bool { return v.Type == "subtasks_done" }) {

@@ -137,16 +137,17 @@ func (q *Queries) ClearRemovedOptions(ctx context.Context, arg ClearRemovedOptio
 }
 
 const createField = `-- name: CreateField :one
-INSERT INTO fields (organization_id, space_id, name, type, description, options)
-VALUES (app_org(), $1, $2, $3, $4, $5) RETURNING id
+INSERT INTO fields (organization_id, space_id, name, type, description, options, issue_type_ids)
+VALUES (app_org(), $1, $2, $3, $4, $5, $6) RETURNING id
 `
 
 type CreateFieldParams struct {
-	SpaceID     *uuid.UUID `json:"space_id"`
-	Name        string     `json:"name"`
-	Type        string     `json:"type"`
-	Description *string    `json:"description"`
-	Options     []byte     `json:"options"`
+	SpaceID      *uuid.UUID  `json:"space_id"`
+	Name         string      `json:"name"`
+	Type         string      `json:"type"`
+	Description  *string     `json:"description"`
+	Options      []byte      `json:"options"`
+	IssueTypeIds []uuid.UUID `json:"issue_type_ids"`
 }
 
 func (q *Queries) CreateField(ctx context.Context, arg CreateFieldParams) (uuid.UUID, error) {
@@ -156,6 +157,7 @@ func (q *Queries) CreateField(ctx context.Context, arg CreateFieldParams) (uuid.
 		arg.Type,
 		arg.Description,
 		arg.Options,
+		arg.IssueTypeIds,
 	)
 	var id uuid.UUID
 	err := row.Scan(&id)
@@ -306,8 +308,9 @@ func (q *Queries) LabelsForIssues(ctx context.Context, issueIds []uuid.UUID) ([]
 
 const listFieldValues = `-- name: ListFieldValues :many
 SELECT v.issue_id, v.field_id, f.type, v.ordinal, v.value_text, v.value_number, v.value_bool, v.value_date, v.value_user_id
-FROM issue_field_values v JOIN fields f ON f.id = v.field_id
+FROM issue_field_values v JOIN fields f ON f.id = v.field_id JOIN issues i ON i.id = v.issue_id
 WHERE v.issue_id = ANY($1::uuid[]) AND f.system_key IS NULL
+  AND (f.issue_type_ids IS NULL OR i.type_id = ANY(f.issue_type_ids))
 ORDER BY v.issue_id, v.field_id, v.ordinal
 `
 
@@ -323,6 +326,7 @@ type ListFieldValuesRow struct {
 	ValueUserID *uuid.UUID `json:"value_user_id"`
 }
 
+// Values of fields that don't apply to the issue's type are kept but not read.
 func (q *Queries) ListFieldValues(ctx context.Context, issueIds []uuid.UUID) ([]ListFieldValuesRow, error) {
 	rows, err := q.db.Query(ctx, listFieldValues, issueIds)
 	if err != nil {
@@ -355,18 +359,19 @@ func (q *Queries) ListFieldValues(ctx context.Context, issueIds []uuid.UUID) ([]
 
 const listFields = `-- name: ListFields :many
 
-SELECT id, space_id, name, type, description, options FROM fields
+SELECT id, space_id, name, type, description, options, issue_type_ids FROM fields
 WHERE system_key IS NULL AND (space_id IS NULL OR space_id = $1)
 ORDER BY space_id NULLS FIRST, created_at, name
 `
 
 type ListFieldsRow struct {
-	ID          uuid.UUID  `json:"id"`
-	SpaceID     *uuid.UUID `json:"space_id"`
-	Name        string     `json:"name"`
-	Type        string     `json:"type"`
-	Description *string    `json:"description"`
-	Options     []byte     `json:"options"`
+	ID           uuid.UUID   `json:"id"`
+	SpaceID      *uuid.UUID  `json:"space_id"`
+	Name         string      `json:"name"`
+	Type         string      `json:"type"`
+	Description  *string     `json:"description"`
+	Options      []byte      `json:"options"`
+	IssueTypeIds []uuid.UUID `json:"issue_type_ids"`
 }
 
 // Custom fields, field layouts and statuses. Rows with no space_id are the
@@ -387,6 +392,7 @@ func (q *Queries) ListFields(ctx context.Context, spaceID *uuid.UUID) ([]ListFie
 			&i.Type,
 			&i.Description,
 			&i.Options,
+			&i.IssueTypeIds,
 		); err != nil {
 			return nil, err
 		}
@@ -497,22 +503,27 @@ func (q *Queries) StoryPointsField(ctx context.Context) (uuid.UUID, error) {
 
 const updateField = `-- name: UpdateField :execrows
 UPDATE fields SET name = coalesce($1, name), options = coalesce($2, options),
-  description = CASE WHEN $3::text IS NULL THEN description ELSE nullif($3::text, '') END
-WHERE id = $4 AND system_key IS NULL AND space_id IS NOT DISTINCT FROM $5
+  issue_type_ids = CASE WHEN $3::bool THEN $4::uuid[] ELSE issue_type_ids END,
+  description = CASE WHEN $5::text IS NULL THEN description ELSE nullif($5::text, '') END
+WHERE id = $6 AND system_key IS NULL AND space_id IS NOT DISTINCT FROM $7
 `
 
 type UpdateFieldParams struct {
-	Name        *string    `json:"name"`
-	Options     []byte     `json:"options"`
-	Description *string    `json:"description"`
-	ID          uuid.UUID  `json:"id"`
-	SpaceID     *uuid.UUID `json:"space_id"`
+	Name          *string     `json:"name"`
+	Options       []byte      `json:"options"`
+	SetIssueTypes bool        `json:"set_issue_types"`
+	IssueTypeIds  []uuid.UUID `json:"issue_type_ids"`
+	Description   *string     `json:"description"`
+	ID            uuid.UUID   `json:"id"`
+	SpaceID       *uuid.UUID  `json:"space_id"`
 }
 
 func (q *Queries) UpdateField(ctx context.Context, arg UpdateFieldParams) (int64, error) {
 	result, err := q.db.Exec(ctx, updateField,
 		arg.Name,
 		arg.Options,
+		arg.SetIssueTypes,
+		arg.IssueTypeIds,
 		arg.Description,
 		arg.ID,
 		arg.SpaceID,

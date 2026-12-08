@@ -14,8 +14,12 @@ func (r repository) Fields(ctx context.Context, space *uuid.UUID) ([]domain.Fiel
 	rows, err := r.q.ListFields(ctx, space)
 	out := make([]domain.Field, 0, len(rows))
 	for _, f := range rows {
+		types := f.IssueTypeIds
+		if types == nil {
+			types = []uuid.UUID{}
+		}
 		out = append(out, domain.Field{ID: f.ID, Name: f.Name, Type: f.Type, Description: f.Description,
-			Space: f.SpaceID != nil, Options: domain.UnmarshalOptions(f.Options)})
+			Space: f.SpaceID != nil, Options: domain.UnmarshalOptions(f.Options), IssueTypes: types})
 	}
 	return out, err
 }
@@ -25,20 +29,34 @@ func (r repository) CreateField(ctx context.Context, space *uuid.UUID, f domain.
 	if err != nil {
 		return uuid.Nil, err
 	}
-	id, err := r.q.CreateField(ctx, store.CreateFieldParams{SpaceID: space, Name: f.Name, Type: f.Type, Description: f.Description, Options: options})
+	id, err := r.q.CreateField(ctx, store.CreateFieldParams{SpaceID: space, Name: f.Name, Type: f.Type, Description: f.Description, Options: options,
+		IssueTypeIds: allTypesAsNull(f.IssueTypes)})
 	return id, db.MapError(err)
 }
 
-func (r repository) UpdateField(ctx context.Context, space *uuid.UUID, id uuid.UUID, name, description *string, options []domain.FieldOption) (bool, error) {
+func (r repository) UpdateField(ctx context.Context, space *uuid.UUID, id uuid.UUID, c domain.FieldChanges) (bool, error) {
 	var raw []byte // nil keeps the options
-	if options != nil {
+	if c.Options != nil {
 		var err error
-		if raw, err = json.Marshal(options); err != nil {
+		if raw, err = json.Marshal(c.Options); err != nil {
 			return false, err
 		}
 	}
-	n, err := r.q.UpdateField(ctx, store.UpdateFieldParams{ID: id, SpaceID: space, Name: name, Description: description, Options: raw})
+	p := store.UpdateFieldParams{ID: id, SpaceID: space, Name: c.Name, Description: c.Description, Options: raw}
+	if c.IssueTypes != nil {
+		p.SetIssueTypes, p.IssueTypeIds = true, allTypesAsNull(*c.IssueTypes)
+	}
+	n, err := r.q.UpdateField(ctx, p)
 	return n > 0, db.MapError(err)
+}
+
+// allTypesAsNull stores "every type" as NULL, so a field limited to types
+// that are later deleted applies to none rather than to all.
+func allTypesAsNull(types []uuid.UUID) []uuid.UUID {
+	if len(types) == 0 {
+		return nil
+	}
+	return types
 }
 
 func (r repository) DeleteField(ctx context.Context, space *uuid.UUID, id uuid.UUID) (bool, error) {

@@ -153,13 +153,14 @@ type Statuses interface {
 type Fields interface {
 	Fields(ctx context.Context, space *uuid.UUID) ([]Field, error)
 	CreateField(ctx context.Context, space *uuid.UUID, field Field) (uuid.UUID, error)
-	// UpdateField changes what is given; nil options stay as they are.
-	UpdateField(ctx context.Context, space *uuid.UUID, id uuid.UUID, name, description *string, options []FieldOption) (bool, error)
+	UpdateField(ctx context.Context, space *uuid.UUID, id uuid.UUID, changes FieldChanges) (bool, error)
 	DeleteField(ctx context.Context, space *uuid.UUID, id uuid.UUID) (bool, error)
 	// ClearOffScale and ClearRemovedOptions drop values a field no longer offers.
 	ClearOffScale(ctx context.Context, field uuid.UUID, keep []float64) error
 	ClearRemovedOptions(ctx context.Context, field uuid.UUID, keep []string) error
 
+	// Values are those of fields that apply to each issue's type; the rest
+	// are kept but not read.
 	Values(ctx context.Context, issues []uuid.UUID) ([]StoredValue, error)
 	SetValues(ctx context.Context, issue, field uuid.UUID, values []Value) error
 

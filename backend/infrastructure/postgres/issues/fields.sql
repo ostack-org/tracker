@@ -2,7 +2,7 @@
 -- organization's template; a space also sees its own.
 
 -- name: ListFields :many
-SELECT id, space_id, name, type, description, options FROM fields
+SELECT id, space_id, name, type, description, options, issue_type_ids FROM fields
 WHERE system_key IS NULL AND (space_id IS NULL OR space_id = sqlc.narg(space_id))
 ORDER BY space_id NULLS FIRST, created_at, name;
 
@@ -11,11 +11,12 @@ ORDER BY space_id NULLS FIRST, created_at, name;
 SELECT id FROM fields WHERE system_key IS NULL AND space_id IS NULL AND type = 'number' AND lower(name) = 'story points';
 
 -- name: CreateField :one
-INSERT INTO fields (organization_id, space_id, name, type, description, options)
-VALUES (app_org(), $1, $2, $3, $4, $5) RETURNING id;
+INSERT INTO fields (organization_id, space_id, name, type, description, options, issue_type_ids)
+VALUES (app_org(), $1, $2, $3, $4, $5, $6) RETURNING id;
 
 -- name: UpdateField :execrows
 UPDATE fields SET name = coalesce(sqlc.narg(name), name), options = coalesce(sqlc.narg(options), options),
+  issue_type_ids = CASE WHEN sqlc.arg(set_issue_types)::bool THEN sqlc.narg(issue_type_ids)::uuid[] ELSE issue_type_ids END,
   description = CASE WHEN sqlc.narg(description)::text IS NULL THEN description ELSE nullif(sqlc.narg(description)::text, '') END
 WHERE id = sqlc.arg(id) AND system_key IS NULL AND space_id IS NOT DISTINCT FROM sqlc.narg(space_id);
 
@@ -32,10 +33,12 @@ ON CONFLICT (organization_id, space_id) DO UPDATE SET items = EXCLUDED.items, up
 -- name: DeleteLayout :exec
 DELETE FROM field_layouts WHERE space_id = $1;
 
+-- Values of fields that don't apply to the issue's type are kept but not read.
 -- name: ListFieldValues :many
 SELECT v.issue_id, v.field_id, f.type, v.ordinal, v.value_text, v.value_number, v.value_bool, v.value_date, v.value_user_id
-FROM issue_field_values v JOIN fields f ON f.id = v.field_id
+FROM issue_field_values v JOIN fields f ON f.id = v.field_id JOIN issues i ON i.id = v.issue_id
 WHERE v.issue_id = ANY(sqlc.arg(issue_ids)::uuid[]) AND f.system_key IS NULL
+  AND (f.issue_type_ids IS NULL OR i.type_id = ANY(f.issue_type_ids))
 ORDER BY v.issue_id, v.field_id, v.ordinal;
 
 -- name: ClearRemovedOptions :exec

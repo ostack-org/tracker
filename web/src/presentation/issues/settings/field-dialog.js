@@ -21,6 +21,11 @@ class FieldDialog extends Component {
     const type = signal(draft.type);
     const description = signal(draft.description);
     const options = signal(draft.options);
+    const issueTypes = signal(draft.issue_types);
+    /** @param {string} id @param {boolean} on */
+    const toggleType = (id, on) =>
+      issueTypes.set(on ? [...issueTypes.peek(), id] : issueTypes.peek().filter((t) => t !== id));
+    const typesError = computed(() => (issueTypes().length ? '' : 'Pick at least one work item type.'));
     const pending = signal('');
     const scale = signal(scaleOf(draft.options));
     const choice = computed(() => isChoice(type()));
@@ -38,7 +43,7 @@ class FieldDialog extends Component {
     /** @param {SubmitEvent} e */
     const save = async (e) => {
       e.preventDefault();
-      if (scaleError()) return;
+      if (scaleError() || typesError()) return;
       if (choice()) takeOption();
       const ok = await settings.saveField({
         ...(draft.id ? { id: draft.id } : {}),
@@ -46,6 +51,7 @@ class FieldDialog extends Component {
         type: type.peek(),
         description: description.peek(),
         options: options.peek(),
+        issue_types: issueTypes.peek(),
       });
       if (ok) modal.close();
     };
@@ -106,6 +112,25 @@ class FieldDialog extends Component {
             @update=${(/** @type {CustomEvent} */ e) => options.set(e.detail)}
           ></scale-editor>`,
         )}
+        <fieldset aria-describedby="field-types-help">
+          <legend class="field-label">Applies to</legend>
+          <div class="grid grid-cols-2 gap-1">
+            ${each(
+              settings.types,
+              (t) => t.id,
+              (t) => html`<label class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1 text-sm text-text hover:bg-hover">
+                <input
+                  type="checkbox"
+                  .checked=${computed(() => issueTypes().includes(t.id))}
+                  @change=${(/** @type {Event} */ e) => toggleType(t.id, /** @type {HTMLInputElement} */ (e.target).checked)}
+                />
+                <span class="truncate">${t.name}</span>
+              </label>`,
+            )}
+          </div>
+          <span id="field-types-help" class="mt-1 block text-xs text-subtle">Work items of other types don’t show the field.</span>
+          ${when(typesError, () => html`<span class="mt-1 block text-xs text-danger" role="alert">${typesError}</span>`)}
+        </fieldset>
         ${when(settings.error, () => html`<p class="error-text" role="alert">${settings.error}</p>`)}
       </form>
       <button slot="footer" type="button" class=${btn({ variant: 'subtle' })} data-close>Cancel</button>

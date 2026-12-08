@@ -36,7 +36,7 @@ func (s *Service) Update(ctx context.Context, m identity.Member, key string, in 
 				return err
 			}
 		}
-		fieldChanges, err := setFields(ctx, repo, r.ID, a.ID, in.Fields)
+		fieldChanges, err := setFields(ctx, repo, r.ID, a.ID, e.next.TypeID, in.Fields)
 		if err != nil {
 			return err
 		}

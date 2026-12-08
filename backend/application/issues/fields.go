@@ -16,8 +16,9 @@ import (
 )
 
 // setFields writes custom field values (null clears one) and returns the
-// history items. Only fields that apply to the issue's space are accepted.
-func setFields(ctx context.Context, repo domain.Repository, issue, space uuid.UUID, in map[string]json.RawMessage) ([]domain.Change, error) {
+// history items. Only fields that apply to the issue's space and type are
+// accepted.
+func setFields(ctx context.Context, repo domain.Repository, issue, space, issueType uuid.UUID, in map[string]json.RawMessage) ([]domain.Change, error) {
 	if len(in) == 0 {
 		return nil, nil
 	}
@@ -25,6 +26,7 @@ func setFields(ctx context.Context, repo domain.Repository, issue, space uuid.UU
 	if err != nil {
 		return nil, err
 	}
+	var types []domain.ConfigType // read when a field turns out not to apply, to name the type
 	stored, err := repo.Values(ctx, []uuid.UUID{issue})
 	if err != nil {
 		return nil, err
@@ -35,6 +37,18 @@ func setFields(ctx context.Context, repo domain.Repository, issue, space uuid.UU
 		f, ok := domain.FindField(fields, key)
 		if !ok {
 			return nil, apperr.InvalidError("unknown field " + strconv.Quote(key))
+		}
+		if !f.AppliesTo(issueType) {
+			if types == nil {
+				if types, err = repo.Types(ctx, &space); err != nil {
+					return nil, err
+				}
+			}
+			t := domain.ConfigType{ID: issueType, Name: "these"}
+			if i := slices.IndexFunc(types, func(c domain.ConfigType) bool { return c.ID == issueType }); i >= 0 {
+				t = types[i]
+			}
+			return nil, f.CheckApplies(t)
 		}
 		vals, err := f.Parse(raw)
 		if err != nil {
@@ -84,14 +98,32 @@ func (s *Service) CreateField(ctx context.Context, m identity.Member, in domain.
 	}
 	var id uuid.UUID
 	err = s.configure(ctx, m, in.Space, func(repo domain.Repository, sp *uuid.UUID) error {
-		id, err = repo.CreateField(ctx, sp, domain.Field{Name: *name, Type: in.Type, Description: domain.Blank(deref(in.Description)), Options: options})
+		var types []uuid.UUID
+		if in.IssueTypes != nil {
+			if types, err = issueTypes(ctx, repo, sp, *in.IssueTypes); err != nil {
+				return err
+			}
+		}
+		id, err = repo.CreateField(ctx, sp, domain.Field{Name: *name, Type: in.Type, Description: domain.Blank(deref(in.Description)), Options: options, IssueTypes: types})
 		return taken(err, "a field")
 	})
 	return id, err
 }
 
-// UpdateField renames a field, changes its description or replaces its
-// options. Values of removed options are cleared. Its type is fixed.
+// issueTypes resolves the work item types a field in a space (or the
+// template, when space is nil) is limited to.
+func issueTypes(ctx context.Context, repo domain.Repository, space *uuid.UUID, refs []string) ([]uuid.UUID, error) {
+	types, err := repo.Types(ctx, space)
+	if err != nil {
+		return nil, err
+	}
+	return domain.CleanIssueTypes(refs, types)
+}
+
+// UpdateField renames a field, changes its description, replaces its options
+// or the work item types it applies to. Values of removed options are
+// cleared; values on types it no longer applies to are kept, unread. Its
+// type is fixed.
 func (s *Service) UpdateField(ctx context.Context, m identity.Member, id uuid.UUID, in domain.FieldInput) error {
 	if in.Type != "" {
 		return apperr.InvalidError("type cannot change; create a new field")
@@ -117,7 +149,15 @@ func (s *Service) UpdateField(ctx context.Context, m identity.Member, id uuid.UU
 				return err
 			}
 		}
-		if err := found(repo.UpdateField(ctx, sp, id, name, in.Description, options)); err != nil || options == nil {
+		changes := domain.FieldChanges{Name: name, Description: in.Description, Options: options}
+		if in.IssueTypes != nil {
+			types, err := issueTypes(ctx, repo, sp, *in.IssueTypes)
+			if err != nil {
+				return err
+			}
+			changes.IssueTypes = &types
+		}
+		if err := found(repo.UpdateField(ctx, sp, id, changes)); err != nil || options == nil {
 			return taken(err, "a field")
 		}
 		if typ == "number" { // values that fell off the scale are cleared
@@ -146,7 +186,7 @@ func (s *Service) DeleteField(ctx context.Context, m identity.Member, spaceKey s
 
 // checkRequired refuses a new issue that leaves a field its space's layout
 // requires empty.
-func checkRequired(ctx context.Context, repo domain.Repository, issue, space uuid.UUID, level int, labels []string) error {
+func checkRequired(ctx context.Context, repo domain.Repository, issue, space, issueType uuid.UUID, level int, labels []string) error {
 	l, err := loadLayout(ctx, repo, &space)
 	if err != nil {
 		return err
@@ -159,7 +199,7 @@ func checkRequired(ctx context.Context, repo domain.Repository, issue, space uui
 	for _, v := range values {
 		filled[v.FieldID] = true
 	}
-	return domain.MissingRequired(l.Items, l.Fields, level, labels, filled)
+	return domain.MissingRequired(l.Items, l.Fields, issueType, level, labels, filled)
 }
 
 func loadLayout(ctx context.Context, repo domain.Repository, sp *uuid.UUID) (domain.Layout, error) {

@@ -116,10 +116,10 @@ func (s *Service) Create(ctx context.Context, m identity.Member, spaceKey, idemK
 		if err := initProject(ctx, repo, id, parentID, in.Project, in.Milestone); err != nil {
 			return err
 		}
-		if _, err := setFields(ctx, repo, id, a.ID, in.Fields); err != nil {
+		if _, err := setFields(ctx, repo, id, a.ID, typ.ID, in.Fields); err != nil {
 			return err
 		}
-		if err := checkRequired(ctx, repo, id, a.ID, int(typ.HierarchyLevel), labels); err != nil {
+		if err := checkRequired(ctx, repo, id, a.ID, typ.ID, int(typ.HierarchyLevel), labels); err != nil {
 			return err
 		}
 		// The reporter and creator watch new issues, as in Jira.

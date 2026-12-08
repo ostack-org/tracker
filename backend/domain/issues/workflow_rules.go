@@ -40,6 +40,7 @@ type Facts struct {
 
 	Labels       []string
 	FilledFields map[uuid.UUID]bool // custom fields with a value
+	Inapplicable map[uuid.UUID]bool // custom fields that don't apply to the issue's type
 	FieldNames   map[uuid.UUID]string
 	OpenSubtasks int
 	Comment      string
@@ -101,7 +102,7 @@ var ruleKinds = map[string]ruleKind{
 	}},
 
 	"field_required": {stage: validator, field: true, check: func(r Rule, f Facts) string {
-		if f.filled(r.Field) {
+		if f.filled(r.Field) || f.inapplicable(r.Field) {
 			return ""
 		}
 		return f.fieldName(r.Field) + " is required"
@@ -148,6 +149,13 @@ func (f Facts) filled(field string) bool {
 	}
 	id, err := uuid.Parse(field)
 	return err == nil && f.FilledFields[id]
+}
+
+// inapplicable is a custom field the issue's type doesn't take, which no
+// validator can require.
+func (f Facts) inapplicable(field string) bool {
+	id, err := uuid.Parse(field)
+	return err == nil && f.Inapplicable[id]
 }
 
 func (f Facts) fieldName(field string) string {

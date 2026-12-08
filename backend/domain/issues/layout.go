@@ -71,8 +71,9 @@ func CheckLayout(items []LayoutItem) error {
 
 // MissingRequired refuses a new work item that leaves required fields empty,
 // naming all of them at once. filled holds the custom fields given a value.
-// Sub-tasks (level below zero) are quick steps of a parent and need none.
-func MissingRequired(items []LayoutItem, fields []Field, level int, labels []string, filled map[uuid.UUID]bool) error {
+// Sub-tasks (level below zero) are quick steps of a parent and need none, and
+// no work item needs a field that doesn't apply to its type.
+func MissingRequired(items []LayoutItem, fields []Field, issueType uuid.UUID, level int, labels []string, filled map[uuid.UUID]bool) error {
 	if level < 0 {
 		return nil
 	}
@@ -91,7 +92,7 @@ func MissingRequired(items []LayoutItem, fields []Field, level int, labels []str
 		if err != nil || filled[id] {
 			continue
 		}
-		if i := slices.IndexFunc(fields, func(f Field) bool { return f.ID == id }); i >= 0 {
+		if i := slices.IndexFunc(fields, func(f Field) bool { return f.ID == id }); i >= 0 && fields[i].AppliesTo(issueType) {
 			missing = append(missing, strconv.Quote(fields[i].Name))
 		}
 	}

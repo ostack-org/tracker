@@ -99,6 +99,7 @@
  * @property {string | null} description
  * @property {FieldOption[]} options
  * @property {boolean} space_specific
+ * @property {string[]} issue_types the work item type ids it applies to; empty for all
  *
  * @typedef {object} LayoutItem
  * @property {string} key

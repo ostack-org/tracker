@@ -251,16 +251,17 @@ type ExternalRef struct {
 }
 
 type Field struct {
-	ID             uuid.UUID  `json:"id"`
-	OrganizationID uuid.UUID  `json:"organization_id"`
-	SpaceID        *uuid.UUID `json:"space_id"`
-	SystemKey      *string    `json:"system_key"`
-	Name           string     `json:"name"`
-	Type           string     `json:"type"`
-	SourceType     *string    `json:"source_type"`
-	Description    *string    `json:"description"`
-	Options        []byte     `json:"options"`
-	CreatedAt      time.Time  `json:"created_at"`
+	ID             uuid.UUID   `json:"id"`
+	OrganizationID uuid.UUID   `json:"organization_id"`
+	SpaceID        *uuid.UUID  `json:"space_id"`
+	SystemKey      *string     `json:"system_key"`
+	Name           string      `json:"name"`
+	Type           string      `json:"type"`
+	SourceType     *string     `json:"source_type"`
+	Description    *string     `json:"description"`
+	Options        []byte      `json:"options"`
+	CreatedAt      time.Time   `json:"created_at"`
+	IssueTypeIds   []uuid.UUID `json:"issue_type_ids"`
 }
 
 type FieldContext struct {

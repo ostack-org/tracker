@@ -27,7 +27,7 @@ class IssueDetails extends Component {
     const dialog = useDialog(this);
     const { work } = dialog;
     const layout = useLayout(work.org, () => work.item()?.space ?? '');
-    const details = computed(() => visibleDetails(layout.data()));
+    const details = computed(() => visibleDetails(layout.data(), work.item()?.type.id));
     const issue = () => /** @type {import('@/domain/issues/types.js').Issue} */ (work.item());
     /** @param {Record<string, unknown>} changes */
     const update = (changes) => work.update.mutate(changes);

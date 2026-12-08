@@ -42,7 +42,7 @@ func TestCustomFields(t *testing.T) {
 
 	// Values: set on create, change, clear; names work as keys.
 	issues := base + "/spaces/PAY/issues"
-	i := c.do(201, "POST", issues, bob, obj{"title": "Login", "fields": obj{sp: 3, "Team": "Core", tags: []string{"API", "UI"}}})
+	i := c.do(201, "POST", issues, bob, obj{"title": "Login", "type": "Story", "fields": obj{sp: 3, "Team": "Core", tags: []string{"API", "UI"}}})
 	f := i["fields"].(obj)
 	if f[sp] != 3.0 || f[team] != core || len(f[tags].([]any)) != 2 {
 		t.Fatalf("values on create: %v", f)
@@ -114,6 +114,65 @@ func TestCustomFields(t *testing.T) {
 	if card["fields"].(obj)[sp] != 4.0 {
 		t.Fatalf("card values: %v", card)
 	}
+}
+
+// Story points apply to stories only; any field can be limited to some types.
+func TestFieldIssueTypes(t *testing.T) {
+	c, _ := setup(t, true)
+	owner := c.user("o@example.com")
+	c.do(201, "POST", "/v1/orgs", owner, obj{"subdomain": "acme", "name": "Acme"})
+	alice, _ := c.join(owner, "acme", "alice@example.com", "member")
+	const base = "/v1/orgs/acme"
+	c.do(201, "POST", base+"/spaces", alice, obj{"key": "PAY", "name": "Payments"})
+	cfg := c.do(200, "GET", base+"/issue-config?space=PAY", alice, nil)
+	typeID := map[string]string{}
+	for _, t := range cfg["issue_types"].([]any) {
+		typeID[t.(obj)["name"].(string)] = t.(obj)["id"].(string)
+	}
+	field := cfg["fields"].([]any)[0].(obj)
+	sp := field["id"].(string)
+	if ts := field["issue_types"].([]any); len(ts) != 1 || ts[0] != typeID["Story"] {
+		t.Fatalf("story points apply to: %v", ts)
+	}
+
+	issues := base + "/spaces/PAY/issues"
+	story := c.do(201, "POST", issues, alice, obj{"title": "Story", "type": "Story", "fields": obj{"Story points": 3}})["key"].(string)
+	for _, typ := range []string{"Task", "Bug", "Epic", "Initiative"} {
+		e := c.do(400, "POST", issues, alice, obj{"title": typ, "type": typ, "fields": obj{"Story points": 3}})
+		if e["error"] != `"Story points" doesn't apply to `+typ+` work items` {
+			t.Fatalf("%s: %v", typ, e)
+		}
+	}
+	c.do(400, "POST", issues, alice, obj{"title": "Sub", "type": "Sub-task", "parent": story, "fields": obj{"Story points": 1}})
+	task := c.do(201, "POST", issues, alice, obj{"title": "Task"})["key"].(string)
+	c.do(400, "PATCH", base+"/issues/"+task, alice, obj{"fields": obj{sp: 2}})
+
+	// A required field isn't asked of types it doesn't apply to.
+	c.do(200, "PUT", base+"/field-layout?space=PAY", alice, obj{"items": []obj{{"key": sp, "required": true}}})
+	c.do(201, "POST", issues, alice, obj{"title": "Another task"})
+	c.do(400, "POST", issues, alice, obj{"title": "Unsized", "type": "Story"})
+	c.do(200, "DELETE", base+"/field-layout?space=PAY", alice, nil)
+
+	// Opened to all types, then limited again: the task's value is kept, unread.
+	c.do(403, "PATCH", base+"/fields/"+sp, alice, obj{"issue_types": []string{}})
+	c.do(400, "PATCH", base+"/fields/"+sp, owner, obj{"issue_types": []string{"Saga"}})
+	c.do(204, "PATCH", base+"/fields/"+sp, owner, obj{"issue_types": []string{}})
+	c.do(200, "PATCH", base+"/issues/"+task, alice, obj{"fields": obj{sp: 2}})
+	c.do(204, "PATCH", base+"/fields/"+sp, owner, obj{"issue_types": []string{"Story"}})
+	if v := c.do(200, "GET", base+"/issues/"+task, alice, nil)["fields"].(obj)[sp]; v != nil {
+		t.Fatalf("hidden value shown: %v", v)
+	}
+	if v := c.do(200, "GET", base+"/issues/"+story, alice, nil)["fields"].(obj)[sp]; v != 3.0 {
+		t.Fatalf("story's value: %v", v)
+	}
+	c.do(204, "PATCH", base+"/fields/"+sp, owner, obj{"issue_types": []string{"Story", typeID["Task"]}})
+	if v := c.do(200, "GET", base+"/issues/"+task, alice, nil)["fields"].(obj)[sp]; v != 2.0 {
+		t.Fatalf("value back when reopened: %v", v)
+	}
+
+	// A new field may be limited from the start, and a space field to the space's types.
+	env := c.do(201, "POST", base+"/fields", alice, obj{"name": "Environment", "type": "text", "space": "PAY", "issue_types": []string{"Bug"}})["id"].(string)
+	c.do(400, "PATCH", base+"/issues/"+task, alice, obj{"fields": obj{env: "prod"}})
 }
 
 func TestFieldLayout(t *testing.T) {

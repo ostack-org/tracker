@@ -33,17 +33,28 @@ export const isChoice = (type) => type === 'select' || type === 'multi_select';
  */
 export const isScale = (field) => field.type === 'number' && field.options.length > 0;
 
+/**
+ * Whether work items of a type take the field. Values it holds on other types
+ * are kept by the server but not shown.
+ * @param {Field} field
+ * @param {string | undefined} typeId
+ */
+export const appliesTo = (field, typeId) => !field.issue_types?.length || (!!typeId && field.issue_types.includes(typeId));
+
 const fallbackDetails = ['parent', 'labels', 'priority', 'reporter'];
 /**
- * The details a work item shows, in the layout's order, minus hidden ones.
+ * The details a work item of a type shows, in the layout's order, minus
+ * hidden ones and custom fields the type doesn't take.
  * @param {Layout | undefined} layout
+ * @param {string | undefined} typeId
  * @returns {{ key: string, field: Field | undefined }[]}
  */
-export function visibleDetails(layout) {
+export function visibleDetails(layout, typeId) {
   if (!layout) return fallbackDetails.map((key) => ({ key, field: undefined }));
   return layout.items
     .filter((it) => !it.hidden)
-    .map((it) => ({ key: it.key, field: layout.fields.find((f) => f.id === it.key) }));
+    .map((it) => ({ key: it.key, field: layout.fields.find((f) => f.id === it.key) }))
+    .filter((d) => !d.field || appliesTo(d.field, typeId));
 }
 /**
  * @param {Layout | undefined} layout
@@ -60,9 +71,20 @@ export const canRequire = (key) => requirableKeys.includes(key) || !(key in layo
  */
 export const isRequired = (layout, key) =>
   !!layout?.items.some((it) => it.key === key && it.required && !it.hidden);
-/** @param {Layout | undefined} layout */
-export const visibleCustomFields = (layout) =>
-  visibleDetails(layout).flatMap((d) => (d.field ? [d.field] : []));
+/** @param {Layout | undefined} layout @param {string | undefined} typeId */
+export const visibleCustomFields = (layout, typeId) =>
+  visibleDetails(layout, typeId).flatMap((d) => (d.field ? [d.field] : []));
+
+/**
+ * Which types a field applies to, for a settings list: nothing when all.
+ * @param {Field} field
+ * @param {{ id: string, name: string }[]} types
+ */
+export function appliesToLabel(field, types) {
+  if (!field.issue_types?.length) return '';
+  const names = types.filter((t) => field.issue_types.includes(t.id)).map((t) => t.name);
+  return names.length ? `Only ${names.join(', ')}` : 'No work item types';
+}
 
 /**
  * A value as a short label, or null when there is nothing worth showing.

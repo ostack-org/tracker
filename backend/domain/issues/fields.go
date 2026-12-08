@@ -33,6 +33,7 @@ type Field struct {
 	Description *string       `json:"description"`
 	Options     []FieldOption `json:"options"`
 	Space       bool          `json:"space_specific"`
+	IssueTypes  []uuid.UUID   `json:"issue_types"` // the work item types it applies to; empty for all
 }
 
 type FieldInput struct {
@@ -40,7 +41,15 @@ type FieldInput struct {
 	Name        *string        `json:"name"`
 	Type        string         `json:"type"`
 	Description *string        `json:"description"`
-	Options     *[]FieldOption `json:"options"` // the full list; keep ids to keep values
+	Options     *[]FieldOption `json:"options"`     // the full list; keep ids to keep values
+	IssueTypes  *[]string      `json:"issue_types"` // type ids or names; empty for all types
+}
+
+// FieldChanges are what an update gives; nil leaves a part as it is.
+type FieldChanges struct {
+	Name, Description *string
+	Options           []FieldOption
+	IssueTypes        *[]uuid.UUID // an empty list opens the field to all types
 }
 
 var colorRE = regexp.MustCompile(`^#[0-9A-Fa-f]{6}$`)
@@ -94,6 +103,37 @@ func CleanOptions(typ string, in []FieldOption) ([]FieldOption, error) {
 			o.ID = uuid.NewString()
 		}
 		out = append(out, FieldOption{o.ID, name, o.Color, o.Value})
+	}
+	return out, nil
+}
+
+// AppliesTo reports whether work items of a type take the field. Values a
+// field holds on other types are kept but neither read nor written.
+func (f Field) AppliesTo(issueType uuid.UUID) bool {
+	return len(f.IssueTypes) == 0 || slices.Contains(f.IssueTypes, issueType)
+}
+
+// CheckApplies refuses a value on a work item type the field doesn't apply to.
+func (f Field) CheckApplies(t ConfigType) error {
+	if f.AppliesTo(t.ID) {
+		return nil
+	}
+	return apperr.InvalidError(strconv.Quote(f.Name) + " doesn't apply to " + t.Name + " work items")
+}
+
+// CleanIssueTypes reads the work item types a field is limited to, by id or
+// name, from those it may choose: the template's, plus its space's own for a
+// space field. None means all types.
+func CleanIssueTypes(refs []string, types []ConfigType) ([]uuid.UUID, error) {
+	var out []uuid.UUID
+	for _, ref := range refs {
+		i := slices.IndexFunc(types, func(t ConfigType) bool { return t.ID.String() == ref || strings.EqualFold(t.Name, ref) })
+		if i < 0 {
+			return nil, apperr.InvalidError("unknown work item type " + strconv.Quote(ref))
+		}
+		if !slices.Contains(out, types[i].ID) {
+			out = append(out, types[i].ID)
+		}
 	}
 	return out, nil
 }

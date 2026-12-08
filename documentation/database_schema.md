@@ -514,7 +514,7 @@ CREATE TABLE watches (
 ```
 
 ## 7. Fields
-System and custom fields share one registry. Values use typed columns (a controlled EAV), with one row per selected value. There are no screens or field configurations: a space's layout (from the organization's template) orders, hides and requires fields. `field_layouts.items` is a JSON list of `{key, hidden, required}`.
+System and custom fields share one registry. Values use typed columns (a controlled EAV), with one row per selected value. There are no screens or field configurations: a space's layout (from the organization's template) orders, hides and requires fields. `field_layouts.items` is a JSON list of `{key, hidden, required}`. A custom field may apply to some work item types only (`fields.issue_type_ids`); values it holds on other types are kept but not read, so they return if the field is opened to that type again. The seeded Story points field applies to Story.
 
 ```sql
 CREATE TABLE fields (
@@ -526,6 +526,9 @@ CREATE TABLE fields (
   type TEXT NOT NULL CHECK (type IN ('system','text','textarea','number','date','datetime','checkbox','radio','select','multi_select','cascading_select','user','multi_user','group','multi_group','version','multi_version','space','issue','url','labels','json')),
   source_type TEXT,         -- original Jira field type; unknown types use json
   description TEXT,
+  options JSONB NOT NULL DEFAULT '[]', -- choices, or the steps of a number scale
+  issue_type_ids UUID[],    -- the work item types it applies to; NULL for all
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   UNIQUE NULLS DISTINCT (organization_id, system_key)
 );
 CREATE TABLE field_contexts (
