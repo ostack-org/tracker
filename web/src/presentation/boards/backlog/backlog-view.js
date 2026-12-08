@@ -31,7 +31,8 @@ class BacklogView extends Component {
     const { openIssue } = useIssueLink();
     const boardLink = computed(() => `/${org()}/spaces/${space()}/boards/${boardId()}`);
     const quick = useQuickAdd(() => org(), () => board.data()?.space ?? space(), { added: plan.refresh, error: plan.fail });
-    const sprintForm = useSprintForm(() => org(), {
+    const planned = computed(() => (backlog.data()?.sprints ?? []).map((s) => s.sprint));
+    const sprintForm = useSprintForm(() => org(), () => boardId(), () => planned.peek(), {
       saved: plan.refresh,
       started: () => navigate(boardLink.peek()),
       error: (m) => error.set(m),
@@ -92,7 +93,7 @@ class BacklogView extends Component {
         ></create-issue-dialog>`,
       )}
       ${when(
-        sprintForm.sprint,
+        sprintForm.mode,
         () => html`<sprint-dialog .model=${sprintForm} .included=${included}></sprint-dialog>`,
       )}`;
   }

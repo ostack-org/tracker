@@ -9,10 +9,10 @@ import { btn, menuItem } from '@ostack/ui/index.js';
  */
 export function sprintActions(list, ctx) {
   const { plan, sprintForm, boardLink } = ctx;
-  const { hasActive, createSprint, deleteSprint } = plan;
+  const { hasActive, deleteSprint } = plan;
   const s = list.sprint;
   if (!s)
-    return html`<button type="button" class=${`${btn()} ml-1`} .disabled=${createSprint.pending} @click=${() => createSprint.mutate(undefined)}>Create sprint</button>`;
+    return html`<button type="button" class=${`${btn()} ml-1`} @click=${() => sprintForm.create()}>Create sprint</button>`;
   return html`${s.state === 'future'
       ? html`<button
           type="button"

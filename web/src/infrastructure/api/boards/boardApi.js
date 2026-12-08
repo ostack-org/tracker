@@ -40,9 +40,9 @@ export const boardApi = {
 
   /** @param {string} org @param {string} id @param {string} states @returns {Promise<import('@/domain/boards/types.js').Sprint[]>} */
   sprints: (org, id, states) => get(`${board(org, id)}/sprints?state=${states}`).then((r) => /** @type {any} */ (r).sprints),
-  /** @param {string} org @param {string} id */
-  createSprint: (org, id) => post(`${board(org, id)}/sprints`),
-  /** @param {string} org @param {string} id @param {{ name: string, goal: string }} changes */
+  /** @param {string} org @param {string} id @param {{ name?: string, goal?: string, start_at?: string, end_at?: string }} body @returns {Promise<import('@/domain/boards/types.js').Sprint>} */
+  createSprint: (org, id, body) => /** @type {any} */ (post(`${board(org, id)}/sprints`, body)),
+  /** @param {string} org @param {string} id @param {{ name?: string, goal?: string, start_at?: string, end_at?: string }} changes */
   updateSprint: (org, id, changes) => patch(sprint(org, id), changes),
   /** @param {string} org @param {string} id */
   deleteSprint: (org, id) => del(sprint(org, id)),

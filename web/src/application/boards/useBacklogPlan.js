@@ -77,8 +77,7 @@ export function useBacklogPlan(org, id) {
     moving.mutate({ key, from, to, ...pos });
   }
 
-  const createSprint = mutation({ fn: () => boardApi.createSprint(org(), id()), onSuccess: refresh, onError: fail });
   const deleteSprint = mutation({ fn: (/** @type {string} */ sprint) => boardApi.deleteSprint(org(), sprint), onSuccess: refresh, onError: fail });
 
-  return { board, backlog, canEdit, canAdmin, filter, lists, cardsOf, hasActive, error, refresh, fail, move, createSprint, deleteSprint };
+  return { board, backlog, canEdit, canAdmin, filter, lists, cardsOf, hasActive, error, refresh, fail, move, deleteSprint };
 }

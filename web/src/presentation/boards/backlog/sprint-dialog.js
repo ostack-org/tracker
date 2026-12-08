@@ -1,9 +1,12 @@
 // @ts-check
-// Starts a sprint, or edits its name and goal.
+// Creates a sprint, starts one, or edits its name, goal and dates.
 //   <sprint-dialog .model=${sprintForm} .included=${12}>
 import { Component, define, html, when } from '@ostack/core/reactive/index.js';
 import { btn } from '@ostack/ui/index.js';
 import { errorMessage } from '@/shared/domain/errors.js';
+
+const titles = { create: 'Create sprint', start: 'Start sprint', edit: 'Edit sprint' };
+const actions = { create: 'Create', start: 'Start', edit: 'Update' };
 
 class SprintDialog extends Component {
   static props = {
@@ -13,32 +16,35 @@ class SprintDialog extends Component {
 
   setup() {
     const m = /** @type {NonNullable<ReturnType<typeof this.props.model.peek>>} */ (this.props.model.peek());
-    const name = m.sprint.peek()?.name; // kept while the dialog closes
-    const edit = m.editing.peek();
-    /** @param {Partial<{ name: string, goal: string, weeks: number }>} changes */
+    // Kept while the dialog closes.
+    const mode = m.mode.peek() ?? 'create';
+    const name = m.sprint.peek()?.name;
+    /** @param {Partial<{ name: string, goal: string, start: string, end: string }>} changes */
     const set = (changes) => m.form.set({ ...m.form.peek(), ...changes });
+    /** @param {'name' | 'goal' | 'start' | 'end'} k */
+    const on = (k) => (/** @type {Event} */ e) => set({ [k]: /** @type {HTMLInputElement} */ (e.target).value });
 
-    return html`<ui-modal title=${edit ? `Edit sprint: ${name}` : 'Start sprint'} size="sm" @close=${() => m.close()}>
-      <form id="start-sprint" class="space-y-4" @submit=${(/** @type {Event} */ e) => (e.preventDefault(), m.save.mutate(undefined))}>
-        ${when(() => !edit, () => html`<p class="text-text"><b>${this.props.included}</b> work items will be included in this sprint.</p>`)}
-        <ui-field label="Sprint name" required
-          ><input class="input" required .value=${() => m.form().name} @input=${(/** @type {Event} */ e) => set({ name: /** @type {HTMLInputElement} */ (e.target).value })}
+    return html`<ui-modal title=${mode === 'edit' ? `Edit sprint: ${name}` : titles[mode]} size="sm" @close=${() => m.close()}>
+      <form id="sprint-form" class="space-y-4" @submit=${(/** @type {Event} */ e) => (e.preventDefault(), m.save.mutate(undefined))}>
+        ${mode === 'start' ? html`<p class="text-text"><b>${this.props.included}</b> work items will be included in this sprint.</p>` : ''}
+        <ui-field label="Sprint name" .required=${mode !== 'create'} help=${mode === 'create' ? 'Leave empty to number it after the last sprint.' : ''}
+          ><input class="input" ?required=${mode !== 'create'} .value=${() => m.form().name} @input=${on('name')}
         /></ui-field>
-        ${when(
-          () => !edit,
-          () => html`<ui-field label="Duration">
-            <select class="input" @change=${(/** @type {Event} */ e) => set({ weeks: Number(/** @type {HTMLSelectElement} */ (e.target).value) })}>
-              ${[1, 2, 3, 4].map((w) => html`<option value=${w} ?selected=${() => m.form().weeks === w}>${w} week${w > 1 ? 's' : ''}</option>`)}
-            </select>
-          </ui-field>`,
-        )}
+        <div class="grid grid-cols-2 gap-3">
+          <ui-field label="Start date" required
+            ><input type="date" class="input" required .value=${() => m.form().start} @input=${on('start')}
+          /></ui-field>
+          <ui-field label="End date" required
+            ><input type="date" class="input" required min=${() => m.form().start} .value=${() => m.form().end} @input=${on('end')}
+          /></ui-field>
+        </div>
         <ui-field label="Sprint goal">
-          <textarea rows="3" class="input" .value=${() => m.form().goal} @input=${(/** @type {Event} */ e) => set({ goal: /** @type {HTMLTextAreaElement} */ (e.target).value })}></textarea>
+          <textarea rows="3" class="input" .value=${() => m.form().goal} @input=${on('goal')}></textarea>
         </ui-field>
         ${when(m.save.error, () => html`<p class="error-text" role="alert">${() => errorMessage(m.save.error())}</p>`)}
       </form>
       <button slot="footer" type="button" class=${btn({ variant: 'subtle' })} data-close>Cancel</button>
-      <button slot="footer" type="submit" form="start-sprint" class=${btn({ variant: 'primary' })} .disabled=${m.save.pending}>${edit ? 'Update' : 'Start'}</button>
+      <button slot="footer" type="submit" form="sprint-form" class=${btn({ variant: 'primary' })} .disabled=${m.save.pending}>${actions[mode]}</button>
     </ui-modal>`;
   }
 }
