@@ -6,6 +6,7 @@ import { canHaveChildren, childKind } from '@/domain/issues/hierarchy.js';
 import { computed, signal, watch } from '@ostack/core/reactive/index.js';
 import { mutation } from '@ostack/core/query/index.js';
 import { issueApi } from '@/infrastructure/api/issues/issueApi.js';
+import { useChildRename } from './useChildRename.js';
 
 /** @param {import('./useWorkItem.js').WorkItemContext} work */
 export function useChildItems(work) {
@@ -57,6 +58,7 @@ export function useChildItems(work) {
     if (!draft.peek().trim()) adding.set(false);
   };
   watch(work.key, () => (cancel(), picked.set('')));
+  const rename = useChildRename(work);
   return {
     children,
     donePct,
@@ -73,5 +75,6 @@ export function useChildItems(work) {
     submit,
     cancel,
     leave,
+    rename,
   };
 }

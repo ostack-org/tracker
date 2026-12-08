@@ -56,7 +56,8 @@ func (r repository) Children(ctx context.Context, issue uuid.UUID) ([]domain.Sum
 	rows, err := r.q.ListChildren(ctx, &issue)
 	var out []domain.Summary
 	for _, k := range rows {
-		out = append(out, domain.Summary{Key: k.Key, Title: k.Title, Type: k.TypeName, Status: k.StatusName, StatusCategory: k.StatusCategory, StatusColor: k.StatusColor})
+		out = append(out, domain.Summary{Key: k.Key, Title: k.Title, Type: k.TypeName, Status: k.StatusName, StatusCategory: k.StatusCategory, StatusColor: k.StatusColor,
+			Priority: k.PriorityName, Assignee: spaces.PersonOf(k.AssigneeID, k.AssigneeName)})
 	}
 	return out, err
 }

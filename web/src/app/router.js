@@ -1,6 +1,6 @@
 // @ts-check
 // The app's pages, put together from each context's routes.
-import { isSetupNeeded, isSignedIn, isSignupOpen } from '@/application/identity/index.js';
+import { isSetupNeeded, isSignedIn } from '@/application/identity/index.js';
 import { identityOrgRoutes, identityRoutes } from '@/presentation/identity/routes.js';
 import { issueRoutes, spaceIssueRoutes } from '@/presentation/issues/routes.js';
 import { projectRoutes } from '@/presentation/projects/routes.js';
@@ -52,10 +52,10 @@ export async function guard(to) {
   // A new install opens on its welcome screen until someone sets it up. Asked
   // even with a saved session: one kept from before a reset is dead.
   if (to.path !== '/setup' && (await isSetupNeeded())) return '/setup';
+  // Signed out, every page asks to log in and comes back to it; the login page
+  // links on to getting started where sign-up is open.
   if (!to.meta.public && !isSignedIn()) {
-    // Where sign-up is open, the front door is getting started; a link to
-    // anything else asks to log in and comes back to it.
-    if (to.path === '/' && (await isSignupOpen())) return '/start';
+    if (to.path === '/') return '/login';
     return `/login?next=${encodeURIComponent(to.fullPath)}`;
   }
   return landOnSpacesUntilMember(to);

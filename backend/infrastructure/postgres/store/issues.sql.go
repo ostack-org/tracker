@@ -461,20 +461,26 @@ func (q *Queries) ListChanges(ctx context.Context, issueID uuid.UUID) ([]ListCha
 }
 
 const listChildren = `-- name: ListChildren :many
-SELECT (s.key || '-' || i.issue_number)::text AS key, i.title, t.name AS type_name, st.name AS status_name, st.category AS status_category, st.color AS status_color
+SELECT (s.key || '-' || i.issue_number)::text AS key, i.title, t.name AS type_name, st.name AS status_name, st.category AS status_category, st.color AS status_color,
+  p.name AS priority_name, i.assignee_id, au.display_name AS assignee_name
 FROM issues i JOIN spaces s ON s.id = i.space_id
 JOIN issue_types t ON t.id = i.type_id JOIN issue_statuses st ON st.id = i.status_id
+LEFT JOIN priorities p ON p.id = i.priority_id
+LEFT JOIN users au ON au.id = i.assignee_id
 WHERE i.parent_id = $1 AND i.deleted_at IS NULL
 ORDER BY i.rank, i.created_at
 `
 
 type ListChildrenRow struct {
-	Key            string  `json:"key"`
-	Title          string  `json:"title"`
-	TypeName       string  `json:"type_name"`
-	StatusName     string  `json:"status_name"`
-	StatusCategory string  `json:"status_category"`
-	StatusColor    *string `json:"status_color"`
+	Key            string     `json:"key"`
+	Title          string     `json:"title"`
+	TypeName       string     `json:"type_name"`
+	StatusName     string     `json:"status_name"`
+	StatusCategory string     `json:"status_category"`
+	StatusColor    *string    `json:"status_color"`
+	PriorityName   *string    `json:"priority_name"`
+	AssigneeID     *uuid.UUID `json:"assignee_id"`
+	AssigneeName   *string    `json:"assignee_name"`
 }
 
 func (q *Queries) ListChildren(ctx context.Context, parentID *uuid.UUID) ([]ListChildrenRow, error) {
@@ -493,6 +499,9 @@ func (q *Queries) ListChildren(ctx context.Context, parentID *uuid.UUID) ([]List
 			&i.StatusName,
 			&i.StatusCategory,
 			&i.StatusColor,
+			&i.PriorityName,
+			&i.AssigneeID,
+			&i.AssigneeName,
 		); err != nil {
 			return nil, err
 		}

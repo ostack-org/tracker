@@ -1,7 +1,7 @@
 // @ts-check
 // Subtasks or child work items.
 import { Component, computed, define, each, html, when } from '@ostack/core/reactive/index.js';
-import { btn } from '@ostack/ui/index.js';
+import { btn, columnResizer, useColumnWidths } from '@ostack/ui/index.js';
 import { useDialog } from './context.js';
 import { childItemRow } from './child-item-row.js';
 import './child-quick-add.js';
@@ -14,6 +14,12 @@ class IssueChildren extends Component {
     const kind = children.kind;
     const canAdd = computed(() => work.canEdit() && children.allowed());
     const hasItems = computed(() => items().length > 0);
+    // Priority, Assignee and Status; Work takes the rest.
+    const columns = useColumnWidths('child-columns', [96, 160, 144], 240);
+    /** A heading whose left border can be dragged, or moved with the arrow keys. @param {string} name @param {number} index */
+    const head = (name, index) => html`<th class="table-head relative">${columnResizer(columns, index, name)}${name}</th>`;
+    /** The row whose edit button takes the cursor back after the keyboard ends a rename. */
+    const focus = { key: '' };
 
     return html`${when(
       () => items().length > 0 || canAdd(),
@@ -47,20 +53,25 @@ class IssueChildren extends Component {
             <div class="overflow-x-auto rounded-md border border-border">
               ${when(
                 hasItems,
-                () => html`<table class="w-full min-w-[560px] border-collapse text-sm">
+                () => html`<table
+                  class="table-resizable w-full border-collapse text-sm"
+                  style=${() => ({ minWidth: `${columns.minWidth()}px` })}
+                >
+                  <colgroup>
+                    <col />
+                    ${[1, 2, 3].map((i) => html`<col style=${() => ({ width: `${columns.width(i)}px` })} />`)}
+                  </colgroup>
                   <thead>
                     <tr>
                       <th class="table-head pl-3">Work</th>
-                      <th class="table-head w-24">Priority</th>
-                      <th class="table-head w-40">Assignee</th>
-                      <th class="table-head w-36">Status</th>
+                      ${head('Priority', 1)} ${head('Assignee', 2)} ${head('Status', 3)}
                     </tr>
                   </thead>
                   <tbody>
                     ${each(
                       items,
                       (c) => c.key,
-                      (c) => childItemRow(c, { work }),
+                      (c) => childItemRow(c, { work, rename: children.rename, focus }),
                     )}
                   </tbody>
                 </table>`,

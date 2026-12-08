@@ -31,9 +31,12 @@ LEFT JOIN spaces ps ON ps.id = pi.space_id
 WHERE i.id = $1 AND i.deleted_at IS NULL;
 
 -- name: ListChildren :many
-SELECT (s.key || '-' || i.issue_number)::text AS key, i.title, t.name AS type_name, st.name AS status_name, st.category AS status_category, st.color AS status_color
+SELECT (s.key || '-' || i.issue_number)::text AS key, i.title, t.name AS type_name, st.name AS status_name, st.category AS status_category, st.color AS status_color,
+  p.name AS priority_name, i.assignee_id, au.display_name AS assignee_name
 FROM issues i JOIN spaces s ON s.id = i.space_id
 JOIN issue_types t ON t.id = i.type_id JOIN issue_statuses st ON st.id = i.status_id
+LEFT JOIN priorities p ON p.id = i.priority_id
+LEFT JOIN users au ON au.id = i.assignee_id
 WHERE i.parent_id = $1 AND i.deleted_at IS NULL
 ORDER BY i.rank, i.created_at;
 
