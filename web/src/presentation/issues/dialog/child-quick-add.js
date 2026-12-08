@@ -1,8 +1,8 @@
 // @ts-check
-// Adds a child inline: type a summary and press Enter.
+// Adds a child inline: pick a type if there is a choice, type a summary and press Enter.
 //   <child-quick-add .divided=${true}>
-import { Component, computed, define, html, when } from '@ostack/core/reactive/index.js';
-import { typed } from '@ostack/ui/index.js';
+import { Component, computed, define, each, html, when } from '@ostack/core/reactive/index.js';
+import { menuItem, typed } from '@ostack/ui/index.js';
 import { watch } from '@ostack/core/reactive/index.js';
 import '../marks/type-icon.js';
 import { useDialog } from './context.js';
@@ -13,7 +13,7 @@ class ChildQuickAdd extends Component {
   setup() {
     this.classList.add('block');
     const { children, addChild } = useDialog(this);
-    const { adding, draft, submit, cancel, leave, focusRequest } = children;
+    const { adding, draft, type, pick, submit, cancel, leave, focusRequest } = children;
     const kind = children.kind;
     const pending = children.create.pending;
     const empty = computed(() => !draft().trim());
@@ -30,17 +30,58 @@ class ChildQuickAdd extends Component {
       cancel();
     };
 
+    /** Leaving the row (not moving to its type menu) closes it when empty. @param {FocusEvent} e */
+    const focusOut = (e) => {
+      const form = /** @type {HTMLElement} */ (e.currentTarget);
+      if (!form.contains(/** @type {Node | null} */ (e.relatedTarget))) leave();
+    };
+    const types = computed(() => kind().types);
+    const choice = computed(() => types().length > 1);
+    /** @param {() => void} close */
+    const typeMenu = (close) =>
+      html`${each(
+        types,
+        (t) => t,
+        (t) =>
+          menuItem(
+            {
+              selected: () => type() === t,
+              onClick: () => {
+                close();
+                pick(t);
+                queueMicrotask(() => input?.focus());
+              },
+            },
+            html`<type-icon type=${t}></type-icon> ${t}`,
+          ),
+      )}`;
+    const typePicker = () => html`<ui-popover
+      width="180"
+      .trigger=${() => html`<button
+        type="button"
+        class="-ml-1 flex h-7 items-center gap-0.5 rounded-md px-1 text-subtle hover:bg-hover hover:text-text"
+        aria-label=${() => `Work type: ${type()}`}
+        title="Work type"
+        @mousedown=${(/** @type {Event} */ e) => e.preventDefault()}
+      >
+        <type-icon type=${type}></type-icon>
+        <ui-icon name="chevron-down" size="12"></ui-icon>
+      </button>`}
+      .content=${typeMenu}
+    ></ui-popover>`;
+
     return html`${when(
       adding,
       () => html`<form
         class=${() => `flex h-10 items-center gap-2 bg-input pl-3 pr-2 ${divider()}`}
         @submit=${(/** @type {SubmitEvent} */ e) => (e.preventDefault(), submit())}
+        @focusout=${focusOut}
       >
-        <type-icon type=${() => kind().type}></type-icon>
+        ${when(choice, typePicker, () => html`<type-icon type=${type}></type-icon>`)}
         <input
           maxlength="255"
           placeholder="What needs to be done?"
-          aria-label=${() => `New ${kind().noun} summary`}
+          aria-label=${() => `New ${type()} summary`}
           class="h-full min-w-0 flex-1 bg-transparent text-sm text-text outline-none placeholder:text-subtlest"
           .value=${draft}
           ref=${(/** @type {HTMLInputElement} */ el) => {
@@ -49,7 +90,6 @@ class ChildQuickAdd extends Component {
           }}
           @input=${typed(draft)}
           @keydown=${keys}
-          @blur=${leave}
         />
         <button
           type="submit"

@@ -10,7 +10,7 @@ class PlacementFields extends Component {
 
   setup() {
     this.classList.add('grid', 'max-w-sm', 'gap-5');
-    const { space, spaceOptions, config, form, set, placement } = /** @type {import('@/application/boards/useCreateWorkItem.js').CreateWorkItem} */ (this.props.model.peek());
+    const { space, spaceOptions, types, form, set, placement } = /** @type {import('@/application/boards/useCreateWorkItem.js').CreateWorkItem} */ (this.props.model.peek());
     const { boardId, sprintId, boardOptions, sprints, takesSprint, hidden } = placement;
     const picked = computed(() => spaceOptions().find((s) => s.key === space()) ?? null);
 
@@ -28,7 +28,7 @@ class PlacementFields extends Component {
         <ui-icon-select .value=${computed(() => form().type)} @update=${(/** @type {CustomEvent<string>} */ e) => set({ type: e.detail })}>
           <type-icon slot="icon" type=${() => form().type}></type-icon>
           ${each(
-            () => config.data()?.issue_types ?? [],
+            types,
             (t) => t.id,
             (t) => html`<option value=${t.name}>${t.name}</option>`,
           )}

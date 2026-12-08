@@ -17,11 +17,10 @@ class DetailFields extends Component {
 
     return html`<assignee-field org=${org} .model=${m}></assignee-field>
       ${when(
-        () => level() < 0 || (shown('parent') && (level() === 0 || parentOptions().length > 0)),
-        () => html`<ui-field .label=${computed(() => `Parent${level() < 0 ? ' *' : ''}`)}>
+        () => shown('parent') && (level() === 0 || parentOptions().length > 0),
+        () => html`<ui-field label="Parent">
           <select
             class="input"
-            .required=${() => level() < 0}
             @change=${(/** @type {Event} */ e) => set({ parent: /** @type {HTMLSelectElement} */ (e.target).value })}
           >
             <option value="" ?selected=${() => !form().parent}>None</option>

@@ -15,26 +15,40 @@ export const canHaveChildren = (issue) => issue.type.hierarchy_level >= 0;
 /** @param {Issue} issue */
 export const canBeParented = (issue) => issue.type.hierarchy_level >= 0;
 /**
+ * The create form offers standard types and epics. A sub-task is added from its
+ * parent, and initiatives are created in the Initiatives section.
+ * @param {IssueType} type
+ */
+export const offeredOnCreate = (type) => type.hierarchy_level === 0 || type.hierarchy_level === 1;
+/**
  * A parent is exactly one level up.
  * @param {number} candidate
  * @param {number} child
  */
 export const isParentLevel = (candidate, child) => candidate === child + 1;
 
+/** The type a new child at a level gets unless someone picks another. */
+const preferredChild = { 0: 'Story' };
+
 /**
- * What an item's children are called and what type a new one gets.
+ * What an item's children are called, the types a new one may have (those one
+ * level down) and the one it gets by default: a story under an epic.
  * @param {Issue | undefined} issue
  * @param {IssueType[] | undefined} types
  */
 export function childKind(issue, types) {
   const level = issue ? issue.type.hierarchy_level - 1 : 0;
   const subtask = level < 0;
+  const fits = (types ?? []).filter((t) => (subtask ? t.hierarchy_level < 0 : t.hierarchy_level === level)).map((t) => t.name);
+  const options = fits.length ? fits : subtask ? ['Sub-task'] : ['Story', 'Task', 'Bug'];
+  const preferred = /** @type {Record<number, string>} */ (preferredChild)[level];
   return {
     level,
     heading: subtask ? 'Subtasks' : 'Child work items',
     noun: subtask ? 'subtask' : 'child work item',
     addLabel: subtask ? 'Add subtask' : 'Add child',
-    type: subtask ? (types?.find((t) => t.hierarchy_level < 0)?.name ?? 'Sub-task') : 'Task',
+    types: options,
+    type: preferred && options.includes(preferred) ? preferred : options[0],
   };
 }
 /** @param {IssueType[]} types */

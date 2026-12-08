@@ -1,6 +1,7 @@
 // @ts-check
 // Children are added inline: type a summary, Enter creates it and keeps the
-// field open for the next one; Esc or leaving it empty closes it.
+// field open for the next one; Esc or leaving it empty closes it. A child may
+// be any type one level down: a story by default under an epic.
 import { canHaveChildren, childKind } from '@/domain/issues/hierarchy.js';
 import { computed, signal, watch } from '@ostack/core/reactive/index.js';
 import { mutation } from '@ostack/core/query/index.js';
@@ -21,6 +22,9 @@ export function useChildItems(work) {
 
   const adding = signal(false);
   const draft = signal('');
+  /** The type picked for new children; empty, or one that no longer fits, means the default. */
+  const picked = signal('');
+  const type = computed(() => (kind().types.includes(picked()) ? picked() : kind().type));
   /** Bumped each time the field should take the cursor. */
   const focusRequest = signal(0);
   const start = () => {
@@ -31,7 +35,7 @@ export function useChildItems(work) {
     /** @param {string} title */
     fn: (title) => {
       const item = /** @type {import('@/domain/issues/types.js').Issue} */ (work.item.peek());
-      return issueApi.create(work.org(), item.space, { title, type: kind.peek().type, parent: item.key });
+      return issueApi.create(work.org(), item.space, { title, type: type.peek(), parent: item.key });
     },
     onSuccess: work.succeed,
     onError: (e, title) => {
@@ -52,6 +56,22 @@ export function useChildItems(work) {
   const leave = () => {
     if (!draft.peek().trim()) adding.set(false);
   };
-  watch(work.key, cancel);
-  return { children, donePct, kind, allowed, adding, draft, focusRequest, start, create, submit, cancel, leave };
+  watch(work.key, () => (cancel(), picked.set('')));
+  return {
+    children,
+    donePct,
+    kind,
+    allowed,
+    adding,
+    draft,
+    type,
+    /** @param {string} name */
+    pick: (name) => picked.set(name),
+    focusRequest,
+    start,
+    create,
+    submit,
+    cancel,
+    leave,
+  };
 }

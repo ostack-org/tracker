@@ -3,7 +3,7 @@
 import { computed, effect, signal } from '@ostack/core/reactive/index.js';
 import { mutation } from '@ostack/core/query/index.js';
 import { useMembers, useSession } from '@/application/identity/index.js';
-import { isParentLevel, isRequired, isShown, splitLabels, visibleCustomFields } from '@/domain/issues/index.js';
+import { offeredOnCreate, isParentLevel, isRequired, isShown, splitLabels, visibleCustomFields } from '@/domain/issues/index.js';
 import { announceWorkItemChange, createIssue, useIssueConfig, useLayout, useSearch } from '@/application/issues/index.js';
 import { invalidate } from '@ostack/core/query/index.js';
 import { canEditSpace } from '@/domain/spaces/index.js';
@@ -51,10 +51,11 @@ export function useCreateWorkItem(org, context, onCreated) {
   const form = signal(blank());
   /** Changes one field of the form. @param {Partial<ReturnType<typeof blank>>} changes */
   const set = (changes) => form.set({ ...form.peek(), ...changes });
+  const types = computed(() => config.data()?.issue_types.filter(offeredOnCreate) ?? []);
   effect(() => {
-    const c = config.data();
-    if (c && !c.issue_types.some((t) => t.name === form.peek().type))
-      set({ type: c.issue_types.find((t) => t.hierarchy_level === 0)?.name ?? '' });
+    const t = types();
+    if (config.data() && !t.some((x) => x.name === form.peek().type))
+      set({ type: t.find((x) => x.hierarchy_level === 0)?.name ?? '' });
   });
   // The space's layout decides which optional fields the form offers.
   const layout = useLayout(org, space);
@@ -70,10 +71,9 @@ export function useCreateWorkItem(org, context, onCreated) {
     set({ fields: {} });
   });
   const level = computed(() => config.data()?.issue_types.find((t) => t.name === form().type)?.hierarchy_level ?? 0);
-  // Sub-tasks are quick steps of a parent and need no required fields.
   /** @param {string} key */
-  const required = (key) => level() >= 0 && isRequired(layout.data(), key);
-  // Parents: epics for standard work, standard work for sub-tasks.
+  const required = (key) => isRequired(layout.data(), key);
+  // Parents are one level up: epics for standard work.
   const candidates = useSearch(org, () => ({ spaces: [space()], status_categories: ['todo', 'in_progress'] }), 300);
   const parentOptions = computed(() => (candidates.data() ?? []).filter((c) => isParentLevel(c.hierarchy_level, level())));
   const assignee = computed(() => members.data()?.find((m) => m.id === form().assignee) ?? null);
@@ -112,5 +112,5 @@ export function useCreateWorkItem(org, context, onCreated) {
       onCreated(another.peek());
     },
   });
-  return { session, space, spaceOptions, config, form, set, shown, required, customFields, level, parentOptions, assignee, placement, another, created, create };
+  return { session, space, spaceOptions, config, types, form, set, shown, required, customFields, level, parentOptions, assignee, placement, another, created, create };
 }

@@ -1,7 +1,7 @@
 // @ts-check
 // The domain language of issues.
 export { categoryTone, countByCategory, statusTone } from './status.js';
-export { isParentLevel } from './hierarchy.js';
+export { offeredOnCreate, isParentLevel } from './hierarchy.js';
 export { canRequire, formatFieldValue, isRequired, isShown, layoutKeys, visibleCustomFields } from './fields.js';
 export { splitLabels } from './labels.js';
 
