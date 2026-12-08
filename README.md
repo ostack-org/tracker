@@ -29,6 +29,12 @@ Whoever reaches the welcome screen first claims the install, so finish setup bef
 
 `make up` keeps the database and uploaded files between runs and applies new migrations. To start over from the welcome screen, run `make reset`: it asks for confirmation, deletes the containers and their volumes (all data), and starts a fresh install.
 
+## Deploy
+
+A push to `main` that passes CI deploys to app.ostack.ca (the `deploy` job in `.github/workflows/ci.yml`, in the `production` environment, which only `main` can use). The job sends the commit as a tar over SSH with a key that can only run `deploy/server/deploy.sh`, installed on the server as `/usr/local/bin/tracker-deploy`. The script unpacks the commit beside the live copy in `/opt/syncroom`, keeps the server's `.env`, `Caddyfile` and `compose.prod.yml`, swaps it in, rebuilds, waits for `/readyz`, and puts the previous version back if the new one doesn't build or come up. The deployed commit is in `/opt/syncroom/REVISION`.
+
+After changing `deploy/server/deploy.sh`, copy it to the server yourself: deploys run the installed copy, not the one in the commit.
+
 ## Develop
 
 | Command | Does |
