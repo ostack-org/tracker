@@ -8,6 +8,10 @@
 // a bordered input like the rest of a form, page pins the toolbar on top for
 // documents. The styles are in kit.css. Give it labelledby, the id of the
 // visible text that names it, wherever there is some.
+//
+// With inplace, an editable one shows the rendered text until it is clicked or
+// focused, and goes back to it when focus leaves, for text that is read more
+// often than written, such as a description or a document.
 import { Component, computed, define, effect, html, signal, when } from '@ostack/core/reactive/index.js';
 import { toolbarKeys } from '../navigation/roving.js';
 import { renderMarkdown } from '../lib/markdown.js';
@@ -55,6 +59,7 @@ export class UiMarkdownEditor extends Component {
     placeholder: '',
     autofocus: false,
     variant: /** @type {EditorVariant} */ ('inline'),
+    inplace: false,
     label: '',
     // The id of a visible element that names it, such as a section's heading.
     labelledby: '',
@@ -62,9 +67,12 @@ export class UiMarkdownEditor extends Component {
 
   /** @type {HTMLTextAreaElement | null} */
   #area = null;
+  /** @type {((caret: 'start' | 'end') => void) | null} */
+  #edit = null;
 
   /** Puts the cursor at the start. */
   focus() {
+    if (!this.#area && this.#edit) return this.#edit('start');
     this.#area?.focus();
     this.#area?.setSelectionRange(0, 0);
   }
@@ -74,6 +82,27 @@ export class UiMarkdownEditor extends Component {
     const preview = signal(false);
     const rendered = computed(() => renderMarkdown(this.props.value()));
     const pinned = computed(() => this.props.variant() === 'page');
+    const inplace = this.props.inplace;
+    const editing = signal(false);
+    // Where the cursor goes when an inplace editor opens.
+    /** @type {'start' | 'end'} */
+    let caret = 'end';
+    // A tool that asks something first takes focus away, which is not leaving.
+    let asking = 0;
+    this.#edit = (at) => {
+      if (!inplace.peek() || !this.props.editable.peek()) return;
+      caret = at;
+      editing.set(true);
+    };
+    /** @param {FocusEvent} e */
+    const leave = (e) => {
+      if (!inplace.peek() || asking) return;
+      // The rendered text loses focus to the textarea that replaces it.
+      if (e.target instanceof Element && e.target.classList.contains('md-view')) return;
+      const to = e.relatedTarget;
+      if (to instanceof Node && this.contains(to)) return;
+      editing.set(false);
+    };
 
     effect(() => {
       const v = this.props.value();
@@ -85,8 +114,14 @@ export class UiMarkdownEditor extends Component {
       const el = this.#area;
       if (!el) return;
       const at = { text: el.value, start: el.selectionStart, end: el.selectionEnd };
-      const next = await tool.run(at);
-      if (next && this.#area === el) apply(el, next);
+      asking++;
+      try {
+        const next = await tool.run(at);
+        if (next && this.#area === el) apply(el, next);
+      } finally {
+        asking--;
+        if (this.#area === el && !this.contains(document.activeElement)) el.focus();
+      }
     };
 
     /** @param {KeyboardEvent} e */
@@ -115,7 +150,8 @@ export class UiMarkdownEditor extends Component {
 
     const toolbar = () =>
       html`<div
-        class=${() => (pinned() ? 'md-toolbar md-toolbar-pinned' : 'md-toolbar md-toolbar-float')}
+        class=${() =>
+          `md-toolbar ${pinned() ? 'md-toolbar-pinned' : 'md-toolbar-float'}${inplace() && !editing() ? ' md-toolbar-idle' : ''}`}
         role="toolbar"
         aria-label="Formatting"
         ref=${toolbarKeys}
@@ -135,7 +171,9 @@ export class UiMarkdownEditor extends Component {
               </button>`
             : html`<span class="md-divider"></span>`,
         )}
-        <span class="md-divider"></span>
+        ${when(
+          () => !inplace(),
+          () => html`<span class="md-divider"></span>
         <button
           type="button"
           class="md-tool"
@@ -149,7 +187,8 @@ export class UiMarkdownEditor extends Component {
           }}
         >
           <ui-icon name=${() => (preview() ? 'pencil' : 'eye')} size=${() => (pinned() ? 15 : 14)}></ui-icon>
-        </button>
+        </button>`,
+        )}
       </div>`;
 
     const area = () =>
@@ -161,7 +200,14 @@ export class UiMarkdownEditor extends Component {
         aria-labelledby=${() => this.props.labelledby() || null}
         ref=${(/** @type {HTMLTextAreaElement} */ el) => {
           this.#area = el;
-          if (this.props.autofocus.peek()) queueMicrotask(() => el.focus());
+          if (inplace.peek())
+            queueMicrotask(() => {
+              if (this.#area !== el) return;
+              el.focus();
+              const at = caret === 'start' ? 0 : el.value.length;
+              el.setSelectionRange(at, at);
+            });
+          else if (this.props.autofocus.peek()) queueMicrotask(() => el.focus());
         }}
         @input=${(/** @type {InputEvent} */ e) =>
           this.emit('update', /** @type {HTMLTextAreaElement} */ (e.target).value)}
@@ -177,12 +223,37 @@ export class UiMarkdownEditor extends Component {
         .innerHTML=${rendered}
       ></div>`;
 
+    // The rendered text of an inplace editor: focusing it, by click or Tab,
+    // opens the textarea. A link in it is focused itself, so it still works.
+    const view = () =>
+      html`<div
+        class="md-preview md-view rich-text"
+        tabindex="0"
+        role="textbox"
+        aria-multiline="true"
+        aria-label=${() => this.props.label() || this.props.placeholder() || null}
+        aria-labelledby=${() => this.props.labelledby() || null}
+        @focus=${() => this.#edit?.('end')}
+      >
+        ${when(
+          () => this.props.value().trim() === '',
+          () => html`<p class="md-placeholder">${this.props.placeholder}</p>`,
+          () => html`<div .innerHTML=${rendered}></div>`,
+        )}
+      </div>`;
+
     return when(
       this.props.editable,
       () =>
-        html`<div class=${() => `md-editor md-${this.props.variant()}`}>
+        html`<div class=${() => `md-editor md-${this.props.variant()}`} @focusout=${leave}>
           ${toolbar()}
-          <div class="md-box">${when(preview, shown, area)}</div>
+          <div class="md-box">
+            ${when(
+              inplace,
+              () => when(editing, area, view),
+              () => when(preview, shown, area),
+            )}
+          </div>
         </div>`,
       () => html`<div class="rich-text py-1.5" .innerHTML=${rendered}></div>`,
     );

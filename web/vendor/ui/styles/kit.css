@@ -265,10 +265,20 @@
     color: var(--text);
     outline: none;
   }
+  .md-input,
+  .md-view {
+    cursor: text;
+  }
   .md-input {
     resize: none;
     field-sizing: content;
-    cursor: text;
+  }
+  .md-placeholder {
+    margin: 0;
+    color: var(--subtlest);
+  }
+  .md-toolbar-idle {
+    visibility: hidden;
   }
   .md-inline .md-box,
   .md-field .md-box {

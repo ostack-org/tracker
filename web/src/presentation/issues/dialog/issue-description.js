@@ -25,6 +25,7 @@ class IssueDescription extends Component {
             labelledby=${heading}
             .value=${description}
             .editable=${work.canEdit}
+            inplace
             placeholder=${() => (work.canEdit() ? 'Add a description… Type **bold**, # heading, - list or [ ] task' : 'None')}
             @update=${(/** @type {CustomEvent<string>} */ e) => description.set(e.detail)}
             @focus=${focus}

@@ -339,6 +339,42 @@
     font-weight: 500;
     color: var(--subtlest);
   }
+  /* A table whose columns keep the widths given (useColumnWidths), so a
+     resize moves only the border dragged. */
+  .table-resizable {
+    table-layout: fixed;
+  }
+  /* The handle on a column's left edge that resizes it (columnResizer). */
+  .col-resize {
+    position: absolute;
+    inset-block: 0;
+    left: -4px;
+    z-index: 1;
+    width: 8px;
+    cursor: col-resize;
+    touch-action: none;
+    &::after {
+      content: '';
+      position: absolute;
+      inset-block: 6px;
+      left: 3px;
+      width: 2px;
+      border-radius: 1px;
+      background: transparent;
+    }
+    &:hover::after {
+      background: var(--border-bold);
+    }
+    &:active::after,
+    &:focus-visible::after {
+      background: var(--focus);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 0;
+      border-radius: 2px;
+    }
+  }
   /* Work item keys are set in mono so they read as identifiers. */
   .key {
     font-family: var(--font-mono);

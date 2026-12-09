@@ -87,6 +87,7 @@ class DocEditor extends Component {
               labelledby=${titleId}
               .value=${body}
               .editable=${canEdit}
+              inplace
               .placeholder=${computed(() => (canEdit() ? 'Start writing… Type # for a heading, - for a list, [ ] for a checklist' : 'Empty'))}
               @update=${(/** @type {CustomEvent<string>} */ e) => body.set(e.detail)}
               @blur=${save}

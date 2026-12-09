@@ -25,6 +25,7 @@ class DescriptionSection extends Component {
           labelledby=${heading}
           .value=${description}
           .editable=${canWrite}
+          inplace
           .placeholder=${computed(() => (canWrite() ? hint() : 'No description'))}
           @update=${(/** @type {CustomEvent<string>} */ e) => description.set(e.detail)}
           @blur=${saveDescription}

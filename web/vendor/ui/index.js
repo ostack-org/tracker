@@ -45,6 +45,8 @@ export { uid } from './form/ids.js';
 export { menuItem } from './overlay/menu-item.js';
 export { askToConfirm, askForText } from './overlay/dialogs.js';
 export { featureList } from './layout/feature-list.js';
+export { useColumnWidths } from './table/columnWidths.js';
+export { columnResizer } from './table/column-resizer.js';
 import './layout/row-links.js';
 export { useTheme, SYSTEM } from './theme/useTheme.js';
 export { themes } from './theme/registry.js';
